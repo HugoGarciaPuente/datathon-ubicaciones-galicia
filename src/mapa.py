@@ -90,5 +90,5 @@ html = html.replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False, sep
 out = OUT / "mapa_galicia.html"
 out.write_text(html, encoding="utf-8")
 log("guardado", out, f"{out.stat().st_size / 1e6:.1f} MB")
-(ROOT / "docs").mkdir(exist_ok=True)                    # GitHub Pages copy
-(ROOT / "docs" / "index.html").write_text(html, encoding="utf-8")
+(ROOT / "docs" / "gasolineras").mkdir(parents=True, exist_ok=True)   # GitHub Pages copy (previous project)
+(ROOT / "docs" / "gasolineras" / "index.html").write_text(html, encoding="utf-8")

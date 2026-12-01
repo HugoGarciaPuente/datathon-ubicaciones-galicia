@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Qué negocio abrir en el Camino de Santiago? · Galicia</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f4f3f0; --surface-1: #fcfcfb; --surface-2: #f0efec; --border: #e2e1dc;
+  --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #7a7974;
+  --accent: #2a78d6; --accent-soft: #e3eefc;
+  --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.08);
+  /* marks drawn on the satellite image: fixed in both themes */
+  --cand: #2a78d6; --test: #ff7a2f; --now: #ffffff; --camino: #ffd23f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #121211; --surface-1: #1a1a19; --surface-2: #242422; --border: #34342f;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86;
+    --accent: #3987e5; --accent-soft: #1d2d44;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.5);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text-primary); background: var(--surface-0); }
+#app { display: grid; grid-template-columns: 370px 1fr; height: 100vh; }
+#panel { background: var(--surface-1); border-right: 1px solid var(--border); overflow-y: auto; overflow-x: hidden; }
+#map { height: 100%; background: #0e1a24; }
+header { padding: 18px 20px 2px; }
+h1 { font-size: 20px; line-height: 1.25; margin: 0 0 4px; letter-spacing: -.01em; }
+.lede { color: var(--text-secondary); margin: 0; font-size: 13px; }
+.sector { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 12px 20px 0; background: var(--surface-2); border-radius: 10px; padding: 4px; }
+.sector button, .seg button { all: unset; cursor: pointer; text-align: center; border-radius: 7px; font-weight: 700; color: var(--text-secondary); }
+.sector button { padding: 7px 6px; font-size: 13px; }
+.sector button[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--surface-1); color: var(--text-primary); box-shadow: var(--shadow); }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.kpis { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 12px 20px 4px; }
+.kpi { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; }
+.kpi b { display: block; font-size: 19px; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.kpi span { color: var(--text-secondary); font-size: 11.5px; line-height: 1.3; display: block; }
+section { padding: 12px 20px 8px; }
+h2 { font-size: 15px; margin: 4px 0 8px; }
+h3 { font-size: 13px; margin: 14px 0 4px; }
+.small { font-size: 12.5px; color: var(--text-secondary); margin: 4px 0 8px; }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 8px; padding: 3px; margin: 0 0 6px; }
+.seg button { padding: 5px 12px; font-size: 13px; font-weight: 600; border-radius: 6px; }
+ol.cands { list-style: none; margin: 0; padding: 0; }
+ol.cands li { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 7px 6px; border-radius: 8px; cursor: pointer; }
+ol.cands li:hover, ol.cands li.sel { background: var(--surface-2); }
+.badge { width: 26px; height: 26px; display: grid; place-items: center; font-weight: 700; font-size: 12px; background: var(--cand); color: #fff; border-radius: 50%; }
+.badge.sq { border-radius: 6px; }
+.cn b { display: block; font-size: 13.5px; } .cn span { font-size: 12px; color: var(--text-secondary); }
+.sc { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13px; text-align: right; white-space: nowrap; }
+.sc small { display: block; font-weight: 400; color: var(--text-muted); font-size: 11px; }
+details { margin: 4px 20px 10px; border-top: 1px solid var(--border); padding-top: 10px; }
+summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+details .body { font-size: 12.5px; color: var(--text-secondary); }
+details ul { padding-left: 18px; margin: 6px 0; } details li { margin-bottom: 4px; }
+table { border-collapse: collapse; width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; margin: 4px 0 6px; color: var(--text-primary); }
+th, td { padding: 5px 4px; text-align: right; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text-secondary); font-weight: 600; font-size: 11px; }
+tr.best td { font-weight: 700; }
+.foot { font-size: 11.5px; color: var(--text-muted); padding: 0 20px 20px; }
+.ctl { background: var(--surface-1); color: var(--text-primary); border-radius: 12px; box-shadow: var(--shadow); padding: 10px 14px; font-size: 13px; min-width: 230px; }
+.ctl label { display: flex; align-items: center; gap: 9px; padding: 3px 0; cursor: pointer; }
+.ctl input { margin: 0; }
+.ctl .note { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
+.sw { flex: none; display: inline-block; }
+.sw.dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 1.5px #333; }
+.sw.line { width: 22px; height: 5px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.5); background: var(--camino); }
+.sw.cand { width: 14px; height: 14px; border-radius: 50%; background: var(--cand); box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px #333; }
+.ctl .n { margin-left: auto; color: var(--text-muted); font-variant-numeric: tabular-nums; font-size: 12px; padding-left: 8px; }
+.leaflet-popup-content-wrapper { background: var(--surface-1); color: var(--text-primary); border-radius: 12px; }
+.leaflet-popup-tip { background: var(--surface-1); }
+.leaflet-popup-content { margin: 14px 16px; font-size: 13px; line-height: 1.45; min-width: 250px; }
+.pop h4 { margin: 0 0 2px; font-size: 15px; } .pop .sub { color: var(--text-secondary); font-size: 12px; margin-bottom: 8px; }
+.pop ul { margin: 6px 0; padding-left: 17px; } .pop li { margin-bottom: 3px; }
+.pop dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 6px 0; font-size: 12.5px; }
+.pop dt { color: var(--text-secondary); } .pop dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.pop a { color: var(--accent); }
+.chip { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--surface-2); color: var(--text-secondary); margin: 0 4px 2px 0; }
+.chip.test { background: var(--test); color: #1a1a19; } .chip.hi { background: var(--cand); color: #fff; }
+.cand-icon { display: grid; place-items: center; font: 700 11px system-ui, sans-serif; color: #fff; background: var(--cand); border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.5), 0 1px 5px rgba(0,0,0,.5); width: 26px; height: 26px; border-radius: 50%; }
+.cand-icon.sq { border-radius: 6px; }
+.leaflet-tooltip.road { font: 700 12px system-ui, sans-serif; padding: 2px 7px; border-radius: 6px; }
+@media (max-width: 860px) { #app { grid-template-columns: 1fr; grid-template-rows: 60vh 1fr; } #map { grid-row: 1; } #panel { grid-row: 2; } .ctl { min-width: 0; font-size: 12px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <header>
+      <h1>¿Qué negocio abrir en el Camino de Santiago?</h1>
+      <p class="lede">Factibilidad de cuatro tipos de negocio en cada tramo de 500 m de los Caminos en Galicia. El modelo usa datos públicos reales y se ha probado con las aperturas que ocurrieron después de la fecha de corte.</p>
+    </header>
+    <div class="sector" role="group" aria-label="Tipo de negocio">
+      <button aria-pressed="true" data-sector="alojamiento">Alojamiento</button>
+      <button aria-pressed="false" data-sector="bar">Bar / cafetería</button>
+      <button aria-pressed="false" data-sector="restaurante">Restaurante</button>
+      <button aria-pressed="false" data-sector="tienda">Tienda de alimentación</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <section>
+      <h2>Mejores ubicaciones libres</h2>
+      <div class="seg" role="group" aria-label="Tipo de ubicación">
+        <button aria-pressed="true" data-tipo="poblacion">● En población</button>
+        <button aria-pressed="false" data-tipo="ruta">■ En ruta</button>
+      </div>
+      <p class="small" id="cand-note"></p>
+      <ol class="cands" id="cands"></ol>
+    </section>
+    <details id="metodo"><summary>Cómo se calcula y qué tal acierta</summary><div class="body" id="metodo-body"></div></details>
+    <p class="foot">Haz clic en cualquier punto de un Camino para ver los datos de ese tramo. Imagen: Esri World Imagery. Datos: Oficina del Peregrino, Turismo de Galicia (REAT), OpenStreetMap, INE, Mº de Transportes.</p>
+  </aside>
+  <div id="map"></div>
+</div>
+<script>
+const D = /*__DATA__*/null;
+const fmt = (n, d = 0) => Number(n).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (x, d = 0) => fmt(x * 100, d) + " %";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const UNIT = { alojamiento: ["alojamiento", "alojamientos"], bar: ["bar", "bares"], restaurante: ["restaurante", "restaurantes"], tienda: ["tienda", "tiendas"] };
+const SEC = D.sectors, PT = D.pts;
+let sector = "alojamiento", tipo = "poblacion";
+
+// ---------------------------------------------------------------- satellite base map + place names
+const map = L.map("map", { minZoom: 7, maxZoom: 18, maxBounds: [[41.0, -10.6], [44.6, -5.6]], preferCanvas: true });
+map.fitBounds([[41.85, -9.35], [43.7, -6.85]]);
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/";
+L.tileLayer(ESRI + "World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18,
+  attribution: "Imagen &copy; Esri, Maxar, Earthstar Geographics · Caminos y negocios: &copy; OpenStreetMap · Alojamientos: Turismo de Galicia (REAT)" }).addTo(map);
+map.createPane("labels"); map.getPane("labels").style.zIndex = 420; map.getPane("labels").style.pointerEvents = "none";
+L.tileLayer(ESRI + "Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", { pane: "labels", maxZoom: 18 }).addTo(map);
+
+// ---------------------------------------------------------------- Caminos (width grows with the pilgrim flow)
+map.createPane("roads"); map.getPane("roads").style.zIndex = 410;
+const roadRenderer = L.canvas({ pane: "roads", padding: 0.3, tolerance: 8 });
+const caminos = L.layerGroup().addTo(map), lines = [];
+for (const r of [...D.routes].sort((a, b) => a.f - b.f)) {
+  const casing = L.polyline(r.c, { renderer: roadRenderer, color: "#1a1a19", opacity: .55, interactive: false, lineCap: "round", lineJoin: "round" });
+  const line = L.polyline(r.c, { renderer: roadRenderer, color: css("--camino"), opacity: .95, lineCap: "round", lineJoin: "round" })
+    .bindTooltip(`Camino ${esc(r.n)}`, { sticky: true, className: "road" });
+  line.on("click", e => { L.DomEvent.stopPropagation(e); stretchPopup(e.latlng); });
+  caminos.addLayer(casing); caminos.addLayer(line); lines.push([r.f, casing, line]);
+}
+function styleCaminos() {
+  const z = map.getZoom(), k = z < 9 ? 1 : z < 12 ? 1.5 : 2.2;
+  for (const [f, casing, line] of lines) { const w = (1.5 + 2.5 * Math.log10(Math.max(f, 1000) / 1000) / Math.log10(300)) * k; casing.setStyle({ weight: w + 2.5 }); line.setStyle({ weight: w }); }
+}
+
+// ---------------------------------------------------------------- click on a Camino: data of the nearest stretch
+function nearest(ll) {
+  let best = -1, bd = Infinity; const c = Math.cos(ll.lat * Math.PI / 180);
+  for (let i = 0; i < PT.lat.length; i++) { const dx = (PT.lon[i] - ll.lng) * c, dy = PT.lat[i] - ll.lat, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
+  return Math.sqrt(bd) * 111 < 0.6 ? best : -1;
+}
+function stretchPopup(ll) {
+  const i = nearest(ll); if (i < 0) return;
+  const q = PT[sector], [one, many] = UNIT[sector], ef = q.ef[i];
+  L.popup({ maxWidth: 320 }).setLatLng([PT.lat[i], PT.lon[i]]).setContent(`<div class="pop"><h4>${esc(PT.muni[i])}</h4>
+    <div class="sub">Camino ${esc(PT.cam[i])}${PT.ds[i] >= 0 ? ` · ${fmt(PT.ds[i])} km a Santiago` : ""}</div>
+    <span class="chip ${q.sc[i] >= 90 ? "hi" : ""}">Factibilidad de ${one}: percentil ${fmt(q.sc[i])}</span>
+    <dl><dt>Peregrinos al año (estimado)</dt><dd>${fmt(Math.round(PT.flujo[i] / 100) * 100)}</dd>
+      <dt>Habitantes a 2 km</dt><dd>${fmt(PT.pob[i])}</dd>
+      <dt>${many[0].toUpperCase() + many.slice(1)} a menos de 300 m</dt><dd>${q.n[i]}</dd>
+      <dt>Esperados por el modelo</dt><dd>${fmt(q.lam[i], 1)}</dd>
+      <dt>${sector === "tienda" ? "La más cercana" : "El más cercano"}</dt><dd>${fmt(q.d[i], 1)} km</dd>
+      <dt>Demanda que ponen los peregrinos</dt><dd>${fmt(ef * 100)} %</dd></dl></div>`).openOn(map);
+}
+map.on("click", e => stretchPopup(e.latlng));
+
+// ---------------------------------------------------------------- current businesses and test openings
+map.createPane("pts"); map.getPane("pts").style.zIndex = 450;
+const ptRenderer = L.canvas({ pane: "pts", padding: 0.3 });
+const groups = {};
+for (const [s, o] of Object.entries(SEC)) {
+  groups[s] = { now: L.layerGroup(), test: L.layerGroup() };
+  for (const b of o.biz) {
+    const test = b[4] === 1;
+    const mk = L.circleMarker([b[0], b[1]], { renderer: ptRenderer, color: "#1a1a19", weight: test ? 1.5 : 1, fillColor: test ? css("--test") : css("--now"), fillOpacity: .95 });
+    mk.test = test;
+    mk.bindPopup(() => `<div class="pop"><h4>${esc(b[2] || "Sin nombre en el registro")}</h4><div class="sub">${esc(o.nombre)}${b[3] ? " · " + esc(b[3]) : ""}</div>
+      ${test ? `<span class="chip test">Apertura de prueba (${o.fuente === "REAT" ? "registrado" : "aparece"} entre ${o.t0} y ${o.t1})</span>` : ""}
+      <div class="small">Fuente: ${o.fuente === "REAT" ? "Registro de Empresas y Actividades Turísticas (Xunta)" : "OpenStreetMap"}</div></div>`);
+    groups[s][test ? "test" : "now"].addLayer(mk);
+  }
+}
+function resizePoints() {
+  const z = map.getZoom();
+  for (const g of Object.values(groups[sector])) g.eachLayer(m => m.setRadius(m.test ? (z < 9 ? 4.5 : z < 12 ? 6 : 8) : (z < 9 ? 2.2 : z < 12 ? 3.4 : 5)));
+}
+
+// ---------------------------------------------------------------- candidates
+const candPopup = c => `<div class="pop"><h4>#${c.rank} · ${esc(c.muni)}</h4>
+  <div class="sub">${c.tipo === "poblacion" ? "● En población" : "■ En ruta"} · Camino ${esc(c.camino)}</div>
+  <span class="chip hi">Factibilidad: percentil ${fmt(c.score, 1)}</span><span class="chip">P(apertura en el periodo) ≈ ${fmt(c.prob, 1)} %</span>
+  <ul>${c.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>
+  <a href="https://www.google.com/maps/@${c.lat},${c.lon},17z" target="_blank" rel="noopener">Ver la zona en Google Maps ↗</a></div>`;
+map.createPane("cand"); map.getPane("cand").style.zIndex = 460;
+const candLayer = L.layerGroup().addTo(map);
+let markers = {};
+function buildCandidates() {
+  markers = {};
+  for (const c of SEC[sector].cand) {
+    const icon = L.divIcon({ className: "", html: `<div class="cand-icon ${c.tipo === "ruta" ? "sq" : ""}">${c.rank}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] });
+    markers[c.tipo + c.rank] = L.marker([c.lat, c.lon], { icon, zIndexOffset: 1000 - c.rank, title: `#${c.rank} ${c.muni}` }).bindPopup(candPopup(c), { maxWidth: 340 });
+  }
+}
+function showCands() {
+  candLayer.clearLayers();
+  if (!document.getElementById("c-cand").checked) return;
+  SEC[sector].cand.filter(c => c.tipo === tipo).forEach(c => candLayer.addLayer(markers[c.tipo + c.rank]));
+}
+function renderList() {
+  const list = SEC[sector].cand.filter(c => c.tipo === tipo), [one, many] = UNIT[sector];
+  document.getElementById("cand-note").textContent = tipo === "poblacion"
+    ? `Tramos sin ningún ${one} a menos de 300 m, con al menos 2.000 habitantes a 2 km, separados 4 km.`
+    : `Tramos con menos población, sin ningún ${one} a menos de 1,5 km y donde el modelo ve demanda. Separados 4 km.`;
+  document.getElementById("cands").innerHTML = list.map(c => `
+    <li data-id="${c.tipo + c.rank}" tabindex="0"><span class="badge ${c.tipo === "ruta" ? "sq" : ""}">${c.rank}</span>
+      <span class="cn"><b>${esc(c.muni)}</b><span>Camino ${esc(c.camino)}</span></span>
+      <span class="sc">p${fmt(c.score, 1)}<small>factibilidad</small></span></li>`).join("");
+  document.querySelectorAll("#cands li").forEach(li => {
+    const go = () => {
+      document.querySelectorAll("#cands li").forEach(x => x.classList.toggle("sel", x === li));
+      const m = markers[li.dataset.id]; map.flyTo(m.getLatLng(), 16, { duration: .8 }); map.once("moveend", () => m.openPopup());
+    };
+    li.onclick = go; li.onkeydown = e => { if (e.key === "Enter") go(); };
+  });
+  showCands();
+}
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b)); tipo = b.dataset.tipo; renderList();
+});
+
+// ---------------------------------------------------------------- legend with on/off switches
+const Ctl = L.Control.extend({ options: { position: "bottomright" }, onAdd() {
+  const d = L.DomUtil.create("div", "ctl");
+  d.innerHTML = `<label><input type="checkbox" id="c-cand" checked><span class="sw cand"></span> Candidatas<span class="n" id="n-cand"></span></label>
+    <label><input type="checkbox" id="c-test" checked><span class="sw dot" style="background:var(--test)"></span> Aperturas de prueba<span class="n" id="n-test"></span></label>
+    <label><input type="checkbox" id="c-now" checked><span class="sw dot" style="background:var(--now)"></span> <span id="l-now"></span><span class="n" id="n-now"></span></label>
+    <label><input type="checkbox" id="c-cam" checked><span class="sw line"></span> Caminos de Santiago</label>
+    <div class="note">Más grueso = más peregrinos. Negocios a menos de 1 km del Camino.</div>`;
+  L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+  return d;
+}});
+new Ctl().addTo(map);
+document.getElementById("c-cand").onchange = showCands;
+document.getElementById("c-cam").onchange = e => e.target.checked ? caminos.addTo(map) : map.removeLayer(caminos);
+const syncPts = () => { for (const k of ["now", "test"]) document.getElementById("c-" + k).checked ? groups[sector][k].addTo(map) : map.removeLayer(groups[sector][k]); };
+document.getElementById("c-now").onchange = syncPts; document.getElementById("c-test").onchange = syncPts;
+
+// ---------------------------------------------------------------- panel
+function kpis() {
+  const o = SEC[sector], v = o.val.tiempo || o.val.camino, [one, many] = UNIT[sector], fr = D.efecto_grupo[sector]["Francés"];
+  document.getElementById("kpis").innerHTML = `
+    <div class="kpi"><b>${fmt(o.n_hoy)}</b><span>${many} hoy a menos de 300 m del Camino</span></div>
+    <div class="kpi"><b>${pct(v.Score.top10)}</b><span>de las aperturas de prueba, en el 10 % de tramos mejor puntuados</span></div>
+    <div class="kpi"><b>${fmt(fr)} %</b><span>de la demanda de ${many} en el Camino Francés la ponen los peregrinos</span></div>`;
+  document.getElementById("l-now").textContent = `${many[0].toUpperCase() + many.slice(1)} actuales`;
+  document.getElementById("n-now").textContent = fmt(o.biz.filter(b => !b[4]).length);
+  document.getElementById("n-test").textContent = fmt(o.biz.filter(b => b[4]).length);
+  document.getElementById("n-cand").textContent = o.cand.length;
+}
+function metodo() {
+  const o = SEC[sector], [one, many] = UNIT[sector];
+  const row = (name, m, best) => `<tr class="${best ? "best" : ""}"><td>${name}</td><td>${fmt(m.auc, 2)}</td><td>${pct(m.top10)}</td></tr>`;
+  const tab = (v, title) => v ? `<h3>${title}</h3><table><thead><tr><th>Método</th><th>AUC</th><th>Top 10 %</th></tr></thead><tbody>
+    ${row("Score del modelo", v.Score, true)}${row("Solo población a 2 km", v["Solo población a 2 km"])}${row("Solo peregrinos", v["Solo peregrinos"])}</tbody></table>` : "";
+  const ef = Object.entries(D.efecto_grupo[sector]).sort((a, b) => b[1] - a[1]);
+  document.getElementById("metodo-body").innerHTML = `
+    <ul>
+      <li><b>Tramos:</b> un punto cada 500 m de los Caminos en Galicia (trazado de OpenStreetMap).</li>
+      <li><b>Peregrinos por tramo:</b> los de cada punto de entrada o de inicio (Oficina del Peregrino, 2025) se reparten por su Camino hasta Santiago.</li>
+      <li><b>Oferta esperada:</b> un modelo aprende cuántos ${many} suele haber según peregrinos, población, edificios, núcleos, renta, tráfico y el resto de servicios. También aprende de 3.000 pueblos fuera del Camino, donde toda la demanda es local.</li>
+      <li><b>Factibilidad:</b> probabilidad de que abra un ${one} en ese tramo, según la oferta esperada, el hueco que queda a 5 km, lo que ya hay y la distancia al más cercano.</li>
+      <li><b>Datos de ${many}:</b> ${o.fuente === "REAT" ? "registro oficial de Turismo de Galicia (albergues, pensiones, hoteles y turismo rural), marzo de 2025 y noviembre de 2026" : "OpenStreetMap en enero de 2023, enero de 2024 y noviembre de 2026"}.</li>
+    </ul>
+    ${tab(o.val.tiempo, `Prueba con el futuro: entrenado hasta ${o.val.tiempo ? o.val.tiempo.train : ""}, probado con ${o.val.tiempo ? o.val.tiempo.test : ""}`)}
+    ${tab(o.val.camino, `Prueba con un Camino que el modelo no vio (${fmt(o.aperturas)} tramos con apertura entre ${o.t0} y ${o.t1})`)}
+    <p>AUC 0,5 es azar y 1 es perfecto. “Top 10 %” es la parte de las aperturas reales que caen en el 10 % de tramos con mejor score.</p>
+    <h3>Demanda de ${many} que ponen los peregrinos</h3>
+    <table><tbody>${ef.map(([g, v]) => `<tr><td>Camino ${esc(g)}</td><td>${fmt(v)} %</td></tr>`).join("")}</tbody></table>
+    <p>Es la parte de la oferta esperada que desaparecería si por ese mismo sitio pasaran tan pocos peregrinos como por el Camino de Invierno (unos 1.500 al año), con todo lo demás igual. Es una estimación del modelo, no una medida directa.</p>
+    <h3>Lo que más pesa en la oferta esperada</h3>
+    <table><tbody>${o.imp.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${pct(v)}</td></tr>`).join("")}</tbody></table>`;
+}
+function setSector(s) {
+  for (const g of Object.values(groups[sector])) map.removeLayer(g);
+  map.closePopup(); sector = s;
+  document.querySelectorAll(".sector button").forEach(b => b.setAttribute("aria-pressed", b.dataset.sector === s));
+  syncPts(); resizePoints(); buildCandidates(); renderList(); kpis(); metodo();
+}
+document.querySelectorAll(".sector button").forEach(b => b.onclick = () => setSector(b.dataset.sector));
+map.on("zoomend", () => { resizePoints(); styleCaminos(); });
+styleCaminos(); setSector("alojamiento");
+</script>
+</body>
+</html>
