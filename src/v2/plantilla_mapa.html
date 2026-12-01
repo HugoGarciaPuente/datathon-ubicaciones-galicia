@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Dónde abrir? Gasolineras y cargadores eléctricos · Demo con datos reales</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.11.0/proj4.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f4f3f0; --surface-1: #fcfcfb; --surface-2: #f0efec; --border: #e2e1dc;
+  --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #7a7974;
+  --accent: #2a78d6; --accent-soft: #e3eefc;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --neutral: #8a8984;
+  --neg: #e34948; --grid: #e7e6e2; --open: #eb6834; --station: #6b6a66; --charger: #1baf7a;
+  --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #121211; --surface-1: #1a1a19; --surface-2: #242422; --border: #34342f;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86;
+    --accent: #3987e5; --accent-soft: #1d2d44;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --neutral: #8f8e86;
+    --neg: #e66767; --grid: #2e2e2b; --open: #f07a4a; --station: #a3a29a; --charger: #2cc28c;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.5);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text-primary); background: var(--surface-0); }
+#app { display: grid; grid-template-columns: 430px 1fr; height: 100vh; }
+#panel { background: var(--surface-1); border-right: 1px solid var(--border); overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; }
+#map { height: 100%; background: var(--surface-2); }
+header { padding: 18px 22px 4px; }
+h1 { font-size: 20px; line-height: 1.25; margin: 0 0 6px; letter-spacing: -.01em; }
+.lede { color: var(--text-secondary); margin: 0; font-size: 13.5px; }
+.sector { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 12px 22px 2px; background: var(--surface-2); border-radius: 10px; padding: 4px; }
+.sector button { all: unset; cursor: pointer; text-align: center; padding: 8px 6px; border-radius: 7px; font-weight: 700; font-size: 13.5px; color: var(--text-secondary); }
+.sector button[aria-pressed="true"] { background: var(--surface-1); color: var(--text-primary); box-shadow: var(--shadow); }
+.sector button:focus-visible, .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 22px 6px; }
+.kpi { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+.kpi b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.kpi span { color: var(--text-secondary); font-size: 12px; line-height: 1.3; display: block; }
+.kpi.hero { grid-column: 1 / -1; background: var(--accent-soft); }
+nav.tabs { display: flex; gap: 4px; padding: 12px 22px 0; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--surface-1); z-index: 2; }
+nav.tabs button { all: unset; cursor: pointer; padding: 8px 10px 9px; font-weight: 600; font-size: 13px; color: var(--text-secondary); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+nav.tabs button[aria-selected="true"] { color: var(--text-primary); border-color: var(--accent); }
+section.tab { padding: 14px 22px 28px; display: none; }
+section.tab.on { display: block; }
+h2 { font-size: 15px; margin: 18px 0 6px; }
+h2:first-child { margin-top: 4px; }
+.small { font-size: 12.5px; color: var(--text-secondary); }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 8px; padding: 3px; margin: 2px 0 10px; }
+.seg button { all: unset; cursor: pointer; padding: 5px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.seg button[aria-pressed="true"] { background: var(--surface-1); color: var(--text-primary); box-shadow: var(--shadow); }
+ol.cands { list-style: none; margin: 0; padding: 0; }
+ol.cands li { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 8px 6px; border-radius: 8px; cursor: pointer; }
+ol.cands li:hover, ol.cands li.sel { background: var(--surface-2); }
+.badge { width: 28px; height: 28px; display: grid; place-items: center; font-weight: 700; font-size: 12px; background: var(--text-primary); color: var(--surface-1); border-radius: 50%; }
+.badge.sq { border-radius: 6px; }
+.cn b { display: block; font-size: 13.5px; }
+.cn span { font-size: 12px; color: var(--text-secondary); }
+.sc { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13px; text-align: right; white-space: nowrap; }
+.sc small { display: block; font-weight: 400; color: var(--text-muted); font-size: 11px; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 4px; text-align: right; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+td:not(:first-child), th:not(:first-child) { white-space: nowrap; }
+th { color: var(--text-secondary); font-weight: 600; font-size: 11.5px; }
+tr.best td { font-weight: 700; }
+.chart { position: relative; margin: 6px 0 4px; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { fill: var(--text-secondary); font-size: 11px; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--text-secondary); margin: 4px 0 2px; }
+.legend-row i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+.legend-row i.dash { background: repeating-linear-gradient(90deg, var(--neutral) 0 4px, transparent 4px 7px) !important; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); box-shadow: var(--shadow); border-radius: 8px; padding: 7px 9px; font-size: 12px; white-space: nowrap; opacity: 0; transition: opacity .08s; z-index: 5; }
+.tip .row { display: flex; align-items: center; gap: 6px; }
+.tip .row i { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
+ul.steps { padding-left: 18px; margin: 6px 0; } ul.steps li { margin: 0 0 7px; }
+.src { font-size: 12px; color: var(--text-secondary); padding-left: 18px; margin: 4px 0; } .src li { margin-bottom: 4px; }
+.callout { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: var(--text-secondary); margin: 8px 0; }
+.callout b { color: var(--text-primary); }
+.ctl { background: var(--surface-1); color: var(--text-primary); border-radius: 12px; box-shadow: var(--shadow); padding: 12px 14px; width: 258px; font-size: 13px; }
+.ctl h3 { margin: 0 0 6px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
+.ctl label { display: flex; align-items: center; gap: 8px; padding: 2px 0; cursor: pointer; }
+.ctl hr { border: 0; border-top: 1px solid var(--border); margin: 9px 0; }
+.ctl-toggle { all: unset; cursor: pointer; display: flex; justify-content: space-between; width: 100%; font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+.ctl.min { width: auto; padding: 8px 12px; } .ctl.min .ctl-body { display: none; } .ctl.min .ctl-toggle { margin: 0; gap: 10px; }
+.nav-reg { display: flex; gap: 4px; margin-bottom: 8px; }
+.nav-reg button { all: unset; cursor: pointer; font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: var(--surface-2); color: var(--text-secondary); }
+.nav-reg button:hover { color: var(--text-primary); }
+.ramp { display: flex; gap: 2px; margin: 6px 0 2px; } .ramp span { flex: 1; height: 10px; }
+.ramp span:first-child { border-radius: 3px 0 0 3px; } .ramp span:last-child { border-radius: 0 3px 3px 0; }
+.ramp-l { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-muted); }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.ctl .note { font-size: 11.5px; color: var(--text-secondary); margin-top: 4px; }
+.leaflet-popup-content-wrapper { background: var(--surface-1); color: var(--text-primary); border-radius: 12px; }
+.leaflet-popup-tip { background: var(--surface-1); }
+.leaflet-popup-content { margin: 14px 16px; font-size: 13px; line-height: 1.45; min-width: 270px; }
+.pop h4 { margin: 0 0 2px; font-size: 15px; } .pop .sub { color: var(--text-secondary); font-size: 12px; margin-bottom: 8px; }
+.pop ul { margin: 6px 0; padding-left: 17px; } .pop li { margin-bottom: 3px; }
+.pop dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 6px 0; font-size: 12.5px; }
+.pop dt { color: var(--text-secondary); } .pop dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.chip { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--surface-2); color: var(--text-secondary); margin: 0 4px 2px 0; }
+.chip.open { background: var(--open); color: #fff; } .chip.warn { background: #fab219; color: #1a1a19; }
+.chip.ok { background: #0ca30c; color: #fff; } .chip.bad { background: #d03b3b; color: #fff; }
+.pop a { color: var(--accent); }
+.contrib { display: grid; grid-template-columns: 118px 1fr 40px; gap: 3px 6px; align-items: center; font-size: 11.5px; margin-top: 4px; }
+.contrib .bar { position: relative; height: 8px; }
+.contrib .bar::before { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; border-left: 1px solid var(--text-muted); }
+.contrib .bar span { position: absolute; top: 0; height: 8px; border-radius: 2px; }
+.contrib .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.cand-icon { display: grid; place-items: center; font: 700 11px system-ui, sans-serif; color: #fff; background: #0b0b0b; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); width: 26px; height: 26px; border-radius: 50%; }
+.cand-icon.sq { border-radius: 6px; }
+#loading { position: absolute; inset: 0; display: grid; place-items: center; background: var(--surface-2); color: var(--text-secondary); z-index: 1000; font-size: 14px; }
+@media (max-width: 860px) { #app { grid-template-columns: 1fr; grid-template-rows: 55vh 1fr; } #map { grid-row: 1; } #panel { grid-row: 2; } .ctl { width: 220px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <header>
+      <h1>¿Dónde abrir?</h1>
+      <p class="lede">Score para cada km² de España (península, Baleares, Canarias, Ceuta y Melilla) con datos públicos reales,
+        validado con las aperturas que ocurrieron <em>después</em> de la fecha de corte.</p>
+    </header>
+    <div class="sector" role="group" aria-label="Sector">
+      <button aria-pressed="true" data-sector="gas">Gasolineras</button>
+      <button aria-pressed="false" data-sector="ve">Cargadores eléctricos</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="t-cand">Candidatas</button>
+      <button role="tab" aria-selected="false" data-tab="t-val">Validación</button>
+      <button role="tab" aria-selected="false" data-tab="t-met">Método</button>
+    </nav>
+    <section class="tab on" id="t-cand">
+      <div class="seg" role="group" aria-label="Tipo de ubicación">
+        <button aria-pressed="true" data-tipo="urbana">● Urbanas</button>
+        <button aria-pressed="false" data-tipo="carretera">■ Carretera</button>
+      </div>
+      <p class="small" id="cand-note"></p>
+      <ol class="cands" id="cands"></ol>
+    </section>
+    <section class="tab" id="t-val"></section>
+    <section class="tab" id="t-met"></section>
+  </aside>
+  <div id="map" style="position:relative"><div id="loading">Preparando las celdas…</div></div>
+</div>
+<script>
+const D = /*__DATA__*/null;
+const fmt = (n, d = 0) => Number(n).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (x, d = 1) => fmt(x * 100, d) + " %";
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const esc = s => String(s ?? "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+function dec(b64, T) { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new T(u.buffer); }
+
+// ---------------------------------------------------------------- decode cells
+const B = D.base, N = B.n;
+const KEY = dec(B.key, Int32Array), MUNI = dec(B.muni, Uint16Array), ROAD = dec(B.road, Uint16Array);
+const IMD = dec(B.imd, Uint16Array), RENTA = dec(B.renta, Uint16Array), NAT = dec(B.natura, Uint8Array);
+const SEC = {};
+for (const [k, s] of Object.entries(D.sectors)) {
+  const c = s.cells, o = {};
+  o.score = dec(c.score, Uint16Array); o.prob = dec(c.prob, Uint32Array); o.lam = dec(c.lam, Uint16Array);
+  o.e5 = dec(c.e5, Uint16Array); o.r5 = dec(c.r5, Uint16Array); o.own = dec(c.own, Uint8Array); o.dist = dec(c.dist, Uint16Array);
+  o.gap = dec(c.gap, Int16Array); o.pob5 = dec(c.pob5, Uint16Array); o.viajes = dec(c.viajes, Uint16Array); o.super = dec(c.super, Uint16Array);
+  if (c.riesgo) { o.riesgo = dec(c.riesgo, Uint16Array); o.prima = dec(c.prima, Int16Array); }
+  if (c.vetasa) { o.vetasa = dec(c.vetasa, Uint16Array); o.ve5 = dec(c.ve5, Uint32Array); }
+  SEC[k] = { ...s, a: o };
+}
+proj4.defs("EPSG:3035", "+proj=laea +lat_0=52 +lon_0=10 +x_0=4321000 +y_0=3210000 +ellps=GRS80 +units=m +no_defs");
+const fwd = proj4("EPSG:3035", "EPSG:3857").forward;
+// cell centre in Web Mercator + local Jacobian (per 20 km block) to get the 4 corners of each 1 km square
+const MX = new Float64Array(N), MY = new Float64Array(N), JA = new Float32Array(N * 4);
+const jcache = new Map();
+for (let i = 0; i < N; i++) {
+  const k = KEY[i], x = (k % 10000) * 1000 + 500, y = Math.floor(k / 10000) * 1000 + 500;
+  const [mx, my] = fwd([x, y]); MX[i] = mx; MY[i] = my;
+  const bk = Math.floor(x / 20000) * 100000 + Math.floor(y / 20000);
+  let j = jcache.get(bk);
+  if (!j) { const [ax, ay] = fwd([x + 1000, y]), [bx, by] = fwd([x, y + 1000]); j = [ax - mx, ay - my, bx - mx, by - my]; jcache.set(bk, j); }
+  JA.set(j, i * 4);
+}
+
+// ---------------------------------------------------------------- layers definition
+const BLUE = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"];
+const BLUE_D = ["#104281", "#184f95", "#256abf", "#3987e5", "#6da7ec", "#9ec5f4", "#cde2fb"];
+const ORANGE = ["#fde3d6", "#f9c2a8", "#f39d77", "#eb6834", "#c9531f", "#a03f14", "#77300f"];
+const ORANGE_D = ["#6b2a0c", "#8f3a13", "#b9491a", "#d95926", "#ec8a5f", "#f4b08f", "#fbd8c6"];
+const GAP = dark ? ["#3987e5", "#6da7ec", "#9ec5f4", "#5a5a55", "#f4b0a6", "#e66767", "#e23c3c"] : ["#184f95", "#3987e5", "#9ec5f4", "#d9d8d4", "#f4b0a6", "#e66767", "#b8282a"];
+let sector = "gas";
+function layerDefs() {
+  const S = SEC[sector], A = S.a, M = S.meta;
+  const defs = {
+    score: { label: "Score de apertura", title: "Score (percentil)", get: i => A.score[i] / 10, bins: [50, 75, 90, 95, 98, 99, 99.8],
+      labels: ["50", "95", "top 0,2 %"], colors: dark ? BLUE_D : BLUE, note: "Solo se pintan las celdas por encima de la mediana." },
+    lam: { label: "Demanda esperada (λ)", title: sector === "gas" ? "Gasolineras esperadas por km²" : "Ubicaciones de recarga esperadas por km²",
+      get: i => A.lam[i] / 1000, bins: [0.05, 0.1, 0.2, 0.35, 0.6, 1, 1.5], labels: ["0,05", "0,35", "1,5+"], colors: dark ? BLUE_D : BLUE,
+      note: "Lo que justifica la demanda, sin mirar la competencia." },
+    gap: { label: "Hueco a 5 km", title: "Esperadas frente a reales a 5 km (log)", get: i => A.gap[i] <= -30000 ? NaN : A.gap[i] / 1000,
+      bins: [-9, -0.7, -0.35, -0.12, 0.12, 0.35, 0.7], labels: ["saturada", "≈", "infra-servida"], colors: GAP,
+      note: "Rojo: más demanda que oferta. Azul: zona saturada." },
+  };
+  if (A.riesgo) {
+    const b = M.viabilidad.tasa_base * 100;
+    defs.riesgo = { label: "Riesgo de cierre", title: "P(cierre en 1 año), low-cost nueva", get: i => A.riesgo[i] / 100,
+      bins: [b * 0.5, b * 0.75, b, b * 1.5, b * 2, b * 3, b * 4], labels: [fmt(b * 0.5, 1) + " %", fmt(b, 1) + " % (media)", fmt(b * 4, 0) + " %+"],
+      colors: dark ? ORANGE_D : ORANGE, note: "Modelo de viabilidad aprendido con los cierres de 2024." };
+  }
+  if (A.vetasa) {
+    defs.vetasa = { label: "Coches eléctricos por hab.", title: "Eléctricos de particulares por 1.000 hab.", get: i => A.vetasa[i] / 10,
+      bins: [2, 4, 6, 9, 12, 16, 22], labels: ["2", "9", "22+"], colors: dark ? ORANGE_D : ORANGE,
+      note: "BEV + PHEV matriculados por particulares desde 2022 (DGT), por municipio." };
+  }
+  return defs;
+}
+let LAYERS = layerDefs(), active = "score";
+
+// ---------------------------------------------------------------- map + canvas cell layer
+const map = L.map("map", { zoomControl: true, minZoom: 4, maxZoom: 16, preferCanvas: true }).setView([39.6, -3.7], 6);
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/", base = dark ? "World_Dark_Gray" : "World_Light_Gray";
+L.tileLayer(ESRI + base + "_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16,
+  attribution: "Mapa base &copy; Esri, HERE, Garmin, &copy; OpenStreetMap · Datos: MITECO, DGT, INE, Mº Transportes, MITERD, OSM" }).addTo(map);
+map.createPane("cells"); map.getPane("cells").style.zIndex = 350; map.getPane("cells").style.pointerEvents = "none";
+map.createPane("labels"); map.getPane("labels").style.zIndex = 380; map.getPane("labels").style.pointerEvents = "none";
+L.tileLayer(ESRI + base + "_Reference/MapServer/tile/{z}/{y}/{x}", { pane: "labels", maxZoom: 16,
+  errorTileUrl: "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" }).addTo(map);
+
+const R = 6378137, HALF = Math.PI * R, BIN = 25000;
+let buckets = null, colorOf = null;
+function prepareLayer() {
+  const L_ = LAYERS[active];
+  const vals = new Float32Array(N), col = new Array(N);
+  for (let i = 0; i < N; i++) {
+    const v = L_.get(i); vals[i] = v;
+    let c = null;
+    if (Number.isFinite(v)) for (let b = L_.bins.length - 1; b >= 0; b--) if (v >= L_.bins[b]) { c = L_.colors[b]; break; }
+    col[i] = c;
+  }
+  colorOf = col;
+  const idx = []; for (let i = 0; i < N; i++) if (col[i]) idx.push(i);
+  idx.sort((a, b) => vals[a] - vals[b]);                       // high values drawn last (on top)
+  buckets = new Map();
+  for (const i of idx) { const bk = Math.floor(MX[i] / BIN) * 100000 + Math.floor(MY[i] / BIN); let a = buckets.get(bk); if (!a) buckets.set(bk, a = []); a.push(i); }
+}
+const CellLayer = L.GridLayer.extend({
+  createTile(coords) {
+    const t = document.createElement("canvas"), size = this.getTileSize();
+    t.width = size.x; t.height = size.y;
+    const ctx = t.getContext("2d"), z = coords.z, scale = 256 * 2 ** z / (2 * HALF);
+    const ox = coords.x * 256, oy = coords.y * 256;
+    const mx0 = ox / scale - HALF - 1500, mx1 = (ox + 256) / scale - HALF + 1500;
+    const my1 = HALF - oy / scale + 1500, my0 = HALF - (oy + 256) / scale - 1500;
+    const cellPx = 1000 * 1.3 * scale, small = cellPx < 2.2, sz = Math.max(cellPx, z < 6 ? 1.6 : 2.2);
+    ctx.globalAlpha = dark ? 0.85 : 0.8;
+    const bx0 = Math.floor(mx0 / BIN), bx1 = Math.floor(mx1 / BIN), by0 = Math.floor(my0 / BIN), by1 = Math.floor(my1 / BIN);
+    for (let bx = bx0; bx <= bx1; bx++) for (let by = by0; by <= by1; by++) {
+      const a = buckets.get(bx * 100000 + by); if (!a) continue;
+      for (const i of a) {
+        const mx = MX[i], my = MY[i];
+        if (mx < mx0 || mx > mx1 || my < my0 || my > my1) continue;
+        const px = (mx + HALF) * scale - ox, py = (HALF - my) * scale - oy;
+        ctx.fillStyle = colorOf[i];
+        if (small) { ctx.fillRect(px - sz / 2, py - sz / 2, sz, sz); continue; }
+        const ax = JA[i * 4] * scale / 2, ay = -JA[i * 4 + 1] * scale / 2, bx_ = JA[i * 4 + 2] * scale / 2, by_ = -JA[i * 4 + 3] * scale / 2;
+        ctx.beginPath(); ctx.moveTo(px - ax - bx_, py - ay - by_); ctx.lineTo(px + ax - bx_, py + ay - by_);
+        ctx.lineTo(px + ax + bx_, py + ay + by_); ctx.lineTo(px - ax + bx_, py - ay + by_); ctx.closePath(); ctx.fill();
+      }
+    }
+    return t;
+  }
+});
+let cellLayer = null;
+function redrawCells() {
+  if (cellLayer) map.removeLayer(cellLayer);
+  if (active === "none") { cellLayer = null; return; }
+  prepareLayer();
+  cellLayer = new CellLayer({ pane: "cells", updateWhenZooming: false, keepBuffer: 1 }).addTo(map);
+}
+
+// ---------------------------------------------------------------- points (per sector)
+const canvas = L.canvas({ padding: 0.3 });
+const groups = { gas: { exist: L.layerGroup(), open: L.layerGroup(), close: L.layerGroup() }, ve: { exist: L.layerGroup(), open: L.layerGroup() } };
+const gasPopup = s => `<div class="pop"><h4>${esc(s[2] || "Sin rótulo")}</h4><div class="sub">${esc(s[3])} · ${esc(s[4])}</div>
+  ${s[5] === 1 ? '<span class="chip open">Abrió después del 1/1/2025</span>' : s[5] === 2 ? '<span class="chip bad">Cerró después del 1/1/2025</span>' : '<span class="chip">Existente</span>'}
+  <span class="chip">${{ major: "Petrolera", lowcost: "Low-cost", indep: "Independiente" }[s[8]] || ""}</span>
+  <dl>${s[6] ? `<dt>Gasolina 95</dt><dd>${fmt(s[6], 3)} €/l</dd>` : ""}${s[7] ? `<dt>Gasóleo A</dt><dd>${fmt(s[7], 3)} €/l</dd>` : ""}</dl></div>`;
+const vePopup = s => `<div class="pop"><h4>${esc(s[2] || "Punto de recarga")}</h4><div class="sub">${esc(s[3])} · ${esc(s[4])}</div>
+  ${s[5] ? '<span class="chip open">Nueva ubicación desde dic-2025</span>' : '<span class="chip">Existente</span>'}
+  <dl><dt>Puntos de carga</dt><dd>${s[6]}</dd><dt>Potencia máxima</dt><dd>${fmt(s[7], 0)} kW ${s[7] >= 50 ? "· rápida" : ""}</dd></dl></div>`;
+for (const s of SEC.gas.pts) {
+  const st = s[5];
+  const mk = L.circleMarker([s[0], s[1]], st === 1 ? { renderer: canvas, radius: 5, color: "#fff", weight: 1.5, fillColor: css("--open"), fillOpacity: 1 }
+    : st === 2 ? { renderer: canvas, radius: 4, color: css("--text-primary"), weight: 1.5, fill: false }
+    : { renderer: canvas, radius: 2.2, stroke: false, fillColor: css("--station"), fillOpacity: .75 });
+  mk.bindPopup(() => gasPopup(s)); mk.kind = st;
+  groups.gas[st === 1 ? "open" : st === 2 ? "close" : "exist"].addLayer(mk);
+}
+for (const s of SEC.ve.pts) {
+  const fast = s[7] >= 50;
+  const mk = L.circleMarker([s[0], s[1]], s[5] ? { renderer: canvas, radius: 5, color: "#fff", weight: 1.5, fillColor: css("--open"), fillOpacity: 1 }
+    : { renderer: canvas, radius: fast ? 3 : 2, stroke: false, fillColor: css("--charger"), fillOpacity: fast ? .95 : .6 });
+  mk.bindPopup(() => vePopup(s)); mk.kind = s[5] ? 1 : fast ? 3 : 0;
+  groups.ve[s[5] ? "open" : "exist"].addLayer(mk);
+}
+function resizePoints() {
+  const z = map.getZoom();
+  for (const g of Object.values(groups[sector])) g.eachLayer(m => {
+    if (m.kind === 1) m.setRadius(z < 7 ? 3 : z < 9 ? 4.5 : 6);
+    else if (m.kind === 2) m.setRadius(z < 7 ? 2.5 : z < 9 ? 3.5 : 5);
+    else if (m.kind === 3) m.setRadius(z < 7 ? 1.6 : z < 9 ? 2.6 : 4);
+    else m.setRadius(z < 7 ? 1.1 : z < 9 ? 1.8 : z < 12 ? 2.8 : 3.8);
+  });
+}
+
+// ---------------------------------------------------------------- candidates
+const SHORT = { gas: ["Demanda esperada", "Hueco a 5 km", "Gasol. en la celda", "Gasol. a 2 km", "Distancia"],
+                ve: ["Demanda esperada", "Hueco a 5 km", "Carg. en la celda", "Carg. a 2 km", "Distancia"] };
+const contribHTML = c => `<div class="contrib">${c.map((v, i) => {
+  const w = Math.min(Math.abs(v), 3) / 3 * 50;
+  const style = v >= 0 ? `left:50%;width:${w}%;background:var(--s1)` : `right:50%;width:${w}%;background:var(--neg)`;
+  return `<span>${SHORT[sector][i]}</span><div class="bar"><span style="${style}"></span></div><span class="v">${v >= 0 ? "+" : "−"}${fmt(Math.abs(v), 2)}</span>`;
+}).join("")}</div>`;
+const riskChip = r => r ? `<span class="chip ${r === "bajo" ? "ok" : r === "alto" ? "bad" : "warn"}">Riesgo de cierre ${r}</span>` : "";
+const candPopup = c => `<div class="pop"><h4>#${c.rank} · ${esc(c.muni)}</h4>
+  <div class="sub">${esc(c.prov)} · ${c.tipo === "urbana" ? "● Urbana" : "■ Carretera"}${c.road ? " · " + esc(c.road) : ""}</div>
+  <span class="chip">Score ${fmt(c.score, 1)}</span><span class="chip">P(apertura en 1 año) ≈ ${fmt(c.prob, 1)} %</span>${riskChip(c.riesgo)}
+  <ul>${c.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>
+  <div class="small" style="margin-top:6px">Por qué puntúa así (aporte frente a una celda típica que ya tiene ${sector === "gas" ? "gasolinera" : "cargador"}):</div>${contribHTML(c.contrib)}
+  <div style="margin-top:8px"><a href="https://www.google.com/maps/@${c.lat},${c.lon},16z" target="_blank" rel="noopener">Ver la zona en Google Maps ↗</a></div></div>`;
+const candLayer = L.layerGroup().addTo(map);
+let markers = {}, tipo = "urbana";
+function buildCandidates() {
+  markers = {};
+  for (const c of SEC[sector].cand) {
+    const poly = L.polygon(c.poly, { color: css("--text-primary"), weight: 2, fill: false, interactive: false, dashArray: "4 3" });
+    const icon = L.divIcon({ className: "", html: `<div class="cand-icon ${c.tipo === "carretera" ? "sq" : ""}">${c.rank}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] });
+    const mk = L.marker([c.lat, c.lon], { icon, zIndexOffset: 1000 - c.rank, title: `#${c.rank} ${c.muni}` }).bindPopup(candPopup(c), { maxWidth: 340 });
+    mk.poly = poly; markers[c.tipo + c.rank] = mk;
+  }
+}
+function showCands() {
+  candLayer.clearLayers();
+  if (!document.getElementById("c-cand").checked) return;
+  SEC[sector].cand.filter(c => c.tipo === tipo).forEach(c => { const m = markers[c.tipo + c.rank]; candLayer.addLayer(m); candLayer.addLayer(m.poly); });
+}
+function renderList() {
+  const list = SEC[sector].cand.filter(c => c.tipo === tipo);
+  const what = sector === "gas" ? "gasolinera" : "punto de recarga";
+  document.getElementById("cand-note").innerHTML = (tipo === "urbana"
+    ? `Celdas sin ningún ${what} hoy, con ≥ 2.000 habitantes a 2 km, fuera de Red Natura 2000, separadas al menos 3 km. Ordenadas por score.`
+    : `Celdas sin ningún ${what} hoy, en carreteras con tráfico y poca población alrededor, separadas al menos 10 km.`)
+    + (sector === "gas" ? " El riesgo de cierre (bajo, medio o alto) es relativo al resto de candidatas." : "");
+  document.getElementById("cands").innerHTML = list.map(c => `
+    <li data-id="${c.tipo + c.rank}" tabindex="0"><span class="badge ${c.tipo === "carretera" ? "sq" : ""}">${c.rank}</span>
+      <span class="cn"><b>${esc(c.muni)}</b><span>${esc(c.prov)}${c.road ? " · " + esc(c.road) : ""}${c.riesgo ? ` · riesgo ${c.riesgo}` : ""}</span></span>
+      <span class="sc">${fmt(c.prob, 1)} %<small>P(apertura)</small></span></li>`).join("");
+  document.querySelectorAll("#cands li").forEach(li => {
+    const go = () => {
+      document.querySelectorAll("#cands li").forEach(x => x.classList.toggle("sel", x === li));
+      const m = markers[li.dataset.id]; map.flyTo(m.getLatLng(), 14, { duration: .8 }); map.once("moveend", () => m.openPopup());
+    };
+    li.onclick = go; li.onkeydown = e => { if (e.key === "Enter") go(); };
+  });
+  showCands();
+}
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b)); tipo = b.dataset.tipo; renderList();
+});
+
+// ---------------------------------------------------------------- control
+const Ctl = L.Control.extend({ options: { position: "topright" }, onAdd() {
+  const d = L.DomUtil.create("div", "ctl");
+  d.innerHTML = `<button class="ctl-toggle" aria-expanded="true">Capas y leyenda <span>▾</span></button><div class="ctl-body">
+    <div class="nav-reg"><button data-go="pen">Península</button><button data-go="bal">Baleares</button><button data-go="can">Canarias</button></div>
+    <h3>Capa de fondo</h3><div id="layer-radios"></div><div id="legend"></div><hr>
+    <h3>Puntos</h3><div id="pt-checks"></div>
+    <label><input type="checkbox" id="c-cand" checked> <span class="cand-icon" style="width:14px;height:14px;font-size:0;border-width:1px"></span> Candidatas propuestas</label>
+    <div class="note">Haz clic en cualquier punto del mapa para ver los datos de su celda.</div></div>`;
+  const btn = d.querySelector(".ctl-toggle");
+  btn.onclick = () => { const on = d.classList.toggle("min"); btn.setAttribute("aria-expanded", !on); };
+  d.querySelectorAll(".nav-reg button").forEach(b => b.onclick = () => map.flyToBounds({ pen: [[36, -9.4], [43.8, 3.4]], bal: [[38.6, 1.1], [40.1, 4.4]], can: [[27.6, -18.2], [29.5, -13.4]] }[b.dataset.go], { duration: .8 }));
+  L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+  return d;
+}});
+const ctl = new Ctl().addTo(map);
+map.on("popupopen", () => { const d = ctl.getContainer(); d.classList.add("min"); d.querySelector(".ctl-toggle").setAttribute("aria-expanded", false); });
+document.getElementById("c-cand").onchange = showCands;
+function buildControl() {
+  LAYERS = layerDefs(); if (!LAYERS[active] && active !== "none") active = "score";
+  document.getElementById("layer-radios").innerHTML = Object.entries(LAYERS).map(([k, l]) =>
+    `<label><input type="radio" name="r" value="${k}" ${k === active ? "checked" : ""}> ${l.label}</label>`).join("") +
+    `<label><input type="radio" name="r" value="none" ${active === "none" ? "checked" : ""}> Ninguna</label>`;
+  document.querySelectorAll('#layer-radios input').forEach(r => r.onchange = () => { active = r.value; redrawCells(); drawLegend(); });
+  const M = SEC[sector].meta;
+  const pts = sector === "gas" ? [
+    ["open", `<span class="dot" style="background:var(--open);box-shadow:0 0 0 1.5px #fff"></span> Aperturas desde 1/2025 (${fmt(M.n_aperturas)})`],
+    ["close", `<span class="dot" style="border:1.5px solid var(--text-primary)"></span> Cierres desde 1/2025 (${fmt(M.viabilidad.n_cierres)})`],
+    ["exist", `<span class="dot" style="background:var(--station);width:6px;height:6px"></span> Gasolineras hoy (${fmt(M.n_oferta_hoy)})`]] : [
+    ["open", `<span class="dot" style="background:var(--open);box-shadow:0 0 0 1.5px #fff"></span> Nuevas desde dic-2025 (${fmt(M.n_aperturas)})`],
+    ["exist", `<span class="dot" style="background:var(--charger);width:7px;height:7px"></span> Ubicaciones de recarga hoy (${fmt(M.n_oferta_hoy)}); grandes = rápidas`]];
+  document.getElementById("pt-checks").innerHTML = pts.map(([k, l]) => `<label><input type="checkbox" data-g="${k}" checked> ${l}</label>`).join("");
+  document.querySelectorAll("#pt-checks input").forEach(cb => cb.onchange = () => cb.checked ? groups[sector][cb.dataset.g].addTo(map) : map.removeLayer(groups[sector][cb.dataset.g]));
+}
+function drawLegend() {
+  const el = document.getElementById("legend");
+  if (active === "none") { el.innerHTML = ""; return; }
+  const g = LAYERS[active];
+  el.innerHTML = `<div class="note" style="margin-top:8px;color:var(--text-primary);font-weight:600">${g.title}</div>
+    <div class="ramp">${g.colors.map(c => `<span style="background:${c}"></span>`).join("")}</div>
+    <div class="ramp-l">${g.labels.map(l => `<span>${l}</span>`).join("")}</div><div class="note">${g.note}</div>`;
+}
+
+// ---------------------------------------------------------------- click any cell
+const keyIndex = new Map(); for (let i = 0; i < N; i++) keyIndex.set(KEY[i], i);
+map.on("click", e => {
+  const [x, y] = proj4("EPSG:4326", "EPSG:3035", [e.latlng.lng, e.latlng.lat]);
+  const i = keyIndex.get(Math.floor(y / 1000) * 10000 + Math.floor(x / 1000));
+  if (i === undefined) { L.popup().setLatLng(e.latlng).setContent(`<div class="pop"><h4>Sin datos en esta celda</h4><div class="sub">No tiene población censada ni carreteras con datos de movilidad.</div></div>`).openOn(map); return; }
+  const A = SEC[sector].a, e5 = A.e5[i] / 10, r5 = A.r5[i], cov = (r5 + 1) / (e5 + 1);
+  const covTxt = e5 < 0.5 ? "demanda muy baja" : cov < 0.9 ? "infra-servida" : cov > 1.1 ? "saturada" : "equilibrada";
+  const road = B.C[ROAD[i]], u = sector === "gas" ? "Gasolineras" : "Ubicaciones de recarga";
+  L.popup({ maxWidth: 330 }).setLatLng(e.latlng).setContent(`<div class="pop"><h4>${esc(B.M[MUNI[i]])}</h4>
+    <div class="sub">Celda de 1 km² · ${sector === "gas" ? "gasolineras" : "cargadores"} · score ${fmt(A.score[i] / 10, 1)} sobre 100</div>
+    ${NAT[i] ? '<span class="chip warn">⚠ Red Natura 2000</span>' : ""}
+    <dl><dt>P(apertura en 1 año)</dt><dd>${fmt(A.prob[i] / 1000, 2)} %</dd>
+      <dt>${u} esperadas (λ)</dt><dd>${fmt(A.lam[i] / 1000, 2)}</dd><dt>${u} en la celda</dt><dd>${A.own[i]}</dd>
+      <dt>A 5 km: reales / esperadas</dt><dd>${r5} / ${fmt(e5, 1)} · ${covTxt}</dd>
+      ${A.riesgo ? `<dt>Riesgo de cierre (low-cost nueva)</dt><dd>${fmt(A.riesgo[i] / 100, 1)} %/año</dd><dt>Gasóleo en la zona vs. provincia</dt><dd>${A.prima[i] >= 0 ? "+" : "−"}${fmt(Math.abs(A.prima[i]) / 10, 1)} cént/l</dd>` : ""}
+      ${A.vetasa ? `<dt>Eléctricos a 5 km</dt><dd>${fmt(A.ve5[i])}</dd><dt>Eléctricos por 1.000 hab.</dt><dd>${fmt(A.vetasa[i] / 10, 1)}</dd>` : ""}
+      <dt>Habitantes a 5 km</dt><dd>${fmt(A.pob5[i] * 10)}</dd>
+      <dt>Supermercados a 2 km</dt><dd>${A.super[i]}</dd>
+      <dt>IMD carretera estatal</dt><dd>${IMD[i] ? fmt(IMD[i] * 10) + " veh/día" + (road ? " · " + esc(road) : "") : "—"}</dd>
+      <dt>Viajes/día (big data)</dt><dd>${A.viajes[i] ? fmt(A.viajes[i] * 10) : "—"}</dd>
+      <dt>Renta neta por persona</dt><dd>${RENTA[i] ? fmt(RENTA[i]) + " €" : "—"}</dd>
+      <dt>El más cercano</dt><dd>${fmt(A.dist[i] / 10, 1)} km</dd></dl></div>`).openOn(map);
+});
+
+// ---------------------------------------------------------------- KPIs, tabs, charts
+function kpis() {
+  const M = SEC[sector].meta, S = M.validacion[0];
+  const k = sector === "gas"
+    ? [[fmt(M.n_oferta_hoy), "gasolineras públicas hoy en España"], [fmt(M.n_aperturas), "aperturas reales desde 1/2025, no usadas para entrenar"]]
+    : [[fmt(M.n_oferta_hoy), `ubicaciones de recarga hoy (${fmt(M.n_puntos_hoy)} puntos, ${fmt(M.n_rapidos_hoy)} con carga rápida)`], [fmt(M.n_aperturas), "nuevas ubicaciones desde dic-2025, no usadas para entrenar"]];
+  document.getElementById("kpis").innerHTML = `${k.map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("")}
+    <div class="kpi"><b>${fmt(S.auc, 3)}</b><span>AUC en esas aperturas (0,5 = azar)</span></div>
+    <div class="kpi"><b>${fmt(M.n_celdas)}</b><span>celdas de 1 km² evaluadas</span></div>
+    <div class="kpi hero"><b>${pct(S.top1)}</b><span>de las aperturas cayeron en el <strong>1 %</strong> de celdas con mejor score,
+      ${fmt(S.top1 / 0.01, 0)} veces más que al azar</span></div>`;
+}
+document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll("section.tab").forEach(s => s.classList.toggle("on", s.id === b.dataset.tab));
+  if (b.dataset.tab === "t-val") drawValidation();
+  if (b.dataset.tab === "t-met") drawMethod();
+});
+const NS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; }
+function captureChart(host, M) {
+  const names = M.validacion.map(r => r.metodo).filter(n => M.curvas[n] && !/ ya existentes/.test(n));
+  const colors = [css("--s1"), css("--s2"), css("--s3"), css("--s4")];
+  let ci = 0;
+  const series = names.map(n => ({ name: n, label: n.startsWith("Score") ? "Score" : n, color: n === "Azar" ? css("--neutral") : colors[ci++ % 4], dash: n === "Azar" }));
+  host.innerHTML = `<div class="legend-row">${series.map(s => `<span><i class="${s.dash ? "dash" : ""}" style="background:${s.color}"></i>${esc(s.label)}</span>`).join("")}</div>`;
+  const W = host.clientWidth || 380, H = 230, m = { l: 38, r: 10, t: 10, b: 32 }, XMAX = 20;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Curva de captura" }, host);
+  const x = v => m.l + v / XMAX * (W - m.l - m.r), y = v => H - m.b - v / 100 * (H - m.t - m.b);
+  for (const t of [0, 25, 50, 75, 100]) { svgEl("line", { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), stroke: css("--grid") }, svg); svgEl("text", { x: m.l - 6, y: y(t) + 4, "text-anchor": "end" }, svg).textContent = t + " %"; }
+  for (const t of [0, 5, 10, 15, 20]) svgEl("text", { x: x(t), y: H - m.b + 16, "text-anchor": "middle" }, svg).textContent = t + " %";
+  svgEl("text", { x: (m.l + W - m.r) / 2, y: H - 2, "text-anchor": "middle" }, svg).textContent = "% de celdas revisadas, de mejor a peor score";
+  const pts = {};
+  for (const s of series.slice().reverse()) {
+    const p = M.curvas[s.name].filter(d => d[0] <= XMAX + 1e-9); pts[s.name] = p;
+    svgEl("path", { d: "M" + p.map(d => `${x(d[0]).toFixed(1)},${y(d[1]).toFixed(1)}`).join("L"), fill: "none", stroke: s.color, "stroke-width": 2, "stroke-dasharray": s.dash ? "4 3" : "none", "stroke-linejoin": "round" }, svg);
+  }
+  const cross = svgEl("line", { y1: m.t, y2: H - m.b, stroke: css("--text-muted"), opacity: 0 }, svg);
+  const dots = series.map(s => svgEl("circle", { r: 4, fill: s.color, stroke: css("--surface-1"), "stroke-width": 2, opacity: 0 }, svg));
+  const tip = document.createElement("div"); tip.className = "tip"; host.appendChild(tip);
+  const hit = svgEl("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
+  hit.addEventListener("mousemove", ev => {
+    const r = svg.getBoundingClientRect(), q = ((ev.clientX - r.left) * W / r.width - m.l) / (W - m.l - m.r) * XMAX;
+    const b0 = pts[series[0].name]; let j = 0; b0.forEach((d, k) => { if (Math.abs(d[0] - q) < Math.abs(b0[j][0] - q)) j = k; });
+    const xv = b0[j][0]; cross.setAttribute("x1", x(xv)); cross.setAttribute("x2", x(xv)); cross.setAttribute("opacity", 1);
+    series.forEach((s, k) => { const d = pts[s.name][j]; dots[k].setAttribute("cx", x(d[0])); dots[k].setAttribute("cy", y(d[1])); dots[k].setAttribute("opacity", 1); });
+    tip.innerHTML = `<div style="margin-bottom:3px">Revisando el <b>${fmt(xv, 1)} %</b> de celdas se captura:</div>` + series.map(s => `<div class="row"><i style="background:${s.color}"></i>${esc(s.label)}<b style="margin-left:auto;padding-left:10px">${fmt(pts[s.name][j][1], 1)} %</b></div>`).join("");
+    tip.style.opacity = 1; const px = x(xv) / W * r.width;
+    tip.style.left = (px > r.width / 2 ? px - tip.offsetWidth - 12 : px + 12) + "px"; tip.style.top = "30px";
+  });
+  hit.addEventListener("mouseleave", () => { tip.style.opacity = 0; cross.setAttribute("opacity", 0); dots.forEach(d => d.setAttribute("opacity", 0)); });
+}
+function barChart(host, items, { fmtV, signed = false, labelW = 150, title }) {
+  const W = host.clientWidth || 380, row = 24, H = items.length * row + 8;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": title }, host);
+  const maxAbs = Math.max(...items.map(d => Math.abs(d[1])), 1e-9);
+  const avail = W - labelW - 50;
+  const negMax = signed ? Math.max(0, ...items.map(d => -d[1])) : 0, posMax = Math.max(0, ...items.map(d => d[1]));
+  const negShare = signed ? Math.max(0.15, negMax / (negMax + posMax || 1)) : 0;
+  const x0 = labelW + avail * negShare + (signed ? 40 : 0) * (negShare > 0 ? 1 : 0), span = signed ? (avail - 40) / Math.max(negMax + posMax, 1e-9) : avail / maxAbs;
+  const tip = document.createElement("div"); tip.className = "tip"; host.appendChild(tip);
+  items.forEach(([name, v], i) => {
+    const yy = i * row + 4, w = Math.max(Math.abs(v) * span, 2);
+    svgEl("text", { x: 0, y: yy + 15 }, svg).textContent = name;
+    const bar = svgEl("rect", { x: v >= 0 ? x0 : x0 - w, y: yy + 4, width: w, height: 14, rx: 3, fill: v >= 0 ? css("--s1") : css("--neg") }, svg);
+    svgEl("text", { x: v >= 0 ? x0 + w + 6 : x0 - w - 6, y: yy + 15, "text-anchor": v >= 0 ? "start" : "end" }, svg).textContent = fmtV(v);
+    const hit = svgEl("rect", { x: 0, y: yy, width: W, height: row, fill: "transparent" }, svg);
+    hit.addEventListener("mouseenter", () => { bar.setAttribute("opacity", .8); tip.innerHTML = `${esc(name)}: <b>${fmtV(v)}</b>`; tip.style.opacity = 1; tip.style.left = labelW + "px"; tip.style.top = (yy - 26) + "px"; });
+    hit.addEventListener("mouseleave", () => { bar.setAttribute("opacity", 1); tip.style.opacity = 0; });
+  });
+  if (signed) svgEl("line", { x1: x0, x2: x0, y1: 0, y2: H, stroke: css("--text-muted") }, svg);
+}
+function liftChart(host, L10) {
+  const W = host.clientWidth || 380, H = 180, m = { l: 30, r: 6, t: 24, b: 30 };
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Aperturas por decil" }, host);
+  const mx = Math.ceil(Math.max(...L10)), bw = (W - m.l - m.r) / 10, y = v => H - m.b - v / mx * (H - m.t - m.b);
+  for (const t of [...new Set([0, 1, Math.round(mx / 2), mx])]) { svgEl("line", { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), stroke: css("--grid") }, svg); svgEl("text", { x: m.l - 5, y: y(t) + 4, "text-anchor": "end" }, svg).textContent = t + "×"; }
+  const tip = document.createElement("div"); tip.className = "tip"; host.appendChild(tip);
+  L10.forEach((v, i) => {
+    const bx = m.l + i * bw + 1, h = Math.max(H - m.b - y(v), v > 0 ? 2 : 0);
+    const bar = svgEl("rect", { x: bx, y: H - m.b - h, width: bw - 2, height: h, rx: Math.min(4, h / 2), fill: css("--s1") }, svg);
+    svgEl("text", { x: bx + (bw - 2) / 2, y: H - m.b + 15, "text-anchor": "middle" }, svg).textContent = i + 1;
+    if (i === 9) svgEl("text", { x: bx + (bw - 2) / 2, y: y(v) - 4, "text-anchor": "middle", style: "font-weight:700;fill:var(--text-primary)" }, svg).textContent = fmt(v, 1) + "×";
+    const hit = svgEl("rect", { x: bx - 1, y: m.t, width: bw, height: H - m.t - m.b, fill: "transparent" }, svg);
+    hit.addEventListener("mouseenter", () => { bar.setAttribute("opacity", .75); tip.innerHTML = `Decil ${i + 1}: <b>${fmt(v * 10, 1)} %</b> de las aperturas`; tip.style.opacity = 1; tip.style.left = Math.min(bx, W - 200) + "px"; tip.style.top = "0px"; });
+    hit.addEventListener("mouseleave", () => { bar.setAttribute("opacity", 1); tip.style.opacity = 0; });
+  });
+  svgEl("text", { x: (m.l + W) / 2, y: H - 1, "text-anchor": "middle" }, svg).textContent = "Decil de score (1 = peor, 10 = mejor)";
+}
+let drawn = {};
+function drawValidation() {
+  if (drawn["val" + sector]) return; drawn["val" + sector] = true;
+  const M = SEC[sector].meta, S = M.validacion[0], el = document.getElementById("t-val"), gas = sector === "gas";
+  const regs = Object.entries(M.validacion_regiones || {}).map(([r, v]) => `<tr><td>${r}</td><td>${v.n}</td><td>${v.auc == null ? "—" : fmt(v.auc, 3)}</td><td>${v.top5 == null ? "—" : pct(v.top5, 0)}</td></tr>`).join("");
+  el.innerHTML = `<h2>¿Acierta el score? Prueba con el futuro</h2>
+    <p class="small">${gas
+      ? `El modelo se entrenó con lo que se sabía antes del 1/1/2025 y sus pesos se fijaron con las ${fmt(M.n_aperturas_train)} aperturas de 2024. Después se comprobó dónde cayeron las <b>${fmt(M.n_aperturas)}</b> gasolineras abiertas entre enero de 2025 y hoy.`
+      : `El modelo se entrenó con la red de septiembre de 2024 y sus pesos se fijaron con las ${fmt(M.n_aperturas_train)} nuevas ubicaciones aparecidas hasta diciembre de 2025. Después se comprobó dónde cayeron las <b>${fmt(M.n_aperturas)}</b> nuevas ubicaciones entre diciembre de 2025 y septiembre de 2026.`}</p>
+    <h2>Curva de captura</h2><div class="chart" id="ch-cap"></div>
+    <p class="small">Revisando el 5 % de celdas mejor puntuadas se encuentra el ${pct(S.top5, 0)} de las aperturas reales; al azar sería el 5 %.</p>
+    <h2>Comparación con alternativas simples</h2>
+    <table><thead><tr><th>Método</th><th>AUC</th><th>Top 1%</th><th>Top 5%</th><th>Top 10%</th></tr></thead><tbody>
+    ${M.validacion.map((r, i) => `<tr class="${i === 0 ? "best" : ""}"><td>${esc(i === 0 ? "Score" : r.metodo)}</td><td>${fmt(r.auc, 3)}</td><td>${pct(r.top1)}</td><td>${pct(r.top5)}</td><td>${pct(r.top10)}</td></tr>`).join("")}</tbody></table>
+    <h2>Aperturas por decil de score</h2><div class="chart" id="ch-lift"></div>
+    <h2>Por territorio</h2>
+    <table><thead><tr><th>Región</th><th>Aperturas</th><th>AUC</th><th>Top 5%</th></tr></thead><tbody>${regs}</tbody></table>
+    <p class="small">Las islas no tienen IMD estatal; ahí el tráfico viene solo del big data de movilidad. Con pocas aperturas, las cifras por región son orientativas.</p>
+    ${M.sin_pois ? `<h2>Robustez: sin datos de OpenStreetMap</h2><p class="small">Los POIs de OSM son de hoy, no de la fecha de corte (los servidores de consultas históricas no respondieron), así que podrían filtrar información del futuro. Sin ellos el score obtiene AUC ${fmt(M.sin_pois.auc, 3)} y top 1 % ${pct(M.sin_pois.top1)} (con ellos: ${fmt(S.auc, 3)} y ${pct(S.top1)}). La validación no depende de ellos.</p>` : ""}
+    <h2>Solo en celdas que aún no tenían ${gas ? "gasolinera" : "cargador"}</h2>
+    <p class="small">${fmt(M.n_aperturas_celdas_libres)} aperturas fueron en celdas sin oferta previa, el caso de las candidatas. Ahí el score obtiene AUC ${fmt(M.test_celdas_libres.auc, 3)} y captura el ${pct(M.test_celdas_libres.top5, 0)} en su top 5 %.</p>
+    ${gas ? `<h2>Viabilidad: ¿qué gasolineras cierran?</h2>
+    <div class="callout">Modelo entrenado con los <b>${fmt(M.viabilidad.n_cierres_train)}</b> cierres de 2024 y probado con los <b>${fmt(M.viabilidad.n_cierres)}</b> de 2025-26:
+      AUC <b>${fmt(M.viabilidad.auc, 3)}</b>; el 10 % de estaciones con más riesgo concentró el <b>${pct(M.viabilidad.top10, 0)}</b> de los cierres.
+      Tasa media de cierre: ${pct(M.viabilidad.tasa_base, 1)} anual.</div>
+    <div class="chart" id="ch-viab"></div><p class="small">Coeficientes estandarizados: positivo = más riesgo de cierre.</p>`
+    : `<h2>Solo carga rápida (≥ 50 kW)</h2><p class="small">De las nuevas ubicaciones, ${fmt(M.n_aperturas_rapidas)} tienen carga rápida. El mismo score las anticipa con AUC ${fmt(M.validacion_rapidos.auc, 3)} y capta el ${pct(M.validacion_rapidos.top5, 0)} en su top 5 %.</p>`}`;
+  captureChart(document.getElementById("ch-cap"), M);
+  liftChart(document.getElementById("ch-lift"), M.lift_deciles);
+  if (gas) barChart(document.getElementById("ch-viab"), Object.entries(M.viabilidad.coef).sort((a, b) => b[1] - a[1]), { fmtV: v => (v >= 0 ? "+" : "−") + fmt(Math.abs(v), 2), signed: true, labelW: 190, title: "Coeficientes de viabilidad" });
+}
+function drawMethod() {
+  if (drawn["met" + sector]) return; drawn["met" + sector] = true;
+  const M = SEC[sector].meta, el = document.getElementById("t-met"), gas = sector === "gas";
+  const brands = Object.entries(gas ? M.marcas_aperturas : M.operadores_aperturas).slice(0, 6).map(([k, v]) => `${esc(k)} (${v})`).join(", ");
+  el.innerHTML = `<h2>Cómo se calcula</h2><ul class="steps">
+    <li><b>Celdas de 1 km²</b> de toda España (rejilla europea del INE). Población del Censo 2021 actualizada con el padrón municipal, renta por persona, viajes diarios por carretera (big data de movilidad), supermercados, hoteles y suelo industrial y comercial (OpenStreetMap, en la fecha de cada corte)${gas ? "" : " y coches eléctricos de particulares por municipio (DGT)"}.</li>
+    <li><b>Demanda esperada (λ)</b>: un modelo de Poisson (gradient boosting) aprende cuántos ${gas ? "gasolineras" : "puntos de recarga"} tiene una celda según su demanda, sin mirar la competencia. Validación cruzada por provincias. Pseudo-R²: ${fmt(M.pseudo_r2, 2)}.</li>
+    <li><b>Hueco a 5 km</b>: oferta esperada (suma de λ) frente a la real en 5 km.</li>
+    <li><b>Score</b>: probabilidad de apertura en la celda en un año (regresión logística con cinco términos). Pesos aprendidos en el periodo anterior y congelados antes de mirar el periodo de prueba.</li>
+    ${gas ? `<li><b>Viabilidad</b>: regresión logística de cierre por estación con competencia, demanda, precio frente a su zona (proxy de margen), marca y horario. Se aplica a una low-cost nueva en cada candidata.</li>` : ""}
+    <li><b>Candidatas de hoy</b>: el modelo congelado se aplica con la oferta y la demanda actuales; se proponen celdas sin oferta hoy.</li></ul>
+    <h2>Pesos aprendidos</h2><div class="chart" id="ch-coef"></div>
+    <div class="callout">${gas
+      ? "Lectura: se abre donde hay demanda, pero sobre todo <b>junto a otras gasolineras</b> (polos comerciales, salidas de autovía). " + (Object.values(M.coeficientes)[1] < 0 ? "A igual demanda, una zona infra-servida <b>no</b> atrae más aperturas: el hueco a 5 km resta. " : "El hueco a 5 km suma poco. ") + "Las aperturas son mayoritariamente low-cost: " + brands + "."
+      : "Lectura: los cargadores nuevos también se agrupan donde ya hay otros (hubs, centros comerciales, áreas de servicio). Operadores más activos en el periodo de prueba: " + brands + "."}</div>
+    <h2>Qué pesa más en la demanda esperada (λ)</h2><div class="chart" id="ch-imp"></div>
+    <h2>Fuentes (todas públicas)</h2><ul class="src">
+    ${gas ? "<li>MITECO · Geoportal de carburantes: gasolineras y precios (16 instantáneas, jul-2023 → hoy).</li>"
+          : "<li>DGT · Punto de Acceso Nacional, puntos de recarga en DATEX II (fuente MITERD/REVE). Copias de sep-2024, dic-2025, feb-2026 y sep-2026 recuperadas de Internet Archive.</li><li>DGT · Microdatos de matriculaciones (ene-2022 → nov-2025): BEV y PHEV de particulares por municipio.</li>"}
+    <li>INE · Censo 2021 en rejilla de 1 km, padrón municipal 2021-2025, secciones censales, Atlas de Renta.</li>
+    <li>Mº de Transportes · Estudio de movilidad con big data (viajes por tramo) y Mapa de tráfico 2025.</li>
+    <li>OpenStreetMap (Overpass) · supermercados, centros comerciales, hoteles, suelo industrial y comercial.</li>
+    <li>MITERD · Red Natura 2000.</li></ul>
+    <h2>Límites</h2><ul class="src">
+    ${gas ? "<li>La viabilidad se mide con cierres, no con ventas: nadie publica las ventas por estación.</li>"
+          : "<li>El registro REVE cubre en torno al 80 % de los puntos y su cobertura crece con el tiempo: parte de las \"nuevas ubicaciones\" pueden ser puntos que ya existían y empezaron a reportar.</li><li>La flota eléctrica se reparte dentro del municipio según la población.</li>"}
+    <li>No hay precios de suelo ni planeamiento urbanístico abiertos y homogéneos para toda España; el suelo industrial y comercial de OSM es una aproximación.</li>
+    <li>Los POIs de OpenStreetMap son de diciembre de 2026 para todos los periodos; la prueba sin ellos (pestaña Validación) muestra que apenas cambian el resultado.</li>
+    <li>La renta es de 2022 (último año disponible antes de los cortes) y el big data de movilidad, de octubre de 2023.</li></ul>`;
+  barChart(document.getElementById("ch-coef"), Object.entries(M.coeficientes).map(([k, v], i) => [SHORT[sector][i], v]), { fmtV: v => (v >= 0 ? "+" : "−") + fmt(Math.abs(v), 2), signed: true, labelW: 128, title: "Coeficientes" });
+  barChart(document.getElementById("ch-imp"), M.importancias.slice(0, 8), { fmtV: v => fmt(v * 100, 1) + " %", labelW: 220, title: "Importancia de variables" });
+}
+
+// ---------------------------------------------------------------- sector switch
+function setSector(s) {
+  for (const g of Object.values(groups[sector])) map.removeLayer(g);
+  map.closePopup();
+  sector = s;
+  document.querySelectorAll(".sector button").forEach(b => b.setAttribute("aria-pressed", b.dataset.sector === s));
+  buildControl(); drawLegend(); redrawCells();
+  for (const g of Object.values(groups[sector])) g.addTo(map);
+  resizePoints(); buildCandidates(); renderList(); kpis();
+  for (const id of ["t-val", "t-met"]) document.getElementById(id).innerHTML = "";
+  drawn = {};
+  const on = document.querySelector("nav.tabs button[aria-selected=true]").dataset.tab;
+  if (on === "t-val") drawValidation(); if (on === "t-met") drawMethod();
+}
+document.querySelectorAll(".sector button").forEach(b => b.onclick = () => setSector(b.dataset.sector));
+map.on("zoomend", resizePoints);
+setSector("gas");
+document.getElementById("loading").remove();
+</script>
+</body>
+</html>

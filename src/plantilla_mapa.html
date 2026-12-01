@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Dónde abrir en Galicia? Gasolineras y cargadores eléctricos</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f4f3f0; --surface-1: #fcfcfb; --surface-2: #f0efec; --border: #e2e1dc;
+  --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #7a7974;
+  --accent: #2a78d6; --accent-soft: #e3eefc;
+  --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.08);
+  /* marks drawn on the satellite image: fixed in both themes */
+  --cand: #2a78d6; --test: #ff7a2f; --gas: #ffffff; --ev: #2ee6a0; --hc: #ffb000; --nat: #fff1a8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #121211; --surface-1: #1a1a19; --surface-2: #242422; --border: #34342f;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86;
+    --accent: #3987e5; --accent-soft: #1d2d44;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.5);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text-primary); background: var(--surface-0); }
+#app { display: grid; grid-template-columns: 360px 1fr; height: 100vh; }
+#panel { background: var(--surface-1); border-right: 1px solid var(--border); overflow-y: auto; overflow-x: hidden; }
+#map { height: 100%; background: #0e1a24; }
+header { padding: 18px 20px 2px; }
+h1 { font-size: 20px; line-height: 1.25; margin: 0 0 4px; letter-spacing: -.01em; }
+.lede { color: var(--text-secondary); margin: 0; font-size: 13px; }
+.sector { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 12px 20px 0; background: var(--surface-2); border-radius: 10px; padding: 4px; }
+.sector button, .seg button { all: unset; cursor: pointer; text-align: center; border-radius: 7px; font-weight: 700; color: var(--text-secondary); }
+.sector button { padding: 8px 6px; font-size: 13.5px; }
+.sector button[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--surface-1); color: var(--text-primary); box-shadow: var(--shadow); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 20px 4px; }
+.kpi { background: var(--surface-2); border-radius: 10px; padding: 9px 12px; }
+.kpi b { display: block; font-size: 21px; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.kpi span { color: var(--text-secondary); font-size: 12px; line-height: 1.3; display: block; }
+section { padding: 12px 20px 24px; }
+h2 { font-size: 15px; margin: 4px 0 8px; }
+.small { font-size: 12.5px; color: var(--text-secondary); margin: 4px 0 8px; }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 8px; padding: 3px; margin: 0 0 6px; }
+.seg button { padding: 5px 12px; font-size: 13px; font-weight: 600; border-radius: 6px; }
+ol.cands { list-style: none; margin: 0; padding: 0; }
+ol.cands li { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 7px 6px; border-radius: 8px; cursor: pointer; }
+ol.cands li:hover, ol.cands li.sel { background: var(--surface-2); }
+.badge { width: 26px; height: 26px; display: grid; place-items: center; font-weight: 700; font-size: 12px; background: var(--cand); color: #fff; border-radius: 50%; }
+.badge.sq { border-radius: 6px; }
+.cn b { display: block; font-size: 13.5px; } .cn span { font-size: 12px; color: var(--text-secondary); }
+.sc { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13px; text-align: right; white-space: nowrap; }
+.sc small { display: block; font-weight: 400; color: var(--text-muted); font-size: 11px; }
+.foot { font-size: 11.5px; color: var(--text-muted); padding: 0 20px 20px; }
+.foot a { color: var(--accent); }
+/* legend / layer control on the map */
+.ctl { background: var(--surface-1); color: var(--text-primary); border-radius: 12px; box-shadow: var(--shadow); padding: 10px 14px; font-size: 13px; min-width: 220px; }
+.ctl label { display: flex; align-items: center; gap: 9px; padding: 3px 0; cursor: pointer; }
+.ctl input { margin: 0; }
+.sw { flex: none; display: inline-block; }
+.sw.dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 1.5px #333; }
+.sw.line { width: 22px; height: 4px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.45); }
+.sw.cand { width: 14px; height: 14px; border-radius: 50%; background: var(--cand); box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px #333; }
+.ctl .n { margin-left: auto; color: var(--text-muted); font-variant-numeric: tabular-nums; font-size: 12px; padding-left: 8px; }
+.leaflet-popup-content-wrapper { background: var(--surface-1); color: var(--text-primary); border-radius: 12px; }
+.leaflet-popup-tip { background: var(--surface-1); }
+.leaflet-popup-content { margin: 14px 16px; font-size: 13px; line-height: 1.45; min-width: 240px; }
+.pop h4 { margin: 0 0 2px; font-size: 15px; } .pop .sub { color: var(--text-secondary); font-size: 12px; margin-bottom: 8px; }
+.pop ul { margin: 6px 0; padding-left: 17px; } .pop li { margin-bottom: 3px; }
+.pop dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 6px 0; font-size: 12.5px; }
+.pop dt { color: var(--text-secondary); } .pop dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.pop a { color: var(--accent); }
+.chip { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--surface-2); color: var(--text-secondary); margin: 0 4px 2px 0; }
+.chip.test { background: var(--test); color: #1a1a19; } .chip.warn { background: #fab219; color: #1a1a19; }
+.chip.ok { background: #0ca30c; color: #fff; } .chip.bad { background: #d03b3b; color: #fff; }
+.cand-icon { display: grid; place-items: center; font: 700 11px system-ui, sans-serif; color: #fff; background: var(--cand); border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.5), 0 1px 5px rgba(0,0,0,.5); width: 26px; height: 26px; border-radius: 50%; }
+.cand-icon.sq { border-radius: 6px; }
+.leaflet-tooltip.road { font: 700 12px system-ui, sans-serif; padding: 2px 7px; border-radius: 6px; }
+@media (max-width: 860px) { #app { grid-template-columns: 1fr; grid-template-rows: 60vh 1fr; } #map { grid-row: 1; } #panel { grid-row: 2; } .ctl { min-width: 0; font-size: 12px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <header>
+      <h1>¿Dónde abrir en Galicia?</h1>
+      <p class="lede">Mejores ubicaciones según un modelo con datos públicos reales, probado con las aperturas que ocurrieron después de la fecha de corte.</p>
+    </header>
+    <div class="sector" role="group" aria-label="Sector">
+      <button aria-pressed="true" data-sector="gas">Gasolineras</button>
+      <button aria-pressed="false" data-sector="ve">Cargadores eléctricos</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <section>
+      <h2>Candidatas</h2>
+      <div class="seg" role="group" aria-label="Tipo de ubicación">
+        <button aria-pressed="true" data-tipo="urbana">● Urbanas</button>
+        <button aria-pressed="false" data-tipo="carretera">■ Carretera</button>
+      </div>
+      <p class="small" id="cand-note"></p>
+      <ol class="cands" id="cands"></ol>
+    </section>
+    <p class="foot">Imagen: Esri World Imagery. Datos: MITECO, DGT, INE, Mº de Transportes (mapa de tráfico 2025), MITERD, OpenStreetMap.</p>
+  </aside>
+  <div id="map"></div>
+</div>
+<script>
+const D = /*__DATA__*/null;
+const fmt = (n, d = 0) => Number(n).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (x, d = 1) => fmt(x * 100, d) + " %";
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const esc = s => String(s ?? "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+const SEC = D.sectors;
+
+// ---------------------------------------------------------------- satellite base map + place names
+const map = L.map("map", { minZoom: 7, maxZoom: 18, maxBounds: [[41.0, -10.6], [44.6, -5.6]], preferCanvas: true });
+map.fitBounds([[41.75, -9.45], [43.85, -6.65]]);
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/";
+L.tileLayer(ESRI + "World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, maxNativeZoom: 18,
+  attribution: "Imagen &copy; Esri, Maxar, Earthstar Geographics · Vías: Mº de Transportes · Datos: MITECO, DGT, INE" }).addTo(map);
+map.createPane("labels"); map.getPane("labels").style.zIndex = 420; map.getPane("labels").style.pointerEvents = "none";
+L.tileLayer(ESRI + "Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", { pane: "labels", maxZoom: 18 }).addTo(map);
+
+// ---------------------------------------------------------------- main roads (casing + colour line)
+map.createPane("roads"); map.getPane("roads").style.zIndex = 410;
+const roadRenderer = L.canvas({ pane: "roads", padding: 0.3, tolerance: 6 });
+const roads = L.layerGroup().addTo(map);
+const roadStyle = (hc, z) => { const w = hc ? (z < 9 ? 3 : z < 12 ? 4.5 : 6) : (z < 9 ? 1.6 : z < 12 ? 2.6 : 4); return { w, color: hc ? css("--hc") : css("--nat") }; };
+const roadLines = [];
+for (const r of [...D.roads].sort((a, b) => a.a - b.a)) {           // national roads below motorways
+  const casing = L.polyline(r.c, { renderer: roadRenderer, color: "#1a1a19", opacity: .55, interactive: false, lineCap: "round", lineJoin: "round" });
+  const line = L.polyline(r.c, { renderer: roadRenderer, opacity: .95, lineCap: "round", lineJoin: "round" })
+    .bindTooltip(`${esc(r.n)} · ${r.a ? "autovía / autopista" : "carretera nacional"}`, { sticky: true, className: "road" });
+  roads.addLayer(casing); roads.addLayer(line); roadLines.push([r.a, casing, line]);
+}
+function styleRoads() {
+  const z = map.getZoom();
+  for (const [hc, casing, line] of roadLines) { const s = roadStyle(hc, z); casing.setStyle({ weight: s.w + 2.5 }); line.setStyle({ weight: s.w, color: s.color }); }
+}
+
+// ---------------------------------------------------------------- current supply and test openings
+map.createPane("pts"); map.getPane("pts").style.zIndex = 450;
+const ptRenderer = L.canvas({ pane: "pts", padding: 0.3 });
+const groups = { gas: { exist: L.layerGroup(), test: L.layerGroup() }, ve: { exist: L.layerGroup(), test: L.layerGroup() } };
+const gasPopup = s => `<div class="pop"><h4>${esc(s[2] || "Sin rótulo")}</h4><div class="sub">${esc(s[3])} · ${esc(s[4])}</div>
+  ${s[5] === 1 ? '<span class="chip test">Apertura de prueba (después del 1/1/2025)</span>' : ""}
+  <span class="chip">${{ major: "Petrolera", lowcost: "Low-cost", indep: "Independiente" }[s[8]] || ""}</span>
+  <dl>${s[6] ? `<dt>Gasolina 95</dt><dd>${fmt(s[6], 3)} €/l</dd>` : ""}${s[7] ? `<dt>Gasóleo A</dt><dd>${fmt(s[7], 3)} €/l</dd>` : ""}</dl></div>`;
+const vePopup = s => `<div class="pop"><h4>${esc(s[2] || "Punto de recarga")}</h4><div class="sub">${esc(s[3])} · ${esc(s[4])}</div>
+  ${s[5] ? '<span class="chip test">Apertura de prueba (desde dic-2025)</span>' : ""}
+  <dl><dt>Puntos de carga</dt><dd>${s[6]}</dd><dt>Potencia máxima</dt><dd>${fmt(s[7], 0)} kW${s[7] >= 50 ? " · rápida" : ""}</dd></dl></div>`;
+const testStyle = () => ({ renderer: ptRenderer, color: "#1a1a19", weight: 1.5, fillColor: css("--test"), fillOpacity: 1 });
+for (const s of SEC.gas.pts) {
+  if (s[5] === 2) continue;                                          // closures are not shown
+  const test = s[5] === 1;
+  const mk = L.circleMarker([s[0], s[1]], test ? testStyle() : { renderer: ptRenderer, color: "#1a1a19", weight: 1, fillColor: css("--gas"), fillOpacity: .95 });
+  mk.bindPopup(() => gasPopup(s)); mk.test = test;
+  groups.gas[test ? "test" : "exist"].addLayer(mk);
+}
+for (const s of SEC.ve.pts) {
+  const test = !!s[5];
+  const mk = L.circleMarker([s[0], s[1]], test ? testStyle() : { renderer: ptRenderer, color: "#1a1a19", weight: 1, fillColor: css("--ev"), fillOpacity: .95 });
+  mk.bindPopup(() => vePopup(s)); mk.test = test;
+  groups.ve[test ? "test" : "exist"].addLayer(mk);
+}
+function resizePoints() {
+  const z = map.getZoom();
+  for (const g of Object.values(groups[sector])) g.eachLayer(m => m.setRadius(m.test ? (z < 9 ? 5 : z < 12 ? 6.5 : 8) : (z < 9 ? 2.6 : z < 12 ? 3.6 : 5)));
+}
+
+// ---------------------------------------------------------------- candidates
+const riskChip = r => r ? `<span class="chip ${r === "bajo" ? "ok" : r === "alto" ? "bad" : "warn"}">Riesgo de cierre ${r}</span>` : "";
+const candPopup = c => `<div class="pop"><h4>#${c.rank} · ${esc(c.muni)}</h4>
+  <div class="sub">${esc(c.prov)} · ${c.tipo === "urbana" ? "● Urbana" : "■ Carretera"}${c.road ? " · " + esc(c.road) : ""}</div>
+  <span class="chip">P(apertura en 1 año) ≈ ${fmt(c.prob, 1)} %</span>${riskChip(c.riesgo)}
+  <ul>${c.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>
+  <a href="https://www.google.com/maps/@${c.lat},${c.lon},16z" target="_blank" rel="noopener">Ver la zona en Google Maps ↗</a></div>`;
+map.createPane("cand"); map.getPane("cand").style.zIndex = 460;
+const candLayer = L.layerGroup().addTo(map);
+let sector = "gas", tipo = "urbana", markers = {};
+function buildCandidates() {
+  markers = {};
+  for (const c of SEC[sector].cand) {
+    const poly = L.polygon(c.poly, { pane: "cand", color: "#fff", weight: 2, fill: false, interactive: false, dashArray: "5 4" });
+    const icon = L.divIcon({ className: "", html: `<div class="cand-icon ${c.tipo === "carretera" ? "sq" : ""}">${c.rank}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] });
+    const mk = L.marker([c.lat, c.lon], { icon, zIndexOffset: 1000 - c.rank, title: `#${c.rank} ${c.muni}` }).bindPopup(candPopup(c), { maxWidth: 330 });
+    mk.poly = poly; markers[c.tipo + c.rank] = mk;
+  }
+}
+function showCands() {
+  candLayer.clearLayers();
+  if (!document.getElementById("c-cand").checked) return;
+  SEC[sector].cand.filter(c => c.tipo === tipo).forEach(c => { const m = markers[c.tipo + c.rank]; candLayer.addLayer(m); candLayer.addLayer(m.poly); });
+}
+function renderList() {
+  const list = SEC[sector].cand.filter(c => c.tipo === tipo), what = sector === "gas" ? "gasolinera" : "punto de recarga";
+  document.getElementById("cand-note").textContent = tipo === "urbana"
+    ? `Celdas de 1 km² sin ningún ${what}, con al menos 2.000 habitantes a 2 km y fuera de Red Natura 2000, separadas 3 km.`
+    : `Celdas de 1 km² sin ningún ${what}, junto a carreteras con tráfico y poca población alrededor, separadas 8 km.`;
+  document.getElementById("cands").innerHTML = list.map(c => `
+    <li data-id="${c.tipo + c.rank}" tabindex="0"><span class="badge ${c.tipo === "carretera" ? "sq" : ""}">${c.rank}</span>
+      <span class="cn"><b>${esc(c.muni)}</b><span>${esc(c.prov)}${c.road ? " · " + esc(c.road) : ""}${c.riesgo ? ` · riesgo ${c.riesgo}` : ""}</span></span>
+      <span class="sc">${fmt(c.prob, 1)} %<small>P(apertura)</small></span></li>`).join("");
+  document.querySelectorAll("#cands li").forEach(li => {
+    const go = () => {
+      document.querySelectorAll("#cands li").forEach(x => x.classList.toggle("sel", x === li));
+      const m = markers[li.dataset.id]; map.flyTo(m.getLatLng(), 15, { duration: .8 }); map.once("moveend", () => m.openPopup());
+    };
+    li.onclick = go; li.onkeydown = e => { if (e.key === "Enter") go(); };
+  });
+  showCands();
+}
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b)); tipo = b.dataset.tipo; renderList();
+});
+
+// ---------------------------------------------------------------- legend with on/off switches
+const Ctl = L.Control.extend({ options: { position: "topright" }, onAdd() {
+  const d = L.DomUtil.create("div", "ctl");
+  d.innerHTML = `<label><input type="checkbox" id="c-cand" checked><span class="sw cand"></span> Candidatas<span class="n" id="n-cand"></span></label>
+    <label><input type="checkbox" id="c-test" checked><span class="sw dot" style="background:var(--test)"></span> Aperturas de prueba<span class="n" id="n-test"></span></label>
+    <label><input type="checkbox" id="c-exist" checked><span class="sw dot" id="sw-exist"></span> <span id="l-exist"></span><span class="n" id="n-exist"></span></label>
+    <label><input type="checkbox" id="c-roads" checked><span class="sw line" style="background:var(--hc)"></span> Autovías y autopistas</label>
+    <label style="padding-left:22px"><span class="sw line" style="background:var(--nat);height:3px"></span> Carreteras nacionales</label>`;
+  L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+  return d;
+}});
+new Ctl().addTo(map);
+document.getElementById("c-cand").onchange = showCands;
+document.getElementById("c-roads").onchange = e => e.target.checked ? roads.addTo(map) : map.removeLayer(roads);
+const syncPts = () => { for (const k of ["exist", "test"]) document.getElementById("c-" + k).checked ? groups[sector][k].addTo(map) : map.removeLayer(groups[sector][k]); };
+document.getElementById("c-exist").onchange = syncPts; document.getElementById("c-test").onchange = syncPts;
+
+// ---------------------------------------------------------------- panel + sector switch
+function kpis() {
+  const M = SEC[sector].meta, S = M.validacion[0], gas = sector === "gas";
+  document.getElementById("kpis").innerHTML = `
+    <div class="kpi"><b>${fmt(M.n_oferta_hoy)}</b><span>${gas ? "gasolineras públicas hoy" : `ubicaciones de recarga hoy (${fmt(M.n_rapidos_hoy)} rápidas)`}</span></div>
+    <div class="kpi"><b>${pct(S.top5, 0)}</b><span>de las ${fmt(M.n_aperturas)} aperturas de prueba cayeron en el 5 % de celdas con mejor score</span></div>`;
+  document.getElementById("l-exist").textContent = gas ? "Gasolineras actuales" : "Cargadores actuales";
+  document.getElementById("sw-exist").style.background = gas ? "var(--gas)" : "var(--ev)";
+  document.getElementById("n-exist").textContent = fmt(M.n_oferta_hoy);
+  document.getElementById("n-test").textContent = fmt(M.n_aperturas);
+  document.getElementById("n-cand").textContent = SEC[sector].cand.length;
+}
+function setSector(s) {
+  for (const g of Object.values(groups[sector])) map.removeLayer(g);
+  map.closePopup(); sector = s;
+  document.querySelectorAll(".sector button").forEach(b => b.setAttribute("aria-pressed", b.dataset.sector === s));
+  syncPts(); resizePoints(); buildCandidates(); renderList(); kpis();
+}
+document.querySelectorAll(".sector button").forEach(b => b.onclick = () => setSector(b.dataset.sector));
+map.on("zoomend", () => { resizePoints(); styleRoads(); });
+styleRoads(); setSector("gas");
+</script>
+</body>
+</html>
