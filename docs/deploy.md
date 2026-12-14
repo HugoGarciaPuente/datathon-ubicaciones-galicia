@@ -62,6 +62,26 @@ La API ya envía estas cabeceras; el proxy no debe sobrescribirlas:
 La CSP permite solo el propio origen y `tiles.openfreemap.org`. Si se cambia el proveedor del mapa base, hay que
 actualizarla en `backend/app/main.py`.
 
+### Enlace temporal gratis desde este equipo
+
+Para enseñar la web sin servidor ni dominio, `scripts/enlace-publico.ps1` levanta la pila y abre un túnel HTTPS
+hacia `127.0.0.1:8090`. No hace falta cuenta y la web va tal cual: el túnel no toca las cabeceras ni la CSP.
+
+```powershell
+.\scripts\enlace-publico.ps1
+```
+
+| Túnel | Instalar | Enlace | Límites conocidos |
+|---|---|---|---|
+| Cloudflare Quick Tunnel (por defecto si hay `cloudflared`) | `winget install --id Cloudflare.cloudflared` | `https://<aleatorio>.trycloudflare.com` | Solo para pruebas según Cloudflare; 200 peticiones simultáneas; sin SLA |
+| localhost.run (`-Tunel ssh`, respaldo) | Nada: usa el `ssh` de Windows | `https://<aleatorio>.lhr.life` | La dirección gratuita rota cada pocas horas; cuotas no publicadas |
+
+- El enlace cambia en cada arranque y muere al cerrar la ventana, suspender o apagar el equipo.
+- Cualquiera con el enlace puede usar la web y generar informes con la CPU de este equipo. Ciérralo al terminar.
+- Antes de compartirlo fuera del equipo, ten en cuenta los avisos de la sección 8 (Oficina del Peregrino).
+- Para un enlace estable, la vía es un túnel con nombre de Cloudflare (cuenta gratuita y un dominio propio) o la
+  sección anterior.
+
 ## 5. Actualizar los datos
 
 1. Descarga los datos crudos en `data/raw/`:
