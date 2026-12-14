@@ -17,6 +17,7 @@ Salida: data/processed/camino/{puntos,negocios,rutas,ejes,etapas}.parquet
 import gzip
 import io
 import json
+import pathlib
 import re
 
 import geopandas as gpd
@@ -28,7 +29,8 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra
 from scipy.spatial import cKDTree
 
-from camino_etl.comun import CRS, PROC as PROC_RAIZ, RAW, SEMILLAS, log
+from camino_etl.comun import CRS, RAW, SEMILLAS, log
+from camino_etl.comun import PROC as PROC_RAIZ
 
 PROC = PROC_RAIZ / "camino"
 CACHE = PROC / "cache"
@@ -58,7 +60,7 @@ RUTAS = {
 
 
 def tag(s, k):
-    m = re.search(r'"%s"=>"([^"]*)"' % re.escape(k), s if isinstance(s, str) else "")
+    m = re.search(rf'"{re.escape(k)}"=>"([^"]*)"', s if isinstance(s, str) else "")
     return m.group(1) if m else None
 
 
@@ -142,8 +144,9 @@ def sector_osm(r):
 
 
 def reat(path):
-    head = open(path, "rb").read(2)
-    raw = gzip.open(path).read() if head == b"\x1f\x8b" else open(path, "rb").read()
+    raw = pathlib.Path(path).read_bytes()
+    if raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
     txt = raw.decode("utf-8", errors="replace")
     lines = txt.splitlines()
     start = next(i for i, l in enumerate(lines) if l.startswith('"signatura"'))
@@ -165,7 +168,7 @@ def main():
     if not f_rel.exists():
         log("leyendo relaciones del Camino en OSM")
         rel = pyogrio.read_dataframe(LATEST, layer="multilinestrings", columns=["osm_id", "name"],
-                                     where="osm_id IN (%s)" % ",".join(f"'{r}'" for r in rel_ids))
+                                     where="osm_id IN ({})".format(",".join(f"'{r}'" for r in rel_ids)))
         rel.to_crs(CRS).to_parquet(f_rel)
     rel = gpd.read_parquet(f_rel)
     rel["osm_id"] = rel.osm_id.astype(int)
@@ -269,10 +272,10 @@ def main():
     P["i_orig"] = np.arange(len(P))
     P = P[P.caminos.str.len() > 0].reset_index(drop=True)
     P["camino"] = P.caminos.map(lambda l: " + ".join(sorted(l, key=list(RUTAS).index)))
-    P["grupo"] = P.caminos.map(lambda l: sorted(l, key=list(RUTAS).index)[0])
+    P["grupo"] = P.caminos.map(lambda l: min(l, key=list(RUTAS).index))
     P["n_caminos"] = P.caminos.str.len()
     # distancia a Santiago por la red (para el modelo; el km oficial de cada ruta se calcula en PostGIS sobre el eje)
-    nodes_all, tree_all, m_all = graph([geom[r] for r in rel_ids])
+    _, tree_all, m_all = graph([geom[r] for r in rel_ids])
     _, sant_all = tree_all.query([cat.x, cat.y])
     d_all = dijkstra(m_all, indices=sant_all)
     P["dist_santiago_km"] = d_all[tree_all.query(np.c_[P.x, P.y])[1]] / 1000
@@ -407,7 +410,7 @@ def main():
     gpd.GeoDataFrame(rows, crs=4326).to_parquet(PROC / "rutas.parquet")
     gpd.GeoDataFrame(ejes, crs=CRS).to_parquet(PROC / "ejes.parquet")
     gpd.GeoDataFrame(etapas, crs=CRS).to_parquet(PROC / "etapas.parquet")
-    json.dump(fuentes_flujo, open(PROC / "fuentes_flujo.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    (PROC / "fuentes_flujo.json").write_text(json.dumps(fuentes_flujo, ensure_ascii=False, indent=1), encoding="utf-8")
     log("guardado", PROC)
 
 

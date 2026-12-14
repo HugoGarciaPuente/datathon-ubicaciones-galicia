@@ -20,12 +20,13 @@ import pandas as pd
 from scipy.spatial import cKDTree
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import LogisticRegression
-from sklearn.preprocessing import StandardScaler
-from sklearn.pipeline import make_pipeline
-from sklearn.model_selection import GroupKFold
 from sklearn.metrics import average_precision_score, roc_auc_score
+from sklearn.model_selection import GroupKFold
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
-from camino_etl.comun import PROC as PROC_RAIZ, log
+from camino_etl.comun import PROC as PROC_RAIZ
+from camino_etl.comun import log
 
 warnings.filterwarnings("ignore", category=FutureWarning)
 PROC = PROC_RAIZ / "camino"
@@ -154,7 +155,8 @@ def curves(score, y):
             "Azar": [[0, 0], [100, 100]]}
 
 
-HGB = dict(loss="poisson", max_iter=250, learning_rate=0.05, max_leaf_nodes=15, min_samples_leaf=30, l2_regularization=1.0, random_state=0)
+HGB = {"loss": "poisson", "max_iter": 250, "learning_rate": 0.05, "max_leaf_nodes": 15, "min_samples_leaf": 30,
+       "l2_regularization": 1.0, "random_state": 0}
 res, scores, aper = {}, {"punto": P.punto.values[EV]}, {}
 for s, cfg in SECTORES.items():
     log(f"== {cfg['nombre']} ({cfg['fuente']})")
@@ -174,8 +176,9 @@ for s, cfg in SECTORES.items():
     M["val_camino"] = {"Score": mets(sc, y), **baselines(lam0, y)}
     M["val_camino_grupo"] = {g: metrics(sc[EV & (GROUPS == g)], y[EV & (GROUPS == g)]) for g in sorted(set(GROUPS[EV]))}
     M["curva_camino"] = curves(sc, y)
-    log("  por Camino: AUC %.3f · top10 %.0f %%" % (M["val_camino"]["Score"]["auc"], 100 * M["val_camino"]["Score"]["top10"]),
-        "· solo peregrinos %.3f · solo población %.3f" % (M["val_camino"]["Solo peregrinos"]["auc"], M["val_camino"]["Solo población a 2 km"]["auc"]))
+    vc = M["val_camino"]
+    log(f"  por Camino: AUC {vc['Score']['auc']:.3f} · top10 {100 * vc['Score']['top10']:.0f} %",
+        f"· solo peregrinos {vc['Solo peregrinos']['auc']:.3f} · solo población {vc['Solo población a 2 km']['auc']:.3f}")
 
     # validation 2: in time (train 2023 -> 2024, test 2024 -> 2026)
     if cfg["ta"]:
@@ -199,10 +202,12 @@ for s, cfg in SECTORES.items():
     M["n_hoy"] = int(ownn[EV].sum())
     m_all = HistGradientBoostingRegressor(**HGB).fit(Xn, ownn)
     # importance of each context variable in λ: increase in Poisson deviance when it is shuffled
-    def dev(pred): pred = np.clip(pred, 1e-6, None); return 2 * np.sum(np.where(ownn > 0, ownn * np.log(np.where(ownn > 0, ownn, 1) / pred), 0) - (ownn - pred))
-    base_dev, imp, rng = dev(m_all.predict(Xn)), {}, np.random.default_rng(0)
+    def dev(pred, obs):
+        pred = np.clip(pred, 1e-6, None)
+        return 2 * np.sum(np.where(obs > 0, obs * np.log(np.where(obs > 0, obs, 1) / pred), 0) - (obs - pred))
+    base_dev, imp, rng = dev(m_all.predict(Xn), ownn), {}, np.random.default_rng(0)
     for c in Xn.columns:
-        Xs = Xn.copy(); Xs[c] = rng.permutation(Xs[c].values); imp[LABEL.get(c, c)] = float(dev(m_all.predict(Xs)) - base_dev)
+        Xs = Xn.copy(); Xs[c] = rng.permutation(Xs[c].values); imp[LABEL.get(c, c)] = float(dev(m_all.predict(Xs), ownn) - base_dev)
     tot = sum(max(v, 0) for v in imp.values()) or 1
     M["importancias"] = sorted([[k, max(v, 0) / tot] for k, v in imp.items()], key=lambda d: -d[1])
     scores.update({f"{s}_indice": np.round(pctl), f"{s}_lambda": lamn[EV], f"{s}_n": ownn[EV], f"{s}_dist_km": distn[EV]})
@@ -211,6 +216,6 @@ for s, cfg in SECTORES.items():
 
 S = pd.DataFrame(scores)
 S.to_parquet(OUTD / "scores.parquet")
-json.dump(aper, open(OUTD / "aperturas.json", "w"))
-json.dump(res, open(OUTD / "metricas.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+(OUTD / "aperturas.json").write_text(json.dumps(aper), encoding="utf-8")
+(OUTD / "metricas.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
 log("guardado", OUTD)

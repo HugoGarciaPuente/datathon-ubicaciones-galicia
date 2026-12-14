@@ -13,7 +13,6 @@ import re
 from datetime import date
 
 import httpx
-import pandas as pd
 import pyogrio
 
 from camino_etl.comun import PROC, RAW, log

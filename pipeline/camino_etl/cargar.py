@@ -16,7 +16,8 @@ import pandas as pd
 import psycopg
 import shapely
 
-from camino_etl.comun import PROC as PROC_RAIZ, ROOT, SEMILLAS, log
+from camino_etl.comun import PROC as PROC_RAIZ
+from camino_etl.comun import ROOT, SEMILLAS, log
 
 PROC = PROC_RAIZ / "camino"
 MIGRACIONES = ROOT / "db" / "migraciones"
@@ -55,7 +56,7 @@ def nulo(v):
 
 def entero(v):
     v = nulo(v)
-    return None if v is None else int(round(v))
+    return None if v is None else round(v)
 
 
 def main():

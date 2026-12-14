@@ -10,10 +10,16 @@ Canary Islands, Ceuta and Melilla).
   high-capacity roads (motorways / dual carriageways: in the cell and distance), distance to Portugal
 Output: data/processed/base_celdas.parquet
 """
-import json, re
-import numpy as np, pandas as pd, geopandas as gpd, pyogrio, shapely
-from camino_etl.comun import RAW, PROC, CRS, log, key_from_xy, xy_from_key
+import json
+import re
 
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+import pyogrio
+import shapely
+
+from camino_etl.comun import CRS, PROC, RAW, key_from_xy, log, xy_from_key
 
 REGION = {"04": "Baleares", "05": "Canarias", "18": "Ceuta", "19": "Melilla"}
 
@@ -80,7 +86,7 @@ for c in ["pob_2021", "imd_max", "imd_pesados_max", "viajes_max", *profile.colum
 
 # padrón growth per municipality: pob_YYYY = census 2021 cell × padrón(YYYY) / padrón(2021)
 pad = {}
-for s in json.load(open(RAW / "ine/padron_29005.json", encoding="utf-8")):
+for s in json.loads((RAW / "ine/padron_29005.json").read_text(encoding="utf-8")):
     meta = s["MetaData"]
     if len(meta) >= 3 and meta[1]["Nombre"] == "Total" and meta[2]["Nombre"] == "Total habitantes" and len(meta[0]["Codigo"]) == 5:
         pad[meta[0]["Codigo"]] = {v["Anyo"]: v["Valor"] for v in s["Data"]}
@@ -95,6 +101,7 @@ nat = pyogrio.read_dataframe(RAW / "natura/n2000_2025_shp_x/n2000_spatial_es_pib
 pts = gpd.GeoDataFrame(cells[["cell"]], geometry=gpd.points_from_xy(cells.x, cells.y), crs=CRS)
 cells["natura2000"] = cells.cell.isin(gpd.sjoin(pts, nat, how="inner", predicate="within").cell.unique())
 from scipy.spatial import cKDTree
+
 cxy = np.c_[cells.x, cells.y]
 cells["dist_autovia_km"] = cKDTree(hc_xy).query(cxy, k=1)[0] / 1000
 # Portugal (Natural Earth 1:10m, mainland polygon): distance to its border, km
