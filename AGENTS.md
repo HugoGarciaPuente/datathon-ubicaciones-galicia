@@ -1,0 +1,103 @@
+# AGENTS.md: guía para quien trabaje en este repositorio (personas o agentes)
+
+## Qué es
+
+Mojón: viabilidad de negocios (albergue, bar, restaurante, tienda) en cada punto de la parte gallega del Camino
+de Santiago. Pipeline Python → PostGIS → API FastAPI → SPA React servida por la propia API. Ver `README.md`.
+
+## Reglas del proyecto (no negociables)
+
+1. **Ninguna cifra sin fuente.**
+   - Un dato oficial lleva su operación, tabla, filtros y periodo; las series del INE están en `datos/ine/` tal como las devolvió la API.
+   - Si un dato no existe, la interfaz lo dice: no se rellena.
+2. **Separar siempre el origen.** Cada valor que llega al usuario tiene un `origen`:
+   - `oficial`: dato publicado por un organismo;
+   - `modelo`: estimación propia;
+   - `supuesto`: valor de partida editable;
+   - `usuario`: valor que ha cambiado el usuario.
+   Se pinta con el componente `Origen` y nunca se mezclan dos orígenes en una misma cifra.
+3. **Rangos, no precisión falsa.**
+   - Las cifras económicas se redondean a dos cifras significativas (`significativo`).
+   - Un resultado por debajo del 2 % de las ventas se muestra como «≈ 0 € (equilibrio)» (`eurResultado`).
+   - El veredicto siempre va de pesimista a optimista.
+4. **El Camino es una línea.** Las posiciones se expresan en km a Santiago sobre el eje de cada ruta (`ST_LineLocatePoint`). Los últimos 100 km (Sarria en el Francés) son un mercado aparte.
+5. **Aviso legal visible:** no es asesoramiento financiero (pie de página, simulador e informes).
+6. **Fuera de git:** `.env`, `data/` (crudos y procesados), volcados (`*.dump`, `*.sql.gz`) y credenciales.
+
+## Mapa del código
+
+| Ruta | Qué hay |
+|---|---|
+| `pipeline/camino_etl/` | `base_celdas` → `tramos` (paso 1) → `municipios` (2) → `modelo` (3) → `cargar` (4) |
+| `db/migraciones/` | Esquema SQL (lo aplica `cargar`) |
+| `datos/` | Semillas pequeñas y versionadas: INE, Oficina del Peregrino, etapas, `fuentes.json` |
+| `backend/app/dominio/` | Motor de viabilidad y supuestos: Python puro, sin E/S |
+| `backend/app/servicios/` | Casos de uso: combinan repositorio y dominio |
+| `backend/app/repositorios/` | SQL contra PostGIS (psycopg 3, pool) |
+| `backend/app/api/` | Rutas `/api/v1/*`; errores con formato `{"error": {"codigo", "mensaje"}}` |
+| `backend/app/informes/` | PDF (reportlab) y XLSX (openpyxl, con fórmulas vivas) |
+| `frontend/src/estado/url.ts` | **Todo el estado de la interfaz vive en la URL** (`tramo`, `sector`, `capa`, `s.<supuesto>`, `e.<escenario>`, `t`) |
+| `frontend/src/componentes/capas.ts` | Clasificación de las capas del mapa (cortes y etiquetas) |
+| `frontend/src/graficos/` | Gráficos SVG propios con tooltip y tabla `<details>` |
+
+## Comandos
+
+```powershell
+# backend
+cd backend; uv run ruff check .; uv run pytest -q            # los tests "db" piden PostGIS cargado (5433)
+uv run fastapi run --port 8000 --host 127.0.0.1               # sin --reload, ver problemas
+# pipeline
+cd pipeline; uv run ruff check camino_etl; uv run pytest -q
+# frontend
+cd frontend; npx tsc -b; npx eslint .; npx vitest run; npm run build; npm run dev
+# todo junto, en contenedores
+docker compose up -d --build db api; docker compose --profile carga run --rm carga
+```
+
+## Convenciones
+
+- Código, textos de la interfaz, commits y documentación **en español** (sin anglicismos innecesarios).
+- Sin dependencias nuevas sin motivo; las de Python, con `uv` y lockfile; las del frontend, con `npm ci`.
+- Diseño «Mojón» (`frontend/src/estilos/base.css`):
+  - Colores: piedra `#f1f2ee`, tinta `#1c2430`, cobalto `#1e4fa3`, flecha `#f2c230` y óxido `#a63a2b`. La flecha solo marca la selección y la ruta; nunca es color de texto.
+  - Rampas: demanda en azul y presión en óxido, validadas con el validador de la skill `dataviz` (`--mode light --ordinal`).
+  - Nada de verde/rojo: falla la prueba de deuteranopía.
+- Gráficos:
+  - Un solo eje.
+  - Barras de 24 px como máximo, con 4 px de radio en el extremo.
+  - Líneas de referencia discontinuas, con nombre y valor.
+  - Siempre tooltip y tabla.
+- Accesibilidad:
+  - Cada pantalla tiene un `h1`, aunque sea oculto.
+  - Al navegar, el foco va a `#contenido`.
+  - Regiones vivas solo en el veredicto, el rango y el estado de las descargas.
+  - Los controles del mapa están traducidos (`locale` en `Mapa.tsx`).
+
+## Problemas encontrados (y cómo se resolvieron)
+
+| Problema | Causa | Solución |
+|---|---|---|
+| `fastapi dev` en Windows no recargaba los cambios | El vigilante de ficheros de uvicorn no detectaba ediciones en esta máquina | Usar `fastapi run` y reiniciar a mano; el `launch.json` ya lo hace así |
+| «Worker failed to load» en MapLibre con Vite | MapLibre 6 crea su worker desde una URL que Vite no resolvía | `setWorkerUrl(urlWorker)` con `import urlWorker from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"` y `worker.format: "es"` en `vite.config.ts` |
+| El mapa medía 0 px de alto | La hoja de MapLibre se carga después y su `.maplibregl-map { position: relative }` ganaba | Mayor especificidad: `.explorador-mapa .mapa { position: absolute; inset: 0 }` |
+| Expresión inválida en `circle-stroke-width` | `zoom` dentro de un `case` | `interpolate` sobre `zoom` en el primer nivel, con el `case` dentro de cada parada |
+| `map.fire()` no admite eventos propios en MapLibre 6 | API más estricta | Cola `pendientes` que se vacía en `load` |
+| ESLint `react-hooks` 7: ref asignado en el render; `setState` en un efecto | Reglas nuevas del compilador de React | El ref se actualiza en un `useEffect`; la sincronización con props usa el patrón de «estado previo» |
+| Rutas inexistentes devolvían `{"detail": …}` | El manejador estaba registrado sobre la `HTTPException` de FastAPI, no la de Starlette | Registrarlo sobre `starlette.exceptions.HTTPException` |
+| `curl /simulador` daba 404 en producción | `app.frontend()` solo devuelve `index.html` a peticiones de navegación (`Accept: text/html`) | Correcto por diseño: los navegadores sí reciben la SPA. Para probarlo con curl hay que enviar `-H "Accept: text/html"` |
+| El panel de vista previa no pintaba el mapa en capturas | El panel estaba oculto: sin animación, WebGL no dibuja | Mostrar el panel antes de capturar |
+| Botón de etapa seleccionado con texto blanco sobre fondo claro | Un `nth-child` ganaba en especificidad | Igualar la especificidad de `[aria-pressed="true"]` |
+| `recalc.py` de la skill xlsx fallaba en Windows | Usa sockets `AF_UNIX` para hablar con LibreOffice | Recalcular con `soffice --headless --calc --convert-to xlsx` y leer con `openpyxl` (`data_only=True`): 0 errores y valores iguales a los de la API |
+| `COPY` a PostGIS: «invalid geometry» | Se enviaba WKB en bytes | WKB en hexadecimal como texto (`wkb()` en `cargar.py`) |
+| Error de tipo bigint con «5721.0» | Enteros que llegaban como `float` desde pandas | `entero()` redondea antes de copiar |
+| `uv` no encontraba Python 3.13 | No había intérprete gestionado | `uv python install 3.13` (el proyecto exige `>=3.13`) |
+| Fin de línea mezclado (CRLF/LF) entre Windows y la CI | Editor y Git en Windows | `.gitattributes` con `* text=auto eol=lf` (salvo `*.ps1`) |
+| `.gitignore` listaba `uv.lock` pero los lockfiles estaban versionados | Restos de la versión 1 | Se quitan del `.gitignore`: los lockfiles deben estar en git para `uv sync --locked` |
+| Los tests de API no pueden ir en la CI | Necesitan los artefactos del pipeline, que no están en git | La CI ejecuta `pytest -m "not db"`; los de API, en local tras la carga |
+
+## Antes de dar algo por terminado
+
+1. Lint, tipos y tests de las tres partes en verde.
+2. `npm run build` sin errores.
+3. **Verlo en el navegador**, en escritorio y a 375 px, con la consola limpia. Una pantalla no está bien hasta que se ha visto.
+4. Si cambia un dato o un supuesto, revisar `/fuentes` y la fuente en `datos/fuentes.json`.

@@ -1,76 +1,116 @@
-# ¿Qué negocio abrir en el Camino de Santiago? · Galicia
+# Mojón · ¿Es viable abrir aquí un negocio del Camino de Santiago?
 
-Factibilidad de cuatro tipos de negocio en cada tramo de 500 m de los Caminos de Santiago en Galicia (2.364 tramos): **alojamiento, bar o cafetería, restaurante y tienda de alimentación**. Usa datos públicos reales y se valida con las aperturas que ocurrieron **después** de la fecha de corte.
+Mojón responde a una pregunta concreta: **¿es viable abrir un albergue, un bar, un restaurante o una tienda de
+alimentación en este punto del Camino?** Cubre la parte gallega de nueve rutas. Para cada punto da:
 
-**Mapa:** https://hugogarciapuente.github.io/datathon-ubicaciones-galicia/ (copia en [`docs/index.html`](docs/index.html)).
+- la **demanda**: peregrinos que pasan al año y en el día punta;
+- la **competencia**: negocios del mismo tipo a 300 m, 1 km y 5 km;
+- un **índice de oportunidad**: dónde suelen abrirse negocios así, validado con aperturas reales;
+- un **simulador** con tres escenarios, punto de equilibrio, plazo de recuperación y sensibilidad. Cada supuesto
+  lleva su origen y se puede editar.
 
-Sobre imagen de satélite muestra:
-- los **Caminos**, más gruesos cuantos más peregrinos pasan;
-- las **mejores ubicaciones libres** de cada tipo de negocio, en población y en ruta, con el porqué de cada una;
-- los **negocios actuales** a menos de 1 km del Camino;
-- las **aperturas de prueba**, que ocurrieron después de la fecha de corte y sirven para comprobar el modelo.
+> **No es asesoramiento financiero.** Los resultados son rangos orientativos a partir de datos públicos y de
+> supuestos que debes revisar con tu propia información.
 
-Al hacer clic en cualquier punto de un Camino se ven los datos de ese tramo: peregrinos, población, negocios, oferta esperada y factibilidad.
+Cada cifra que muestra la web lleva una etiqueta de origen:
 
-El proyecto anterior (gasolineras y cargadores eléctricos) sigue en [`README_gasolineras.md`](README_gasolineras.md), con su mapa en [`/gasolineras/`](https://hugogarciapuente.github.io/datathon-ubicaciones-galicia/gasolineras/).
+| Etiqueta | Qué significa |
+|---|---|
+| **Dato oficial** | Publicado por un organismo (INE, Oficina del Peregrino, Xunta), con la tabla o la fuente citadas; no se edita |
+| **Estimación** | Del modelo, a partir de datos oficiales: el reparto de peregrinos por tramo, el índice de oportunidad |
+| **Supuesto** | Valor de partida razonable sin fuente específica para ese punto (alquiler, inversión…), para que lo cambies |
+| **Tuyo** | Valor que el usuario ha cambiado |
 
-## Resultados
+## Pantallas
 
-| | Alojamiento | Bar / cafetería | Restaurante | Tienda de alimentación |
-|---|---|---|---|---|
-| Hoy a menos de 300 m del Camino | 1.089 | 1.708 | 1.261 | 874 |
-| Tramos con apertura de prueba | 45 (mar-2025 → nov-2026) | 138 | 124 | 103 |
-| **Prueba con el futuro:** AUC / top 10 % | — | **0,86 / 59 %** | **0,89 / 66 %** | **0,89 / 64 %** |
-| **Prueba con un Camino no visto:** AUC / top 10 % | **0,90 / 62 %** | 0,86 / 57 % | 0,89 / 65 % | 0,89 / 66 % |
-| Alternativa simple: población a 2 km (AUC / top 10 %) | 0,69 / 29 % | 0,80 / 41 % | 0,84 / 44 % | 0,85 / 47 % |
-| Alternativa simple: solo peregrinos (AUC) | 0,74 | 0,62 | 0,64 | 0,61 |
-| Demanda que ponen los peregrinos en el Camino Francés | 82 % | 38 % | 53 % | 43 % |
+1. **Mapa** (`/`): rutas por tramos de 500 m con cuatro capas (demanda, competencia, saturación e índice) y la ficha del punto.
+2. **Perfil de ruta** (`/perfil`): la ruta como una línea, km a km hasta Santiago, con sus etapas. Destaca los últimos 100 km, un mercado aparte.
+3. **Simulador** (`/simulador`): veredicto en rango, escenarios editables, año tipo mes a mes, sensibilidad e informe en PDF o XLSX.
+4. **Comparar** (`/comparar`): hasta cuatro puntos lado a lado.
+5. **Municipio** (`/municipio/:ine`): población, empresas y renta (INE, con la tabla citada), más su tramo del Camino.
+6. **Fuentes y método** (`/fuentes`): cada fuente con su licencia, la validación del modelo y el método de viabilidad.
 
-**Cómo leer las pruebas:**
-- **Top 10 %:** parte de las aperturas reales que cayeron en el 10 % de tramos con mejor score. Al azar sería el 10 %.
-- **Prueba con el futuro (OpenStreetMap):** el modelo se entrena con la oferta de enero de 2023 y las aperturas de 2023, y se prueba con las aperturas de enero de 2024 a noviembre de 2026.
-- **Prueba con un Camino no visto:** el modelo que puntúa un Camino se entrena sin ese Camino ni los pueblos de alrededor.
-- **Alojamiento:** solo hay dos fechas del registro oficial, así que se valida solo por Camino.
+Todo el estado va en la URL: un enlace reproduce exactamente lo que se veía, supuestos editados incluidos.
 
-**Demanda del peregrino:** es la parte de la oferta esperada que desaparecería si por ese mismo sitio pasaran tan pocos peregrinos como por el Camino de Invierno (unos 1.500 al año), con todo lo demás igual. En el Camino Francés después de Sarria es la mayor parte; en el Inglés o el Sanabrés pesa mucho menos, porque esos Caminos cruzan ciudades.
+## Arquitectura
 
-## Cómo funciona
-
-1. **Tramos** (`camino/datos.py`):
-   - Se toma un punto cada 500 m de los Caminos en Galicia, con el trazado de las relaciones de OpenStreetMap: Francés, Portugués, Portugués da Costa, Norte, Primitivo, Inglés, Sanabrés, Invierno y Fisterra-Muxía.
-   - **Peregrinos por tramo:** los de cada punto de entrada en Galicia o de inicio se reparten por su Camino hasta Santiago. Las cifras son de la Oficina del Peregrino de 2025, por ejemplo Sarria 162.000, Tui 100.000 y Ferrol 28.000; los Caminos que se unen suman.
-   - **Negocios:**
-     - Alojamiento: registro REAT de Turismo de Galicia (albergues, pensiones, hoteles y turismo rural) de marzo de 2025 (copia de archive.org) y de noviembre de 2026. Las aperturas son las altas entre las dos fechas.
-     - Bares, restaurantes y tiendas: OpenStreetMap a 1/1/2023, 1/1/2024 y 29/11/2026 (Geofabrik). Las aperturas son objetos nuevos a más de 30 m de uno anterior del mismo tipo.
-   - **Contexto:** población (censo y padrón en rejilla de 1 km), edificios a 300 m, núcleos a 1 km, distancia al pueblo más cercano, renta, tráfico de la carretera y el resto de servicios a 1 km.
-   - **Puntos de control:** 3.000 pueblos a más de 3 km de cualquier Camino, sin peregrinos, para que el modelo aprenda también la demanda puramente local.
-2. **Modelo** (`camino/modelo.py`), para cada tipo de negocio:
-   - **Oferta esperada λ:** Poisson con gradient boosting del número de negocios a menos de 300 m, siempre fuera de muestra por Camino.
-   - **Factibilidad:** regresión logística de apertura con cuatro términos: log λ, hueco a 5 km (oferta esperada frente a real), negocios ya en el tramo y distancia al más cercano.
-   - **Candidatas:** tramos sin ese negocio a menos de 300 m, separados 4 km. Son de dos tipos:
-     - en población: al menos 2.000 habitantes a 2 km;
-     - en ruta: el resto, con el más cercano a 1,5 km o más.
-3. **Mapa** (`camino/mapa.py` y `camino/plantilla.html`): escribe `docs/index.html`.
-
-## Ejecutar
-
-```powershell
-.\ejecutar_camino.ps1
+```
+pipeline/ (Python, uv)        backend/ (FastAPI, psycopg)           frontend/ (Vite, React, MapLibre)
+  tramos → municipios →   →   PostGIS 16  →  /api/v1/*         →   SPA servida por la propia API
+  modelo → cargar              dominio/ servicios/ repositorios/      estado en la URL, React Query
+                               api/ informes/ (PDF, XLSX)
 ```
 
-Tarda unos 5 minutos la primera vez (lee los extractos de OSM) y menos de 1 minuto después. Necesita los datos en `data/raw/` (no están en el repositorio):
-- `osm_galicia/`: `galicia-230101.osm.pbf`, `galicia-240101.osm.pbf` y `galicia-261129.osm.pbf` de download.geofabrik.de;
-- `reat/`: directorio de alojamientos actual (abertos.xunta.gal) y la copia de marzo de 2025 de archive.org;
-- `data/processed/base_celdas.parquet`: rejilla de población del proyecto anterior (`src/base.py`).
+- **Pipeline** (`pipeline/camino_etl`):
+  - Lee OSM (Geofabrik), el REAT de la Xunta, el INE y la Oficina del Peregrino.
+  - Genera un punto cada 500 m, reparte los peregrinos por la red y entrena el modelo de aperturas.
+  - Carga todo en PostGIS en una sola transacción. El km a Santiago se calcula sobre el eje de cada ruta con `ST_LineLocatePoint`.
+- **Backend** (`backend/app`): arquitectura en capas. El motor de viabilidad (`dominio/`) es Python puro y tiene tests sin base de datos.
+- **Frontend** (`frontend/src`): identidad visual «Mojón», la placa kilométrica del Camino. Paletas validadas para daltonismo, todos los gráficos con tabla accesible y WCAG AA.
 
-## Límites
+Las decisiones y los problemas encontrados están en [`AGENTS.md`](AGENTS.md); el estado de partida, en [`docs/auditoria.md`](docs/auditoria.md).
 
-- **Peregrinos por tramo estimados:** los totales por Camino y los grandes puntos de inicio son oficiales, pero el reparto entre quienes entran en Galicia y quienes empiezan dentro es una estimación. Los valores están en `CAMINOS`, en `camino/datos.py`.
-- **Sin estacionalidad:** el Camino se concentra de mayo a octubre y el modelo usa cifras anuales.
-- **OpenStreetMap no es un censo:** un bar nuevo en OSM puede ser un bar antiguo que alguien acaba de mapear. Se descartan los que sustituyen a otro en el mismo sitio, pero queda ruido. Los alojamientos usan el registro oficial y no tienen este problema.
-- **Factibilidad = probabilidad de que abra:** el modelo dice dónde se abren negocios de ese tipo, no si serán rentables. No hay datos abiertos de ventas, alquileres ni cierres fiables.
-- **Galicia solamente:** fuera de Galicia faltan el registro de alojamientos y la cifra de peregrinos por tramo.
+## Puesta en marcha
 
-## Fuentes
+### Con Docker (lo más rápido)
 
-Oficina del Peregrino (estadísticas 2025), Turismo de Galicia (REAT, abertos.xunta.gal), OpenStreetMap (extractos de Geofabrik), INE (censo 2021 en rejilla, padrón y Atlas de Renta) y Mº de Transportes (mapa de tráfico 2025).
+Necesita los artefactos del pipeline en `data/processed/camino/` (no están en git). Si no los tienes, ver
+«Regenerar los datos».
+
+```powershell
+Copy-Item .env.example .env      # y cambia POSTGRES_PASSWORD
+docker compose up -d --build db api
+docker compose --profile carga run --rm carga
+```
+
+La web queda en http://127.0.0.1:8090. Despliegue en servidor: [`docs/deploy.md`](docs/deploy.md).
+
+### Desarrollo
+
+```powershell
+docker run -d --name camino-db-dev -p 127.0.0.1:5433:5432 -e POSTGRES_DB=camino -e POSTGRES_USER=camino -e POSTGRES_PASSWORD=camino postgis/postgis:16-3.4
+cd pipeline; uv run python -m camino_etl.cargar; cd ..
+cd backend; uv run fastapi run --port 8000 --host 127.0.0.1; cd ..
+cd frontend; npm ci; npm run dev            # http://localhost:5173, con proxy de /api a :8000
+```
+
+### Tests y calidad
+
+```powershell
+cd backend;  uv run ruff check .; uv run pytest -q      # los tests de API necesitan la base cargada
+cd pipeline; uv run ruff check camino_etl; uv run pytest -q
+cd frontend; npx tsc -b; npx eslint .; npx vitest run; npm run build
+```
+
+La CI (`.github/workflows/ci.yml`) ejecuta todo esto, salvo los tests que necesitan base de datos, y construye la imagen.
+
+### Regenerar los datos
+
+Los datos crudos van en `data/raw/` (fuera de git, ver `docs/deploy.md`). Orden:
+`base_celdas` → `tramos` → `municipios` → `modelo` → `cargar`. Ejemplo:
+
+```powershell
+cd pipeline; uv run python -m camino_etl.tramos
+```
+
+## Límites que conviene conocer
+
+- **Peregrinos por tramo:**
+  - Los totales por ruta y lugar de inicio son de la Oficina del Peregrino.
+  - Su reparto por tramo es una **estimación del modelo**.
+  - Solo cuenta a quien recoge la Compostela: los peregrinos que no la piden no están.
+- **OpenStreetMap no es un censo:** una «apertura» puede ser un negocio antiguo recién mapeado. El alojamiento usa el registro oficial (REAT).
+- **El índice dice dónde se abren negocios, no si serán rentables.** La rentabilidad la estima el simulador con supuestos que debes ajustar.
+- **Solo Galicia:** fuera de Galicia faltan el registro de alojamientos y el flujo por tramo.
+
+## Licencias de los datos
+
+- © colaboradores de OpenStreetMap, ODbL 1.0.
+- REAT de la Xunta de Galicia, CC BY-SA 4.0.
+- INE, CC BY 4.0.
+- Teselas del mapa base de OpenFreeMap / OpenMapTiles.
+- Las cifras agregadas de la Oficina del Peregrino se citan como hechos publicados. **Su aviso legal reserva los derechos y la autorización está pendiente de solicitar**; los detalles están en `/fuentes`.
+
+## Proyecto anterior
+
+La versión 1 (un mapa estático) y el proyecto de gasolineras están en `legacy/`. Su mapa sigue publicado en GitHub Pages desde `docs/` en `main`.

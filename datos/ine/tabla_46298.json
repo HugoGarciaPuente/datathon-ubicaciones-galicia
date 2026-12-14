@@ -1,0 +1,173 @@
+{
+ "fuente": {
+  "operation": {
+   "id": "180",
+   "name": "Indicadores de Rentabilidad del Sector Hotelero"
+  },
+  "table": {
+   "id": "46298",
+   "name": "Tarifa media diaria (ADR)  desglose por puntos turísticos",
+   "url": "https://www.ine.es/jaxiT3/Tabla.htm?t=46298"
+  },
+  "applied_filters": [
+   "103:4581",
+   "3:72"
+  ],
+  "period": "latest 24 period(s) (nult=24)"
+ },
+ "consultado": "2026-12-14",
+ "via": "Conector MCP del INE (API JSON wstempus)",
+ "series": [
+  {
+   "cod": "EOT43567",
+   "nombre": "Santiago de Compostela. Tarifa media diaria (ADR). Total categorías. Dato.",
+   "unidad": "Euros",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 111.45,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 110.68,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 112.92,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 105.31,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 111.99,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 92.75,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 86.4,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 61.94,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 67.86,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": 60.46,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 70.21,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 71.39,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 99.28,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 110.44,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 105.51,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 100.81,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 110.95,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 98.52,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 87.66,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 67.53,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 63.14,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 61.19,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 66.16,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 67.75,
+     "tipo": "Definitivo"
+    }
+   ]
+  }
+ ]
+}

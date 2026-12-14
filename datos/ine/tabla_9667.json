@@ -1,0 +1,6723 @@
+{
+ "fuente": {
+  "operation": {
+   "id": "328",
+   "name": "Encuesta de Ocupación en Albergues"
+  },
+  "table": {
+   "id": "9667",
+   "name": "Establecimientos, plazas, grados de ocupación y personal empleado por comunidades autónomas",
+   "url": "https://www.ine.es/jaxiT3/Tabla.htm?t=9667"
+  },
+  "applied_filters": [
+   "70:9008",
+   "70:9003",
+   "70:9011",
+   "70:9013",
+   "70:8999",
+   "70:9002",
+   "70:9012",
+   "70:9007",
+   "70:8997",
+   "349:16473",
+   "433:10014",
+   "433:10013",
+   "433:10020"
+  ],
+  "period": "latest 36 period(s) (nult=36)"
+ },
+ "consultado": "2026-12-14",
+ "via": "Conector MCP del INE (API JSON wstempus)",
+ "series": [
+  {
+   "cod": "EOT24109",
+   "nombre": "Total Nacional. Número de establecimientos abiertos estimados. Total. Dato.",
+   "unidad": "Establecimientos",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 1182.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 1181.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 1196.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 1249.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 1250.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 1224.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 1131.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 973.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 734.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": 811.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 710.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 929.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 1167.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 1263.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 1306.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 1282.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 1256.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 1280.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 1105.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 832.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 698.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 640.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 884.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 1059.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 1216.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 1380.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 1416.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 1420.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 1392.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 1371.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 1300.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 1021.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 916.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 790.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 930.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 983.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24129",
+   "nombre": "Total Nacional. Número de plazas estimadas. Total. Dato.",
+   "unidad": "Plazas",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 66944.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 67749.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 73339.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 77388.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 72996.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 71666.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 68520.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 59469.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 49486.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": 51373.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 48418.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 57955.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 69450.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 71752.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 76266.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 77753.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 73802.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 72447.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 67115.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 55087.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 49582.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 46643.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 54153.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 61591.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 69610.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 77060.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 80986.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 82349.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 78536.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 76771.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 74553.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 62655.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 55963.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 50802.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 57528.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 59043.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24439",
+   "nombre": "Total Nacional. Grado de ocupación por plazas. Total. Dato.",
+   "unidad": "Porcentaje",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 28.43,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 30.38,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 38.35,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 45.24,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 32.33,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 32.33,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 31.45,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 26.73,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 23.13,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": 17.58,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 21.88,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 22.18,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 27.07,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 32.31,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 43.03,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 44.07,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 36.86,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 34.23,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 33.98,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 25.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 24.14,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 20.58,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 23.23,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 23.71,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 30.03,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 33.06,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 41.68,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 43.69,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 36.67,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 36.57,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 31.86,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 30.93,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 26.04,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 22.48,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 21.99,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 25.28,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24108",
+   "nombre": "Andalucía. Número de establecimientos abiertos estimados. Total. Dato.",
+   "unidad": "Establecimientos",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 77.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 76.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 70.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 76.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 77.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 82.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 80.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 69.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 70.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": 77.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 86.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 110.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 114.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 118.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 109.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 110.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 115.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 108.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 112.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 106.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 83.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 60.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 92.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 99.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 102.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 104.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 106.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 84.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 112.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 117.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 109.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 111.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 84.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 75.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 105.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 112.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24128",
+   "nombre": "Andalucía. Número de plazas estimadas. Total. Dato.",
+   "unidad": "Plazas",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 6898.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 6889.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 7045.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 7754.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 7803.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 7900.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 7723.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 6875.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 6591.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": 6611.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 6642.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 7932.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 8754.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 9016.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 8812.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 8992.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 9224.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 8451.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 9051.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 8650.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 7426.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 6090.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 7931.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 8211.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 8161.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 8806.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 7766.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 6971.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 8291.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 8029.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 8304.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 8287.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 6992.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 6395.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 8090.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 7775.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24437",
+   "nombre": "Andalucía. Grado de ocupación por plazas. Total. Dato.",
+   "unidad": "Porcentaje",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 41.99,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 40.8,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 37.89,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 50.46,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 40.64,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 39.86,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 42.41,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 44.24,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 33.13,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": 19.57,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 23.24,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 28.2,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 33.36,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 33.88,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 38.24,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 37.72,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 39.9,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 45.08,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 41.35,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 29.78,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 33.89,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 23.12,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 35.77,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 38.34,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 42.17,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 39.85,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 40.29,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 42.47,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 46.12,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 48.3,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 43.35,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 42.34,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 42.83,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 32.63,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 27.7,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 40.86,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24106",
+   "nombre": "Asturias, Principado de. Número de establecimientos abiertos estimados. Total. Dato.",
+   "unidad": "Establecimientos",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 75.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 74.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 78.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 77.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 76.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 76.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 44.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 31.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 7.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 39.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 59.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 57.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 54.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 62.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 45.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 58.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 40.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 10.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 9.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 7.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 30.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 31.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 40.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 43.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 70.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 70.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 67.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 66.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 64.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 45.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 23.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 11.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 16.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 30.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24126",
+   "nombre": "Asturias, Principado de. Número de plazas estimadas. Total. Dato.",
+   "unidad": "Plazas",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 2203.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 2065.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 2598.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 2558.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 2476.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 2430.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 1808.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 1243.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 358.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 1281.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 2194.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 2157.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 2394.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 2622.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 1863.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 2181.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 1856.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 737.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 600.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 512.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 1119.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 1128.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 1788.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 1932.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 2709.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 2716.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 2419.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 2342.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 2190.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 1530.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 778.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 250.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 650.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 1421.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24433",
+   "nombre": "Asturias, Principado de. Grado de ocupación por plazas. Total. Dato.",
+   "unidad": "Porcentaje",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 20.23,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 10.23,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 54.01,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 58.13,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 29.92,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 19.86,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 21.64,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 14.16,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 8.33,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 1.13,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 8.96,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 37.06,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 52.3,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 53.33,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 42.35,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 19.54,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 20.49,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 7.84,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 2.12,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 1.65,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 6.05,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 7.17,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 13.96,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 30.36,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 67.46,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 51.86,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 38.07,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 30.73,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 29.2,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 20.44,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 12.77,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 19.71,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 5.48,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 14.55,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24103",
+   "nombre": "Cantabria. Número de establecimientos abiertos estimados. Total. Dato.",
+   "unidad": "Establecimientos",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 8.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 7.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 9.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 9.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 9.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 10.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 10.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 6.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 6.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 6.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 8.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 9.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 8.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 7.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 7.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 10.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 10.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 8.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 5.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 7.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 8.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 9.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 12.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 12.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 11.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 12.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24123",
+   "nombre": "Cantabria. Número de plazas estimadas. Total. Dato.",
+   "unidad": "Plazas",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 475.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 401.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 634.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 634.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 642.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 690.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 690.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 498.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 428.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 428.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 480.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 580.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 561.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 550.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 547.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 690.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 690.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 638.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 346.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 462.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 509.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 563.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 771.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 767.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 758.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 750.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24427",
+   "nombre": "Cantabria. Grado de ocupación por plazas. Total. Dato.",
+   "unidad": "Porcentaje",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 6.53,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 20.77,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 42.82,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 68.19,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 49.32,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 45.13,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 34.92,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 21.36,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 5.82,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 11.02,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 10.48,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 19.85,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 45.93,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 74.36,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 67.42,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 54.79,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 49.11,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 19.32,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 5.81,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 10.44,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 17.83,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 29.57,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 39.07,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 42.24,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 36.14,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 28.42,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24102",
+   "nombre": "Castilla y León. Número de establecimientos abiertos estimados. Total. Dato.",
+   "unidad": "Establecimientos",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 228.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 195.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 204.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 218.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 241.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 201.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 214.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 189.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 103.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": 157.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 117.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 156.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 230.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 258.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 251.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 250.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 255.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 239.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 192.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 167.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 148.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 112.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 171.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 179.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 207.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 207.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 157.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 195.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 161.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 165.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 178.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 124.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 150.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 146.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 226.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 224.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24122",
+   "nombre": "Castilla y León. Número de plazas estimadas. Total. Dato.",
+   "unidad": "Plazas",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 10897.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 9993.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 10612.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 11524.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 11406.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 9585.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 10270.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 9205.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 7579.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": 9434.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 7061.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 8753.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 11567.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 12059.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 11769.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 12061.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 12113.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 11157.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 10756.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 9366.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 8527.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 7936.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 9072.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 9444.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 11360.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 10284.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 8695.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 10862.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 9549.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 9363.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 9919.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 7482.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 8768.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 8618.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 11120.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 11167.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24425",
+   "nombre": "Castilla y León. Grado de ocupación por plazas. Total. Dato.",
+   "unidad": "Porcentaje",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 12.72,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 18.85,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 26.07,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 36.49,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 19.59,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 26.73,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 18.97,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 8.25,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 5.85,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": 2.54,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 12.67,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 9.48,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 19.88,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 22.72,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 35.5,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 40.11,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 24.5,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 26.35,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 21.22,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 10.99,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 5.98,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 4.61,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 9.01,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 8.66,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 14.75,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 17.87,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 25.19,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 39.2,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 33.84,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 26.74,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 20.47,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 19.68,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 7.72,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 5.37,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 12.67,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 18.26,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24098",
+   "nombre": "Extremadura. Número de establecimientos abiertos estimados. Total. Dato.",
+   "unidad": "Establecimientos",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 14.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 14.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 15.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 12.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 15.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 12.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 15.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 13.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 11.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 11.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 8.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 8.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 6.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 6.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 6.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 6.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 6.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 8.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 10.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 9.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 10.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 10.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 13.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 13.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 14.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 14.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 13.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 14.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 12.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 13.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 10.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 9.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 11.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 10.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24118",
+   "nombre": "Extremadura. Número de plazas estimadas. Total. Dato.",
+   "unidad": "Plazas",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 762.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 762.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 792.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 726.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 792.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 726.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 792.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 511.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 665.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 665.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 602.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 602.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 566.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 559.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 566.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 566.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 406.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 415.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 459.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 414.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 616.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 454.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 680.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 693.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 712.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 725.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 673.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 722.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 635.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 510.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 378.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 375.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 653.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 588.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24417",
+   "nombre": "Extremadura. Grado de ocupación por plazas. Total. Dato.",
+   "unidad": "Porcentaje",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 7.52,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 6.5,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 11.08,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 30.18,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 12.55,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 16.05,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 12.45,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 7.72,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 3.25,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 3.01,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 5.82,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 8.82,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 22.69,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 46.36,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 21.8,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 19.79,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 30.04,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 13.02,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 15.55,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 6.65,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 3.01,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 8.28,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 6.45,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 5.37,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 11.1,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 36.91,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 13.63,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 6.09,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 5.3,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 12.4,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 6.14,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 3.94,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 5.22,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 3.91,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24097",
+   "nombre": "Galicia. Número de establecimientos abiertos estimados. Total. Dato.",
+   "unidad": "Establecimientos",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 287.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 309.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 282.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 308.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 301.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 304.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 263.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 203.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 181.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": 169.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 78.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 143.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 251.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 327.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 320.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 292.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 288.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 331.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 239.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 90.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 89.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 80.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 148.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 216.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 332.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 405.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 424.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 419.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 417.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 415.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 361.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 214.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 150.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 80.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 110.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 157.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24117",
+   "nombre": "Galicia. Número de plazas estimadas. Total. Dato.",
+   "unidad": "Plazas",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 12263.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 13250.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 12374.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 13513.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 12624.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 12669.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 11852.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 7976.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 7726.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": 7086.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 4651.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 6866.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 11384.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 13417.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 13283.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 13001.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 12334.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 13012.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 9980.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 4921.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 5085.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 4627.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 6075.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 8605.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 11768.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 14625.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 15952.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 15674.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 15021.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 15005.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 13343.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 8669.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 5373.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 3767.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 4593.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 6566.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24415",
+   "nombre": "Galicia. Grado de ocupación por plazas. Total. Dato.",
+   "unidad": "Porcentaje",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 28.84,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 39.52,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 46.71,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 36.08,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 36.94,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 33.21,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 28.33,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 18.82,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 2.71,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": 1.88,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 7.63,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 12.8,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 19.95,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 36.18,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 50.13,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 42.64,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 39.54,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 34.33,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 40.12,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 15.84,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 7.08,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 7.25,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 6.47,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 13.56,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 25.69,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 37.14,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 41.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 33.97,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 30.95,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 32.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 20.58,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 22.8,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 5.93,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 6.46,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 5.24,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 10.54,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24094",
+   "nombre": "Navarra, Comunidad Foral de. Número de establecimientos abiertos estimados. Total. Dato.",
+   "unidad": "Establecimientos",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 79.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 89.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 88.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 83.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 76.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 80.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 92.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 58.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 19.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": 19.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 39.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 57.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 91.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 84.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 84.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 77.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 77.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 89.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 87.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 69.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 40.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 40.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 79.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 77.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 75.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 112.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 115.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 113.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 112.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 80.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 79.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 67.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 82.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 74.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 33.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24114",
+   "nombre": "Navarra, Comunidad Foral de. Número de plazas estimadas. Total. Dato.",
+   "unidad": "Plazas",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 3619.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 3994.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 4068.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 4128.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 3514.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 3900.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 3990.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 2488.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 760.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": 515.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 1045.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 2098.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 3308.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 3302.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 3437.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 3277.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 3047.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 3630.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 3530.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 2521.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 1214.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 1007.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 2156.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 1425.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 2466.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 4484.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 4863.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 4871.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 4497.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 2711.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 2660.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 2063.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 2609.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 2176.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 1568.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24409",
+   "nombre": "Navarra, Comunidad Foral de. Grado de ocupación por plazas. Total. Dato.",
+   "unidad": "Porcentaje",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 29.81,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 42.64,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 39.08,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 38.06,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 32.7,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 49.48,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 47.18,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 27.67,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 45.66,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": 9.24,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 47.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 35.07,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 40.4,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 50.36,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 55.65,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 47.64,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 44.91,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 49.42,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 50.15,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 29.29,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 39.41,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 50.3,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 32.76,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 21.53,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 39.28,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 37.53,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 47.12,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 42.4,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 28.43,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 70.6,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 60.32,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 44.56,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 32.42,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 34.68,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 7.41,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24093",
+   "nombre": "País Vasco. Número de establecimientos abiertos estimados. Total. Dato.",
+   "unidad": "Establecimientos",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 61.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 48.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 63.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 63.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 68.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 61.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 54.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 53.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 34.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": 49.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 48.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 49.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 63.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 66.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 68.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 73.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 71.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 68.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 69.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 41.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 37.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 47.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 44.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 75.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 73.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 71.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 70.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 66.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 64.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 63.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 63.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 59.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 64.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 53.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 58.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 66.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24113",
+   "nombre": "País Vasco. Número de plazas estimadas. Total. Dato.",
+   "unidad": "Plazas",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 3688.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 3324.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 4611.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 4664.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 4272.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 3627.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 3685.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 3652.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 3097.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": 3536.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 3149.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 3488.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 4254.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 4154.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 4921.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 5279.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 4660.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 4446.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 4376.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 3550.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 3350.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 3088.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 3345.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 4744.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 4606.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 4600.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 5213.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 5114.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 4581.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 4435.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 4454.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 4017.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 3931.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 3283.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 3577.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 4126.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24407",
+   "nombre": "País Vasco. Grado de ocupación por plazas. Total. Dato.",
+   "unidad": "Porcentaje",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 23.73,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 21.32,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 46.2,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 46.52,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 28.01,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 29.95,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 25.39,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 18.96,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 15.38,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": 8.42,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 14.51,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 21.87,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 26.7,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 36.22,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 59.45,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 50.26,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 39.21,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 36.35,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 30.51,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 23.04,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 15.36,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 8.77,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 23.41,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 25.13,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 40.16,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 41.79,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 66.37,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 59.83,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 43.87,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 51.81,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 45.38,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 29.41,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 23.12,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 21.73,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 19.44,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 21.35,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24092",
+   "nombre": "Rioja, La. Número de establecimientos abiertos estimados. Total. Dato.",
+   "unidad": "Establecimientos",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 25.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 29.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 30.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 29.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 27.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 30.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 16.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 19.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 22.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 24.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 30.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 34.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 32.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 26.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 27.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 21.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 14.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 28.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 26.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 23.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 28.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 29.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 30.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 33.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 36.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 28.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 25.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 18.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 21.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 23.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 22.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24112",
+   "nombre": "Rioja, La. Número de plazas estimadas. Total. Dato.",
+   "unidad": "Plazas",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 961.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 993.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 1132.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 1122.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 962.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 1069.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 610.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 759.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 780.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 979.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 1111.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 1237.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 1070.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 773.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 822.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 603.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 437.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 1012.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 816.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 741.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 842.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 955.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 1018.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 1176.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 1227.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 1011.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 951.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 619.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 749.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 812.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 792.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT24405",
+   "nombre": "Rioja, La. Grado de ocupación por plazas. Total. Dato.",
+   "unidad": "Porcentaje",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 13.63,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 24.24,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 18.06,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 30.87,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 23.44,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 26.64,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 21.24,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 12.26,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": null,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 5.42,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 11.54,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 21.29,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 15.23,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 25.64,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 19.72,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 33.35,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 31.65,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 6.37,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": null,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M12",
+     "fecha": "2024-12-01",
+     "valor": 11.73,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M11",
+     "fecha": "2024-11-01",
+     "valor": 12.31,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M10",
+     "fecha": "2024-10-01",
+     "valor": 18.65,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M09",
+     "fecha": "2024-09-01",
+     "valor": 33.18,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M08",
+     "fecha": "2024-08-01",
+     "valor": 30.92,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M07",
+     "fecha": "2024-07-01",
+     "valor": 32.1,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M06",
+     "fecha": "2024-06-01",
+     "valor": 19.04,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M05",
+     "fecha": "2024-05-01",
+     "valor": 26.53,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M04",
+     "fecha": "2024-04-01",
+     "valor": 10.89,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M03",
+     "fecha": "2024-03-01",
+     "valor": 10.96,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M02",
+     "fecha": "2024-02-01",
+     "valor": 9.09,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-M01",
+     "fecha": "2024-01-01",
+     "valor": 7.77,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M12",
+     "fecha": "2023-12-01",
+     "valor": 13.9,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2023-M11",
+     "fecha": "2023-11-01",
+     "valor": 9.26,
+     "tipo": "Definitivo"
+    }
+   ]
+  }
+ ]
+}

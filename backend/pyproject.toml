@@ -1,0 +1,38 @@
+[project]
+name = "camino-api"
+version = "2.0.0"
+description = "API de viabilidad de negocios a lo largo del Camino de Santiago"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi[standard]>=0.128",
+    "psycopg[binary,pool]>=3.2",
+    "pydantic-settings>=2.6",
+    "openpyxl>=3.1",
+    "reportlab>=4.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "httpx>=0.28",
+    "ruff>=0.8",
+]
+
+[tool.fastapi]
+entrypoint = "app.main:app"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["db: necesita PostGIS con datos cargados (DATABASE_URL)"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "S"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S"]

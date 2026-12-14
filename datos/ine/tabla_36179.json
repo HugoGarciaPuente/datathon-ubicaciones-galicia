@@ -1,0 +1,61 @@
+{
+ "fuente": {
+  "operation": {
+   "id": "130",
+   "name": "Estadística Estructural de Empresas: Sector Servicios"
+  },
+  "table": {
+   "id": "36179",
+   "name": "Principales magnitudes según actividad principal (CNAE-2009 a 1, 2, 3 y 4 dígitos)",
+   "url": "https://www.ine.es/jaxiT3/Tabla.htm?t=36179"
+  },
+  "applied_filters": [
+   "394:19375",
+   "394:22100",
+   "394:22101",
+   "88:9627",
+   "88:9628",
+   "88:310487",
+   "88:9632",
+   "88:310486",
+   "92:9817",
+   "92:306114"
+  ],
+  "period": "latest 1 period(s) (nult=1)"
+ },
+ "consultado": "2026-12-14",
+ "via": "Conector MCP del INE (API JSON wstempus)",
+ "nota": "Total nacional, año 2024 (dato definitivo). Importes en miles de euros.",
+ "magnitudes": {
+  "5520": {
+   "actividad": "Alojamientos turísticos y otros alojamientos de corta estancia",
+   "empresas": 18001,
+   "cifra_negocios_keur": 4766521,
+   "compras_bienes_servicios_keur": 2672079,
+   "gastos_personal_keur": 1204915,
+   "excedente_bruto_explotacion_keur": 1125252,
+   "personal_ocupado": 51054,
+   "personal_remunerado_etc": 37690
+  },
+  "5610": {
+   "actividad": "Restaurantes y puestos de comidas",
+   "empresas": 79508,
+   "cifra_negocios_keur": 41531998,
+   "compras_bienes_servicios_keur": 24487901,
+   "gastos_personal_keur": 13763157,
+   "excedente_bruto_explotacion_keur": 3942270,
+   "personal_ocupado": 655594,
+   "personal_remunerado_etc": 464130
+  },
+  "5630": {
+   "actividad": "Establecimientos de bebidas",
+   "empresas": 167571,
+   "cifra_negocios_keur": 26731021,
+   "compras_bienes_servicios_keur": 16121156,
+   "gastos_personal_keur": 7599285,
+   "excedente_bruto_explotacion_keur": 3287693,
+   "personal_ocupado": 521239,
+   "personal_remunerado_etc": 285987
+  }
+ }
+}

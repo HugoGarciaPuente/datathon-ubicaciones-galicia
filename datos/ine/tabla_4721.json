@@ -1,0 +1,295 @@
+{
+ "fuente": {
+  "operation": {
+   "id": "43",
+   "name": "Explotación Estadística del Directorio Central de Empresas"
+  },
+  "table": {
+   "id": "4721",
+   "name": "Empresas por municipio y actividad principal",
+   "url": "https://www.ine.es/jaxiT3/Tabla.htm?t=4721"
+  },
+  "applied_filters": [
+   "19:4581",
+   "19:3021",
+   "19:4510",
+   "19:4550",
+   "19:3004",
+   "19:3013",
+   "19:6573",
+   "393:23092",
+   "491:23098"
+  ],
+  "period": "latest 2 period(s) (nult=2)"
+ },
+ "consultado": "2026-12-14",
+ "via": "Conector MCP del INE (API JSON wstempus)",
+ "series": [
+  {
+   "cod": "DIR431761",
+   "nombre": "Arzúa. Total. Total. Total CNAE. Empresas.",
+   "unidad": "Empresas",
+   "datos": [
+    {
+     "periodo": "2025-A",
+     "fecha": "2025-01-01",
+     "valor": 460.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-A",
+     "fecha": "2024-01-01",
+     "valor": 436.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "DIR432151",
+   "nombre": "Melide. Total. Total. Total CNAE. Empresas.",
+   "unidad": "Empresas",
+   "datos": [
+    {
+     "periodo": "2025-A",
+     "fecha": "2025-01-01",
+     "valor": 682.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-A",
+     "fecha": "2024-01-01",
+     "valor": 678.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "DIR432471",
+   "nombre": "Santiago de Compostela. Total. Total. Total CNAE. Empresas.",
+   "unidad": "Empresas",
+   "datos": [
+    {
+     "periodo": "2025-A",
+     "fecha": "2025-01-01",
+     "valor": 8751.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-A",
+     "fecha": "2024-01-01",
+     "valor": 8621.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "DIR449241",
+   "nombre": "Palas de Rei. Total. Total. Total CNAE. Empresas.",
+   "unidad": "Empresas",
+   "datos": [
+    {
+     "periodo": "2025-A",
+     "fecha": "2025-01-01",
+     "valor": 245.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-A",
+     "fecha": "2024-01-01",
+     "valor": 238.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "DIR449331",
+   "nombre": "Portomarín. Total. Total. Total CNAE. Empresas.",
+   "unidad": "Empresas",
+   "datos": [
+    {
+     "periodo": "2025-A",
+     "fecha": "2025-01-01",
+     "valor": 112.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-A",
+     "fecha": "2024-01-01",
+     "valor": 111.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "DIR449411",
+   "nombre": "Sarria. Total. Total. Total CNAE. Empresas.",
+   "unidad": "Empresas",
+   "datos": [
+    {
+     "periodo": "2025-A",
+     "fecha": "2025-01-01",
+     "valor": 1188.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-A",
+     "fecha": "2024-01-01",
+     "valor": 1194.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "DIR458501",
+   "nombre": "Tui. Total. Total. Total CNAE. Empresas.",
+   "unidad": "Empresas",
+   "datos": [
+    {
+     "periodo": "2025-A",
+     "fecha": "2025-01-01",
+     "valor": 1244.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-A",
+     "fecha": "2024-01-01",
+     "valor": 1189.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "DIR431764",
+   "nombre": "Arzúa. Total. Total. Comercio al por mayor y al por menor; reparación de vehículos de motor y motocicletas; transporte y almacenamiento; hostelería. Empresas.",
+   "unidad": "Empresas",
+   "datos": [
+    {
+     "periodo": "2025-A",
+     "fecha": "2025-01-01",
+     "valor": 205.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-A",
+     "fecha": "2024-01-01",
+     "valor": 206.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "DIR432154",
+   "nombre": "Melide. Total. Total. Comercio al por mayor y al por menor; reparación de vehículos de motor y motocicletas; transporte y almacenamiento; hostelería. Empresas.",
+   "unidad": "Empresas",
+   "datos": [
+    {
+     "periodo": "2025-A",
+     "fecha": "2025-01-01",
+     "valor": 312.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-A",
+     "fecha": "2024-01-01",
+     "valor": 309.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "DIR432474",
+   "nombre": "Santiago de Compostela. Total. Total. Comercio al por mayor y al por menor; reparación de vehículos de motor y motocicletas; transporte y almacenamiento; hostelería. Empresas.",
+   "unidad": "Empresas",
+   "datos": [
+    {
+     "periodo": "2025-A",
+     "fecha": "2025-01-01",
+     "valor": 2668.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-A",
+     "fecha": "2024-01-01",
+     "valor": 2663.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "DIR449244",
+   "nombre": "Palas de Rei. Total. Total. Comercio al por mayor y al por menor; reparación de vehículos de motor y motocicletas; transporte y almacenamiento; hostelería. Empresas.",
+   "unidad": "Empresas",
+   "datos": [
+    {
+     "periodo": "2025-A",
+     "fecha": "2025-01-01",
+     "valor": 107.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-A",
+     "fecha": "2024-01-01",
+     "valor": 108.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "DIR449334",
+   "nombre": "Portomarín. Total. Total. Comercio al por mayor y al por menor; reparación de vehículos de motor y motocicletas; transporte y almacenamiento; hostelería. Empresas.",
+   "unidad": "Empresas",
+   "datos": [
+    {
+     "periodo": "2025-A",
+     "fecha": "2025-01-01",
+     "valor": 69.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-A",
+     "fecha": "2024-01-01",
+     "valor": 68.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "DIR449414",
+   "nombre": "Sarria. Total. Total. Comercio al por mayor y al por menor; reparación de vehículos de motor y motocicletas; transporte y almacenamiento; hostelería. Empresas.",
+   "unidad": "Empresas",
+   "datos": [
+    {
+     "periodo": "2025-A",
+     "fecha": "2025-01-01",
+     "valor": 531.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-A",
+     "fecha": "2024-01-01",
+     "valor": 525.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "DIR458504",
+   "nombre": "Tui. Total. Total. Comercio al por mayor y al por menor; reparación de vehículos de motor y motocicletas; transporte y almacenamiento; hostelería. Empresas.",
+   "unidad": "Empresas",
+   "datos": [
+    {
+     "periodo": "2025-A",
+     "fecha": "2025-01-01",
+     "valor": 454.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-A",
+     "fecha": "2024-01-01",
+     "valor": 438.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  }
+ ]
+}

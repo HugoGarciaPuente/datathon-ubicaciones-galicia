@@ -1,0 +1,151 @@
+{
+ "fuente": {
+  "operation": {
+   "id": "22",
+   "name": "Cifras Oficiales de Población de los Municipios Españoles: Revisión del Padrón Municipal"
+  },
+  "table": {
+   "id": "29005",
+   "name": "Cifras oficiales del padrón por municipio",
+   "url": "https://www.ine.es/jaxiT3/Tabla.htm?t=29005"
+  },
+  "applied_filters": [
+   "19:4510",
+   "19:4550",
+   "19:1675",
+   "19:4581",
+   "19:3021",
+   "18:451"
+  ],
+  "period": "latest 3 period(s) (nult=3)"
+ },
+ "consultado": "2026-12-14",
+ "via": "Conector MCP del INE (API JSON wstempus)",
+ "series": [
+  {
+   "cod": "DPOP6421",
+   "nombre": "Arzúa. Total. Total habitantes. Personas.",
+   "unidad": "Personas",
+   "datos": [
+    {
+     "periodo": "2026-A",
+     "fecha": "2026-01-01",
+     "valor": 5993.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-A",
+     "fecha": "2025-01-01",
+     "valor": 5916.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-A",
+     "fecha": "2024-01-01",
+     "valor": 5887.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "DPOP6541",
+   "nombre": "Melide. Total. Total habitantes. Personas.",
+   "unidad": "Personas",
+   "datos": [
+    {
+     "periodo": "2026-A",
+     "fecha": "2026-01-01",
+     "valor": 7926.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-A",
+     "fecha": "2025-01-01",
+     "valor": 7817.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-A",
+     "fecha": "2024-01-01",
+     "valor": 7734.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "DPOP14887",
+   "nombre": "Paderne de Allariz. Total. Total habitantes. Personas.",
+   "unidad": "Personas",
+   "datos": [
+    {
+     "periodo": "2026-A",
+     "fecha": "2026-01-01",
+     "valor": 1364.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-A",
+     "fecha": "2025-01-01",
+     "valor": 1346.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-A",
+     "fecha": "2024-01-01",
+     "valor": 1352.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "DPOP6637",
+   "nombre": "Santiago de Compostela. Total. Total habitantes. Personas.",
+   "unidad": "Personas",
+   "datos": [
+    {
+     "periodo": "2026-A",
+     "fecha": "2026-01-01",
+     "valor": 101694.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-A",
+     "fecha": "2025-01-01",
+     "valor": 100965.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-A",
+     "fecha": "2024-01-01",
+     "valor": 99536.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "DPOP12886",
+   "nombre": "Sarria. Total. Total habitantes. Personas.",
+   "unidad": "Personas",
+   "datos": [
+    {
+     "periodo": "2026-A",
+     "fecha": "2026-01-01",
+     "valor": 13954.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-A",
+     "fecha": "2025-01-01",
+     "valor": 13726.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2024-A",
+     "fecha": "2024-01-01",
+     "valor": 13459.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  }
+ ]
+}
