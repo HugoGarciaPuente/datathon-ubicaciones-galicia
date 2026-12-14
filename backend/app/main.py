@@ -3,12 +3,13 @@ import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from psycopg import OperationalError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api import fuentes, informes, lugares, rutas, viabilidad
 from app.config import Ajustes, ajustes
@@ -77,8 +78,9 @@ def crear_app(a: Ajustes | None = None) -> FastAPI:
             respuesta.headers.setdefault("Cache-Control", "no-cache")
         return respuesta
 
-    @app.exception_handler(HTTPException)
-    async def http_error(_: Request, e: HTTPException):
+    # el de Starlette también cubre las rutas inexistentes (404) y los métodos no permitidos (405)
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(_: Request, e: StarletteHTTPException):
         return error(e.status_code, str(e.detail))
 
     @app.exception_handler(RequestValidationError)

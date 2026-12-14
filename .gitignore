@@ -12,3 +12,4 @@ node_modules/
 frontend/dist/
 *.dump
 *.sql.gz
+*.tsbuildinfo

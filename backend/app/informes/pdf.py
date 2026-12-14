@@ -2,7 +2,7 @@
 
 Estructura: resumen con rangos, el punto (rutas, km, demanda, competencia), supuestos con su origen, año tipo,
 escenarios, sensibilidad, avisos y fuentes. Gráficos según la guía de visualización: barras finas con extremo
-redondeado, una sola escala, colores por polaridad (resultado positivo / pérdida) y siempre con la tabla al lado.
+redondeado, una sola escala, colores por polaridad (azul beneficio, rojo pérdida; validados para daltonismo) y siempre con la tabla al lado.
 """
 from __future__ import annotations
 
@@ -25,7 +25,6 @@ TINTA = colors.HexColor("#1C2430")
 SECUNDARIA = colors.HexColor("#5B6573")
 HAIRLINE = colors.HexColor("#DCDFE3")
 COBALTO = colors.HexColor("#1E4FA3")
-MUSGO = colors.HexColor("#3C7A4A")
 OXIDO = colors.HexColor("#A63A2B")
 PIEDRA = colors.HexColor("#F1F2EE")
 ORIGEN = {"oficial": "Dato oficial", "modelo": "Estimación", "supuesto": "Supuesto", "usuario": "Tuyo"}
@@ -119,7 +118,7 @@ def grafico_mensual(resultado_mes: list[float], ancho: float = 170 * mm, alto: f
         x = izq + banda * i + (banda - barra) / 2
         y0, y1 = sorted((y(0), y(v)))
         if y1 - y0 > 0.3:
-            d.add(Rect(x, y0, barra, y1 - y0, fillColor=MUSGO if v >= 0 else OXIDO, strokeColor=None))
+            d.add(Rect(x, y0, barra, y1 - y0, fillColor=COBALTO if v >= 0 else OXIDO, strokeColor=None))
         d.add(String(x + barra / 2, 2, MESES[i], fontName="Helvetica", fontSize=6.5, fillColor=SECUNDARIA,
                      textAnchor="middle"))
     return d
@@ -148,7 +147,7 @@ def grafico_sensibilidad(variables: list[dict[str, Any]], base: float, ancho: fl
         for v in (f["resultado_bajo"], f["resultado_alto"]):
             a, b = sorted((x(base), x(v)))
             if b - a > 0.3:
-                d.add(Rect(a, yc - 2.2 * mm, b - a, 4.4 * mm, fillColor=MUSGO if v >= base else OXIDO, strokeColor=None))
+                d.add(Rect(a, yc - 2.2 * mm, b - a, 4.4 * mm, fillColor=COBALTO if v >= base else OXIDO, strokeColor=None))
     d.add(Line(x(base), 8 * mm, x(base), techo, strokeColor=TINTA, strokeWidth=1, strokeDashArray=[3, 2]))
     return d
 
@@ -233,7 +232,7 @@ def generar(a: dict[str, Any], fuentes: list[dict[str, Any]]) -> bytes:
 
     h.append(KeepTogether([
         Paragraph("Año tipo, escenario base", E["h2"]),
-        Paragraph("Resultado de cada mes después de pagar personal, alquiler y otros fijos. En verde, meses con "
+        Paragraph("Resultado de cada mes después de pagar personal, alquiler y otros fijos. En azul, meses con "
                   "beneficio; en rojo, con pérdida.", E["nota"]),
         grafico_mensual(base["resultado_mes"]),
         _tabla([["", *MESES], ["Ventas", *(num(v / 1000, 1) for v in base["ventas_mes"])],

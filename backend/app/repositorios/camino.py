@@ -96,6 +96,7 @@ def perfil(con: Connection, ruta_id: str, paso_km: float) -> list[Fila]:
         )
         SELECT (b.i * %(p)s)::float AS km_desde, ((b.i + 1) * %(p)s)::float AS km_hasta,
                count(DISTINCT b.tramo_id) AS tramos,
+               (array_agg(b.tramo_id ORDER BY b.peregrinos_anuales DESC, b.tramo_id))[1] AS tramo_id,
                round(avg(b.peregrinos_anuales))::int AS peregrinos,
                count(n.*) FILTER (WHERE n.sector = 'bar') AS bar,
                count(n.*) FILTER (WHERE n.sector = 'restaurante') AS restaurante,
@@ -125,8 +126,14 @@ def etapas(con: Connection, ruta_id: str) -> list[Fila]:
             FROM etapa e LEFT JOIN negocio n ON n.sector = 'alojamiento' AND n.subtipo = 'albergue'
                  AND ST_DWithin(n.geom, e.geom_fin, 2000)
             WHERE e.ruta_id = %(r)s GROUP BY e.orden
+        ), tf AS (  -- tramo de la ruta más cercano al final de etapa: el punto que abre el simulador
+            SELECT e.orden, x.tramo_id
+            FROM etapa e CROSS JOIN LATERAL (
+                SELECT t.tramo_id FROM tramo_ruta tr JOIN tramo t USING (tramo_id)
+                WHERE tr.ruta_id = e.ruta_id ORDER BY t.geom <-> e.geom_fin LIMIT 1) x
+            WHERE e.ruta_id = %(r)s
         )
-        SELECT e.orden, e.inicio, e.fin, round(e.km_inicio::numeric, 1)::float AS km_inicio,
+        SELECT e.orden, tf.tramo_id AS tramo_fin, e.inicio, e.fin, round(e.km_inicio::numeric, 1)::float AS km_inicio,
                round(e.km_fin::numeric, 1)::float AS km_fin, round(abs(e.km_inicio - e.km_fin)::numeric, 1)::float AS longitud_km,
                (SELECT round(avg(peregrinos_anuales))::int FROM tr WHERE tr.orden = e.orden) AS peregrinos,
                (SELECT array_agg(DISTINCT m.nombre) FROM tr JOIN municipio m USING (municipio_ine) WHERE tr.orden = e.orden) AS municipios,
@@ -134,7 +141,7 @@ def etapas(con: Connection, ruta_id: str) -> list[Fila]:
                (SELECT count(*) FROM n WHERE n.orden = e.orden AND n.sector = 'restaurante') AS restaurante,
                (SELECT count(*) FROM n WHERE n.orden = e.orden AND n.sector = 'tienda') AS tienda,
                fin.albergues AS albergues_fin, fin.plazas AS plazas_albergue_fin
-        FROM e JOIN fin USING (orden) ORDER BY e.orden""", {"r": ruta_id}).fetchall()
+        FROM e JOIN fin USING (orden) LEFT JOIN tf USING (orden) ORDER BY e.orden""", {"r": ruta_id}).fetchall()
 
 
 def situar(con: Connection, lon: float, lat: float) -> Fila | None:
@@ -205,11 +212,11 @@ def municipio(con: Connection, ine: str) -> Fila | None:
 
 
 def municipio_camino(con: Connection, ine: str) -> list[Fila]:
-    """Rutas que cruzan el municipio, con sus km de entrada y salida y la demanda media."""
+    """Rutas que cruzan el municipio, con sus km de entrada y salida y la demanda media y máxima."""
     return con.execute("""
         SELECT tr.ruta_id, r.nombre, r.color, count(*) AS tramos,
                round(max(tr.km_santiago)::numeric, 1)::float AS km_desde, round(min(tr.km_santiago)::numeric, 1)::float AS km_hasta,
-               round(avg(t.peregrinos_anuales))::int AS peregrinos,
+               round(avg(t.peregrinos_anuales))::int AS peregrinos, round(max(t.peregrinos_anuales))::int AS peregrinos_max,
                (array_agg(t.tramo_id ORDER BY t.peregrinos_anuales DESC, t.edificios_300m DESC))[1] AS tramo_referencia
         FROM tramo t JOIN tramo_ruta tr USING (tramo_id) JOIN ruta r USING (ruta_id)
         WHERE t.municipio_ine = %s GROUP BY tr.ruta_id, r.nombre, r.color, r.orden ORDER BY r.orden""", (ine,)).fetchall()

@@ -129,3 +129,24 @@ def test_cabeceras_de_seguridad_y_cache(cliente):
     assert "frame-ancestors 'none'" in r.headers["content-security-policy"]
     assert "max-age" in r.headers["cache-control"]
     assert cliente.post("/api/v1/viabilidad", json={"tramo_id": 0, "sector": "bar"}).headers["cache-control"] == "no-store"
+
+
+def test_municipio_su_punto_de_referencia_es_el_de_mas_paso(cliente):
+    m = cliente.get("/api/v1/municipios/27057").json()  # Sarria
+    frances = next(c for c in m["camino"] if c["ruta_id"] == "frances")
+    assert frances["peregrinos_max"] >= frances["peregrinos"]
+    ficha = cliente.get(f"/api/v1/tramos/{frances['tramo_referencia']}").json()
+    assert round(ficha["tramo"]["peregrinos_anuales"]) == frances["peregrinos_max"]
+
+
+def test_rutas_inexistentes_usan_el_formato_de_error(cliente):
+    r = cliente.get("/api/v1/no-existe")
+    assert r.status_code == 404
+    assert r.json()["error"]["codigo"] == 404
+
+
+def test_cada_etapa_trae_el_tramo_de_su_final(cliente):
+    etapas = cliente.get("/api/v1/rutas/frances/etapas").json()["etapas"]
+    sarria = next(e for e in etapas if e["fin"] == "Sarria")
+    ficha = cliente.get(f"/api/v1/tramos/{sarria['tramo_fin']}").json()
+    assert ficha["tramo"]["municipio"] == "Sarria"

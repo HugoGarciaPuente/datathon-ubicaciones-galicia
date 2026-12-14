@@ -9,9 +9,18 @@ salvo que se indique).
 |---|---|---|---|---|
 | 2026-12-14 | Arquitectura | `fastapi architecture`, `backend architecture` | — (ya disponible: `architecture-patterns`, 26,9K inst., y `api-and-interface-design`, `fastapi`) | `rafaelkamimura/fastapi-clean-architecture` (63 inst.), `azzam-almatrafi/modular-monolith…` (17), varias publicadas desde dominios `trycloudflare.com` (4 inst., origen no fiable), `rknall/python-backend-architecture-review` (552, autor sin reputación contrastada) |
 | 2026-12-14 | Base de datos espacial | `postgis`, `spatial database`, `geospatial` | **`postgis/postgis@postgis`** (373 inst., pero repositorio oficial de PostGIS, 2.280★). Revisado: guía breve de SQL, sin código | `timescale/pg-aiguide@design-postgis-tables` (438; solapa con la oficial), `troykelly/postgis` (60), `muend/postgis-spatial-sql` (112), `davila7/geopandas` (413), skills de `spatial-databases` con < 10 inst. |
+| 2026-12-14 | Modelos de demanda | (sin búsqueda nueva: ya disponible) | — (`scikit-learn`, guía de validación por grupos y en el tiempo) | — |
+| 2026-12-14 | Mapas | `maplibre` | **`maplibre/maplibre-agent-skills@maplibre-tile-sources`** (1,4K inst., organización oficial de MapLibre) y **`@maplibre-cartography`** (902 inst., misma organización oficial). Revisadas: solo documentación | `mapbox/…@mapbox-maplibre-migration` (1,5K; trata de migrar desde Mapbox, no aplica), `@maplibre-pmtiles-patterns` (1,1K; no servimos teselas propias) |
+| 2026-12-14 | Diseño de frontend | `react vite`, `frontend design` | — (ya disponible: `frontend-design`, la misma que `anthropics/skills@frontend-design`, 1,3M inst.) | `google-labs-code/stitch-skills@react-vite-dashboard` (11,9K; plantilla de dashboard, contraria al encargo), `leonxlnx/taste-skill@design-taste-frontend` (900K; autor sin reputación contrastada), `asyrafhussin/…@react-vite-best-practices` (3,2K; autor desconocido) |
+| 2026-12-14 | Visualización de datos | `data visualization d3` | — (ya disponible: `dataviz`, obligatoria antes de cada gráfico) | `openai/plugins@d3-data-visualization` (49), `openartifactsai/open-artifacts@dataviz` (875; duplica la propia) |
+| 2026-12-14 | Accesibilidad | `web accessibility wcag` | **`addyosmani/web-quality-skills@accessibility`** (81,1K inst., Addy Osmani). Revisada: guía WCAG 2.2, sin scripts | `bkjain655/…` (14), `vaquarkhan/…` (8), `mindrally/skills@accessibility-a11y` (2,9K; autor sin reputación contrastada). Ya disponible: `web-design-guidelines` (979K) |
 
 ## Skills propias usadas por fase
 
 - Arquitectura y backend: `architecture-patterns`, `api-and-interface-design`, `fastapi`,
   `postgresql-table-design`, `postgis`.
 - Investigación de fuentes y licencias: `anthropic-skills:deep-research`.
+- Modelo: `scikit-learn` (validación por ruta y en el tiempo, AUC con intervalo bootstrap y comparación con alternativas simples).
+- Informes: `anthropic-skills:pdf`, `anthropic-skills:xlsx` (fórmulas vivas verificadas con LibreOffice).
+- Gráficos: `dataviz` (antes de cada gráfico del PDF y del frontend).
+- Frontend: `frontend-design`, `maplibre-cartography`, `maplibre-tile-sources`, `accessibility`, `web-design-guidelines`.
