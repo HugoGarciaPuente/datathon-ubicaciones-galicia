@@ -2,7 +2,7 @@
 
 ## Qué es
 
-Mojón: viabilidad de negocios (albergue, bar, restaurante, tienda) en cada punto de la parte gallega del Camino
+O camiño das oportunidades: viabilidad de negocios (albergue, bar, restaurante, tienda) en cada punto de la parte gallega del Camino
 de Santiago. Pipeline Python → PostGIS → API FastAPI → SPA React servida por la propia API. Ver `README.md`.
 
 ## Reglas del proyecto (no negociables)
@@ -56,12 +56,18 @@ docker compose up -d --build db api; docker compose --profile carga run --rm car
 
 ## Convenciones
 
-- Código, textos de la interfaz, commits y documentación **en español** (sin anglicismos innecesarios).
+- Código, commits y documentación **en español** (sin anglicismos innecesarios).
+- La interfaz está en **español, gallego e inglés**:
+  - Frontend: diccionarios tipados en `frontend/src/i18n/` (`es.tsx` es la referencia; `gl.tsx` y `en.tsx` se tipan con `Textos`, así que tsc obliga a tener las mismas claves). Nada de texto visible fuera de ellos.
+  - El idioma va en la URL (`?lang=es|gl|en`) y en localStorage; por defecto, el del navegador. Cifras con `Intl` (es-ES, gl-ES, en-GB) en `util/formato.ts`.
+  - API: `?lang=` en cada petición; textos en `backend/app/i18n/` (gallego según la norma de la RAG, inglés británico). `unidad` es un código estable en español y lo que se enseña es `unidad_texto`. Las atribuciones exigidas por licencia no se traducen.
+  - Nombre: «O camiño das oportunidades», siempre en gallego y con `translate="no"`.
 - Sin dependencias nuevas sin motivo; las de Python, con `uv` y lockfile; las del frontend, con `npm ci`.
-- Diseño «Mojón» (`frontend/src/estilos/base.css`):
+- Diseño (`frontend/src/estilos/base.css`), con el mojón (la piedra kilométrica) como elemento propio:
   - Colores: piedra `#f1f2ee`, tinta `#1c2430`, cobalto `#1e4fa3`, flecha `#f2c230` y óxido `#a63a2b`. La flecha solo marca la selección y la ruta; nunca es color de texto.
   - Rampas: demanda en azul y presión en óxido, validadas con el validador de la skill `dataviz` (`--mode light --ordinal`).
   - Nada de verde/rojo: falla la prueba de deuteranopía.
+  - Modo oscuro opcional (botón de la cabecera; sin elegir, sigue al sistema): `data-tema` en `<html>`, fijado antes de pintar por `public/tema.js` (la CSP no admite scripts en línea). Tiene tonos propios, no una inversión: marcas de gráfico `--dato-gana`/`--dato-pierde` y rampas del mapa sobre el mapa base oscuro de OpenFreeMap validadas con `--mode dark`; textos AA comprobados. Ningún color fijo en componentes: todo por variables.
 - Gráficos:
   - Un solo eje.
   - Barras de 24 px como máximo, con 4 px de radio en el extremo.

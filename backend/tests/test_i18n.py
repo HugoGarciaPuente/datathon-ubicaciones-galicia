@@ -136,3 +136,13 @@ def test_los_informes_salen_en_el_idioma_pedido(cliente, idioma):
     hoja_sup, hoja_anio, no_recupera = esperado[idioma]
     assert hoja_sup in libro and hoja_anio in libro
     assert f"'{hoja_sup}'!$B$" in hojas and no_recupera in hojas + compartidas
+
+
+def test_en_gallego_la_preposicion_se_contrae_con_el_articulo():
+    with i18n.en_idioma("gl"):
+        assert i18n.t("pdf.titulo", sector=i18n.t("sector.un.bar"), lugar="Barreira") == "Viabilidade dun bar en Barreira"
+        nota = i18n.t("sup.captura_pct.nota.0", pct="25 %", articulo=i18n.t("sector.un.tienda"))
+        assert "nunha tenda" in nota
+        assert "en unha" not in nota
+    with i18n.en_idioma("es"):
+        assert i18n.t("pdf.titulo", sector=i18n.t("sector.un.bar"), lugar="Barreira") == "Viabilidad de un bar en Barreira"

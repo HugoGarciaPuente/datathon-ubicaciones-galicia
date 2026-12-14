@@ -1,6 +1,6 @@
-# Mojón · ¿Es viable abrir aquí un negocio del Camino de Santiago?
+# O camiño das oportunidades · ¿Es viable abrir aquí un negocio del Camino de Santiago?
 
-Mojón responde a una pregunta concreta: **¿es viable abrir un albergue, un bar, un restaurante o una tienda de
+O camiño das oportunidades responde a una pregunta concreta: **¿es viable abrir un albergue, un bar, un restaurante o una tienda de
 alimentación en este punto del Camino?** Cubre la parte gallega de nueve rutas. Para cada punto da:
 
 - la **demanda**: peregrinos que pasan al año y en el día punta;
@@ -46,7 +46,7 @@ pipeline/ (Python, uv)        backend/ (FastAPI, psycopg)           frontend/ (V
   - Genera un punto cada 500 m, reparte los peregrinos por la red y entrena el modelo de aperturas.
   - Carga todo en PostGIS en una sola transacción. El km a Santiago se calcula sobre el eje de cada ruta con `ST_LineLocatePoint`.
 - **Backend** (`backend/app`): arquitectura en capas. El motor de viabilidad (`dominio/`) es Python puro y tiene tests sin base de datos.
-- **Frontend** (`frontend/src`): identidad visual «Mojón», la placa kilométrica del Camino. Paletas validadas para daltonismo, todos los gráficos con tabla accesible y WCAG AA.
+- **Frontend** (`frontend/src`): identidad visual basada en el mojón, la piedra kilométrica del Camino. En español, gallego e inglés (`?lang=`), con modo oscuro opcional. Paletas validadas para daltonismo en los dos temas, todos los gráficos con tabla accesible y WCAG AA.
 
 Las decisiones y los problemas encontrados están en [`AGENTS.md`](AGENTS.md); el estado de partida, en [`docs/auditoria.md`](docs/auditoria.md).
 

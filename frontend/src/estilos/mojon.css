@@ -1,20 +1,20 @@
-/* El mojón: bloque de granito, azulejo con la vieira y placa de km. */
+/* El mojón (la piedra kilométrica): bloque de granito, azulejo con la vieira y placa de km. */
 .mojon {
   margin: 0; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; gap: 0;
   width: fit-content; min-width: 210px;
   background:
-    radial-gradient(circle at 20% 30%, rgb(255 255 255 / 0.35) 0 1px, transparent 1.5px) 0 0 / 7px 9px,
-    radial-gradient(circle at 70% 60%, rgb(28 36 48 / 0.08) 0 1px, transparent 1.5px) 0 0 / 11px 8px,
+    radial-gradient(circle at 20% 30%, var(--granito-luz) 0 1px, transparent 1.5px) 0 0 / 7px 9px,
+    radial-gradient(circle at 70% 60%, var(--granito-sombra) 0 1px, transparent 1.5px) 0 0 / 11px 8px,
     var(--granito);
   border-radius: 10px 10px 4px 4px;
   padding: 10px;
-  box-shadow: inset 0 -3px 0 rgb(28 36 48 / 0.12);
+  box-shadow: inset 0 -3px 0 var(--granito-canto);
 }
 .mojon-azulejo { grid-row: 1; grid-column: 1; padding: 4px; background: #fff; border-radius: 3px; align-self: start; }
 .mojon-placa {
   grid-row: 1; grid-column: 2; margin-left: 10px; align-self: center;
   display: flex; align-items: baseline; gap: 0.25rem;
-  background: #fbfbf8; border: 1px solid #b8bab3; border-radius: 3px; padding: 0.1rem 0.6rem 0.15rem;
+  background: var(--placa); border: 1px solid var(--placa-borde); border-radius: 3px; padding: 0.1rem 0.6rem 0.15rem;
   font-family: var(--f-titulo); color: var(--tinta);
 }
 .mojon-k { font-weight: 600; font-size: 1.25rem; color: var(--tinta-2); }

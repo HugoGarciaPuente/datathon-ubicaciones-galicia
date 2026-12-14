@@ -9,53 +9,54 @@ import { Municipio } from "./paginas/Municipio";
 import { NoEncontrada } from "./paginas/NoEncontrada";
 import { Perfil } from "./paginas/Perfil";
 import { Simulador } from "./paginas/Simulador";
+import { Ajustes } from "./componentes/Ajustes";
+import { useT } from "./i18n";
 
 // El mapa (MapLibre) es lo más pesado: se carga aparte para que el resto de pantallas abra rápido.
 const Explorador = lazy(() => import("./paginas/Explorador"));
 
-const TITULOS: Record<string, string> = {
-  "/": "Mapa del Camino",
-  "/perfil": "Perfil de la ruta",
-  "/simulador": "Simulador de viabilidad",
-  "/comparar": "Comparar puntos",
-  "/fuentes": "Fuentes y método",
-};
-
 function useTituloYFoco() {
   const { pathname } = useLocation();
+  const tx = useT();
   const primera = useRef(true);
   useEffect(() => {
     // al cambiar de pantalla, el foco va al contenido para que el lector de pantalla no se quede en el menú
     if (primera.current) primera.current = false;
     else document.getElementById("contenido")?.focus({ preventScroll: false });
-    const t = TITULOS[pathname] ?? (pathname.startsWith("/municipio") ? "Municipio" : "Página no encontrada");
-    document.title = `${t} · Mojón`;
   }, [pathname]);
+  useEffect(() => {
+    const a = tx.app;
+    const t = a.titulos[pathname] ?? (pathname.startsWith("/municipio") ? a.tituloMunicipio : a.tituloNoEncontrada);
+    document.title = `${t} · ${tx.marca}`;
+  }, [pathname, tx]);
 }
 
 export function App() {
   useTituloYFoco();
+  const t = useT();
+  const n = t.app.nav;
   const { pathname } = useLocation();
   const esMapa = pathname === "/";
   return (
     <>
-      <a className="saltar" href="#contenido">Saltar al contenido</a>
+      <a className="saltar" href="#contenido">{t.app.saltar}</a>
       <header className="cabecera">
-        <Link to="/" className="marca" aria-label="Mojón, inicio">
+        <Link to="/" className="marca" aria-label={`${t.marca}, ${t.app.inicio}`}>
           <Vieira tam={30} />
-          <span translate="no">Mojón</span>
+          <span translate="no" lang="gl" aria-hidden="true">O camiño<br />das oportunidades</span>
         </Link>
-        <nav className="nav" aria-label="Secciones">
-          <NavLink to="/" end>Mapa</NavLink>
-          <NavLink to="/perfil">Perfil<span className="nav-larga"> de ruta</span></NavLink>
-          <NavLink to="/simulador">Simulador</NavLink>
-          <NavLink to="/comparar">Comparar</NavLink>
-          <NavLink to="/fuentes">Fuentes<span className="nav-larga"> y método</span></NavLink>
+        <nav className="nav" aria-label={t.app.secciones}>
+          <NavLink to="/" end>{n.mapa}</NavLink>
+          <NavLink to="/perfil">{n.perfil}<span className="nav-larga">{n.perfilResto}</span></NavLink>
+          <NavLink to="/simulador">{n.simulador}</NavLink>
+          <NavLink to="/comparar">{n.comparar}</NavLink>
+          <NavLink to="/fuentes">{n.fuentes}<span className="nav-larga">{n.fuentesResto}</span></NavLink>
         </nav>
         <Buscador />
+        <Ajustes />
       </header>
       <main id="contenido" tabIndex={-1} className={esMapa ? "main-mapa" : undefined}>
-        <Suspense fallback={<p className="cargando pagina">Cargando el mapa…</p>}>
+        <Suspense fallback={<p className="cargando pagina">{t.app.cargandoMapa}</p>}>
           <Routes>
             <Route path="/" element={<Explorador />} />
             <Route path="/perfil" element={<Perfil />} />

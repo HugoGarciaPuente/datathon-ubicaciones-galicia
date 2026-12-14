@@ -2,6 +2,7 @@
 // Dos gráficos con el mismo eje de km (nunca dos escalas en un mismo gráfico) y la cinta de etapas debajo.
 import { scaleLinear, type ScaleLinear } from "d3-scale";
 import type { Etapa, TramoPerfil } from "../api/tipos";
+import { useT } from "../i18n";
 import { km, num } from "../util/formato";
 import { useAncho } from "../util/useAncho";
 import { barraV, useTooltip } from "./comun";
@@ -18,23 +19,28 @@ interface FilaProps {
   ancho: number;
   color: string;
   etapaSel: Etapa | null;
+  /** Explica la línea del km 100 bajo el gráfico cuando no cabe junto a ella (solo en la primera fila). */
+  notaLinea?: boolean;
 }
 
-function FilaKm({ titulo, descripcion, tramos, valor, formato, x, ancho, color, etapaSel }: FilaProps) {
+function FilaKm({ titulo, descripcion, tramos, valor, formato, x, ancho, color, etapaSel, notaLinea }: FilaProps) {
   const { mostrar, ocultar, nodo } = useTooltip();
+  const tx = useT();
+  const g = tx.graficoPerfil;
   const alto = 190;
   const vals = tramos.map(valor).filter((v): v is number => v != null);
   const y = scaleLinear().domain([0, Math.max(1, ...vals)]).nice(4).range([alto - M.b, M.t]);
   const paso = tramos[0] ? tramos[0].km_hasta - tramos[0].km_desde : 5;
   const w = Math.max(2, Math.min(24, Math.abs(x(0) - x(paso)) - 2));
   const k100 = x(100);
+  const estrecho = ancho < 600;
   return (
     <div className="grafico">
       <p className="grafico-titulo">{titulo} <span className="nota">{descripcion}</span></p>
       <svg width={ancho} height={alto} role="img" aria-label={titulo}>
         {etapaSel && (
           <rect x={Math.min(x(etapaSel.km_inicio), x(etapaSel.km_fin))} y={M.t}
-            width={Math.abs(x(etapaSel.km_inicio) - x(etapaSel.km_fin))} height={alto - M.t - M.b} fill="#fbecc0" opacity={0.6} />
+            width={Math.abs(x(etapaSel.km_inicio) - x(etapaSel.km_fin))} height={alto - M.t - M.b} fill="var(--resalte)" opacity={0.6} />
         )}
         <g className="ejes">
           {y.ticks(4).map((t) => (
@@ -44,7 +50,7 @@ function FilaKm({ titulo, descripcion, tramos, valor, formato, x, ancho, color, 
             </g>
           ))}
           {x.ticks(Math.max(3, Math.floor(ancho / 90))).map((t) => (
-            <text key={t} x={x(t)} y={alto - 6} textAnchor={t === 0 ? "end" : "middle"}>{t === 0 ? "Santiago" : `km ${t}`}</text>
+            <text key={t} x={x(t)} y={alto - 6} textAnchor={t === 0 ? "end" : "middle"}>{t === 0 ? g.santiago : g.km(num(t))}</text>
           ))}
         </g>
         {tramos.map((t) => {
@@ -56,7 +62,8 @@ function FilaKm({ titulo, descripcion, tramos, valor, formato, x, ancho, color, 
         {k100 > M.l && k100 < ancho - M.r && (
           <g>
             <line x1={k100} x2={k100} y1={M.t - 4} y2={alto - M.b} stroke="var(--tinta)" strokeWidth={1.5} strokeDasharray="4 3" />
-            <text x={k100 + 4} y={M.t - 8} className="etiqueta-svg">100 km: desde aquí se gana la compostela</text>
+            {/* en pantallas estrechas la frase no cabe junto a la línea: queda «100 km» y la frase va debajo del gráfico */}
+            <text x={k100 + 4} y={M.t - 8} className="etiqueta-svg">{estrecho ? "100 km" : g.compostela}</text>
           </g>
         )}
         {tramos.map((t) => (
@@ -67,13 +74,14 @@ function FilaKm({ titulo, descripcion, tramos, valor, formato, x, ancho, color, 
               mostrar({
                 x: x((t.km_desde + t.km_hasta) / 2),
                 y: y(v ?? 0),
-                contenido: <>km {km(t.km_hasta)} a {km(t.km_desde)}: {v == null ? "sin datos" : formato(v)}</>,
+                contenido: <>{g.tooltip(km(t.km_hasta), km(t.km_desde), v == null ? tx.comun.sinDatos : formato(v))}</>,
               });
             }}
             onMouseLeave={ocultar} />
         ))}
       </svg>
       {nodo}
+      {estrecho && notaLinea && k100 > M.l && <p className="nota">- - - {g.compostela}</p>}
     </div>
   );
 }
@@ -91,18 +99,19 @@ export function PerfilRuta({ tramos, etapas, longitud, etapaSel, alElegirEtapa }
   const kmMax = Math.max(longitud, ...etapas.map((e) => Math.max(e.km_inicio, e.km_fin)));
   const x = scaleLinear().domain([Math.ceil(kmMax / 10) * 10, 0]).range([M.l, ancho - M.r]);
   const sel = etapas.find((e) => e.orden === etapaSel) ?? null;
+  const g = useT().graficoPerfil;
   return (
     <div ref={ref} className="perfil">
-      <FilaKm titulo="Peregrinos que pasan al año" descripcion="(estimación a partir de las compostelas de 2025)"
-        tramos={tramos} valor={(t) => t.peregrinos} formato={(v) => num(v)} x={x} ancho={ancho} color="var(--cobalto)" etapaSel={sel} />
-      <ol className="cinta-etapas" aria-label="Etapas de referencia" style={{ paddingLeft: M.l, paddingRight: M.r }}>
+      <FilaKm titulo={g.peregrinos} descripcion={g.peregrinosDesc}
+        tramos={tramos} valor={(t) => t.peregrinos} formato={(v) => num(v)} x={x} ancho={ancho} color="var(--dato-gana)" etapaSel={sel} notaLinea />
+      <ol className="cinta-etapas" aria-label={g.etapasAria} style={{ paddingLeft: M.l, paddingRight: M.r }}>
         {etapas.map((e) => {
           const a = x(Math.max(e.km_inicio, e.km_fin));
           const b = x(Math.min(e.km_inicio, e.km_fin));
           return (
             <li key={e.orden} style={{ left: a, width: Math.max(4, b - a) }}>
               <button type="button" aria-pressed={e.orden === etapaSel} onClick={() => alElegirEtapa(e.orden)}
-                title={`Etapa ${e.orden}: ${e.inicio} a ${e.fin}, ${km(e.longitud_km)} km`}>
+                title={g.etapaTitle(e.orden, e.inicio, e.fin, km(e.longitud_km))}>
                 <span className="cinta-num">{e.orden}</span>
                 <span className="cinta-nombre">{e.fin}</span>
               </button>
@@ -110,8 +119,7 @@ export function PerfilRuta({ tramos, etapas, longitud, etapaSel, alElegirEtapa }
           );
         })}
       </ol>
-      <FilaKm titulo="Plazas de albergue por cada 100 peregrinos del día punta"
-        descripcion="(albergues del REAT a 300 m o menos del Camino en ese tramo de km)"
+      <FilaKm titulo={g.plazas} descripcion={g.plazasDesc}
         tramos={tramos} valor={(t) => t.plazas_por_100_peregrinos_pico} formato={(v) => num(v)} x={x} ancho={ancho}
         color="var(--presion-3)" etapaSel={sel} />
     </div>

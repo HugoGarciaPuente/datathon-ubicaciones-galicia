@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useBusqueda } from "../api/cliente";
 import type { ResultadoBusqueda } from "../api/tipos";
 import { SUPUESTOS_DEL_PUNTO } from "../estado/url";
+import { useT } from "../i18n";
 
 interface Props {
   /** Si se indica, elegir un lugar llama aquí en vez de navegar. */
@@ -12,7 +13,9 @@ interface Props {
   soloLugares?: boolean;
 }
 
-export function Buscador({ alElegir, etiqueta = "Buscar un lugar o municipio", soloLugares }: Props) {
+export function Buscador({ alElegir, etiqueta: etiquetaProp, soloLugares }: Props) {
+  const tx = useT().buscador;
+  const etiqueta = etiquetaProp ?? tx.etiqueta;
   const [texto, setTexto] = useState("");
   const [diferido, setDiferido] = useState("");
   const [abierto, setAbierto] = useState(false);
@@ -87,10 +90,10 @@ export function Buscador({ alElegir, etiqueta = "Buscar un lugar o municipio", s
         onFocus={() => setAbierto(true)}
       />
       {mostrar && (
-        <ul id={`${id}-lista`} role="listbox" className="buscador-lista" aria-label="Resultados">
+        <ul id={`${id}-lista`} role="listbox" className="buscador-lista" aria-label={tx.resultados}>
           {resultados.length === 0 && (
             <li className="buscador-vacio" role="presentation">
-              {isFetching ? "Buscando…" : "Nada con ese nombre a lo largo del Camino en Galicia."}
+              {isFetching ? tx.buscando : tx.nada}
             </li>
           )}
           {resultados.map((r, i) => (
@@ -105,7 +108,7 @@ export function Buscador({ alElegir, etiqueta = "Buscar un lugar o municipio", s
               }}
             >
               <span>{r.nombre}</span>
-              <span className="nota">{r.tipo === "municipio" ? `Municipio de ${r.municipio}` : r.municipio}</span>
+              <span className="nota">{r.tipo === "municipio" ? tx.municipioDe(r.municipio ?? "") : r.municipio}</span>
             </li>
           ))}
         </ul>

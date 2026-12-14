@@ -5,6 +5,7 @@ import { Mojon } from "../componentes/Mojon";
 import { TablaDatos } from "../graficos/comun";
 import { PerfilRuta } from "../graficos/PerfilRuta";
 import { useEstadoUrl } from "../estado/url";
+import { useT } from "../i18n";
 import { km, num } from "../util/formato";
 
 const PASOS = [5, 10] as const;
@@ -19,28 +20,28 @@ export function Perfil() {
   const perfil = usePerfil(ruta, paso);
   const d = perfil.data;
   const etapa = d?.etapas.find((e) => e.orden === etapaSel) ?? null;
+  const tx = useT();
+  const t = tx.perfil;
+  const c = t.col;
 
   return (
     <div className="pagina">
       <header>
-        <h1>Perfil de la ruta, etapa a etapa</h1>
-        <p>
-          El Camino es una línea: aquí se lee de la entrada en Galicia a Santiago. Arriba, cuánta gente pasa; abajo, cuántas
-          camas hay para ella en el día de más afluencia. Donde la demanda crece y las camas no, hay hueco.
-        </p>
+        <h1>{t.h1}</h1>
+        <p>{t.intro}</p>
       </header>
 
-      <div className="controles" role="group" aria-label="Ruta y resolución">
+      <div className="controles" role="group" aria-label={t.controles}>
         <label className="campo">
-          Ruta
+          {t.ruta}
           <select value={ruta} onChange={(e) => fijar({ ruta: e.target.value, etapa: null })}>
             {(rutas.data ?? []).map((r) => (
-              <option key={r.ruta_id} value={r.ruta_id}>{r.nombre} ({km(r.longitud_km)} km en Galicia)</option>
+              <option key={r.ruta_id} value={r.ruta_id}>{t.opcionRuta(r.nombre, km(r.longitud_km))}</option>
             ))}
           </select>
         </label>
         <div className="campo">
-          <span id="paso-etq">Agrupar cada</span>
+          <span id="paso-etq">{t.agrupar}</span>
           <div className="segmentado" role="group" aria-labelledby="paso-etq">
             {PASOS.map((k) => (
               <button key={k} type="button" aria-pressed={paso === k} onClick={() => fijar({ paso: k }, { reemplazar: true })}>
@@ -51,33 +52,33 @@ export function Perfil() {
         </div>
       </div>
 
-      {perfil.isError && <p className="aviso error">No se ha podido cargar el perfil: {perfil.error.message}</p>}
-      {!d && perfil.isLoading && <p className="cargando">Cargando el perfil…</p>}
+      {perfil.isError && <p className="aviso error">{t.error(perfil.error.message)}</p>}
+      {!d && perfil.isLoading && <p className="cargando">{t.cargando}</p>}
       {d && (
         <>
           <Resumen d={d} />
           <section className="bloque" aria-labelledby="perfil-graf">
-            <h2 id="perfil-graf" className="visualmente-oculto">Demanda y plazas por kilómetro</h2>
+            <h2 id="perfil-graf" className="visualmente-oculto">{t.graficoH2}</h2>
             <PerfilRuta tramos={d.tramos} etapas={d.etapas} longitud={d.ruta.longitud_km} etapaSel={etapaSel}
               alElegirEtapa={(o) => fijar({ etapa: o === etapaSel ? null : o }, { reemplazar: true })} />
-            <TablaDatos resumen="Ver los datos por kilómetro en tabla">
+            <TablaDatos resumen={t.verTabla}>
               <table>
                 <thead>
                   <tr>
-                    <th>Km a Santiago</th><th className="n">Peregrinos al año</th><th className="n">Día punta</th>
-                    <th className="n">Bares</th><th className="n">Restaurantes</th><th className="n">Tiendas</th>
-                    <th className="n">Plazas de albergue</th><th className="n">Plazas por 100 en día punta</th>
+                    <th>{c.kmSantiago}</th><th className="n">{c.peregrinosAnio}</th><th className="n">{c.diaPunta}</th>
+                    <th className="n">{c.bares}</th><th className="n">{c.restaurantes}</th><th className="n">{c.tiendas}</th>
+                    <th className="n">{c.plazasAlbergue}</th><th className="n">{c.plazasPor100}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {d.tramos.map((t) => (
-                    <tr key={t.km_desde}>
-                      <td>{km(t.km_hasta)} a {km(t.km_desde)}</td>
-                      <td className="n">{num(t.peregrinos)}</td>
-                      <td className="n">{num(t.peregrinos_dia_pico)}</td>
-                      <td className="n">{t.bar}</td><td className="n">{t.restaurante}</td><td className="n">{t.tienda}</td>
-                      <td className="n">{num(t.plazas_albergue)}</td>
-                      <td className="n">{t.plazas_por_100_peregrinos_pico == null ? "—" : num(t.plazas_por_100_peregrinos_pico)}</td>
+                  {d.tramos.map((tr) => (
+                    <tr key={tr.km_desde}>
+                      <td>{tx.comun.rango(km(tr.km_hasta), km(tr.km_desde))}</td>
+                      <td className="n">{num(tr.peregrinos)}</td>
+                      <td className="n">{num(tr.peregrinos_dia_pico)}</td>
+                      <td className="n">{tr.bar}</td><td className="n">{tr.restaurante}</td><td className="n">{tr.tienda}</td>
+                      <td className="n">{num(tr.plazas_albergue)}</td>
+                      <td className="n">{tr.plazas_por_100_peregrinos_pico == null ? "—" : num(tr.plazas_por_100_peregrinos_pico)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -88,18 +89,15 @@ export function Perfil() {
           {etapa && <FichaEtapa etapa={etapa} ruta={d.ruta.nombre} />}
 
           <section className="bloque" aria-labelledby="etapas-t">
-            <h2 id="etapas-t">Etapas de referencia</h2>
-            <p className="nota">
-              Etapas habituales de las guías (FEAACS). Los km salen de proyectar cada final sobre el eje de la ruta. Elige una
-              para ver su ficha.
-            </p>
+            <h2 id="etapas-t">{t.etapasH2}</h2>
+            <p className="nota">{t.etapasNota}</p>
             <div className="tabla-scroll">
               <table className="tabla-etapas">
                 <thead>
                   <tr>
-                    <th>Etapa</th><th className="n">Km</th><th className="n">Peregrinos al año</th>
-                    <th className="n">Bares</th><th className="n">Restaurantes</th><th className="n">Tiendas</th>
-                    <th className="n">Plazas de albergue al final</th>
+                    <th>{c.etapa}</th><th className="n">{c.km}</th><th className="n">{c.peregrinosAnio}</th>
+                    <th className="n">{c.bares}</th><th className="n">{c.restaurantes}</th><th className="n">{c.tiendas}</th>
+                    <th className="n">{c.plazasFinal}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -107,7 +105,7 @@ export function Perfil() {
                     <tr key={e.orden} aria-current={e.orden === etapaSel ? "true" : undefined}>
                       <td>
                         <button type="button" className="boton-texto" onClick={() => fijar({ etapa: e.orden }, { reemplazar: true })}>
-                          {e.orden}. {e.inicio} a {e.fin}
+                          {t.filaEtapa(e.orden, e.inicio, e.fin)}
                         </button>
                       </td>
                       <td className="n">{km(e.longitud_km)}</td>
@@ -129,27 +127,28 @@ export function Perfil() {
 function Resumen({ d }: { d: TPerfil }) {
   const ultimo = d.tramos.find((t) => t.km_desde === 0);
   const primero = d.tramos[0];
+  const t = useT().perfil.resumen;
   return (
     <dl className="cifras">
       <div>
-        <dt>Compostelas de quien eligió esta ruta ({d.ruta.compostelas_anio})</dt>
+        <dt>{t.compostelas(d.ruta.compostelas_anio)}</dt>
         <dd>{num(d.ruta.compostelas)}</dd>
-        <dd className="fuente">Dato oficial: Oficina del Peregrino</dd>
+        <dd className="fuente">{t.fuenteOficina}</dd>
       </div>
       <div>
-        <dt>Pasan al entrar en Galicia ({d.ruta.entrada})</dt>
+        <dt>{t.entrada(d.ruta.entrada)}</dt>
         <dd>{num(primero?.peregrinos)}</dd>
-        <dd className="fuente">Estimación del modelo de flujo</dd>
+        <dd className="fuente">{t.estFlujo}</dd>
       </div>
       <div>
-        <dt>Pasan en los últimos km, con las rutas que se unen</dt>
+        <dt>{t.ultimos}</dt>
         <dd>{num(ultimo?.peregrinos)}</dd>
-        <dd className="fuente">Estimación del modelo de flujo</dd>
+        <dd className="fuente">{t.estFlujo}</dd>
       </div>
       <div>
-        <dt>Kilómetros en Galicia</dt>
+        <dt>{t.kmGalicia}</dt>
         <dd>{km(d.ruta.longitud_km)}</dd>
-        <dd className="fuente">Eje de la ruta en OpenStreetMap</dd>
+        <dd className="fuente">{t.fuenteEje}</dd>
       </div>
     </dl>
   );
@@ -157,22 +156,25 @@ function Resumen({ d }: { d: TPerfil }) {
 
 function FichaEtapa({ etapa, ruta }: { etapa: Etapa; ruta: string }) {
   const q = (sector: string) => `/simulador?tramo=${etapa.tramo_fin}&sector=${sector}`;
+  const tx = useT();
+  const t = tx.perfil.fichaEtapa;
   return (
     <section className="bloque ficha-etapa" aria-labelledby="ficha-etapa-t">
       <Mojon kmSantiago={etapa.km_fin} ruta={ruta} lugar={etapa.fin} />
       <div>
-        <h2 id="ficha-etapa-t">Etapa {etapa.orden}: {etapa.inicio} a {etapa.fin}</h2>
+        <h2 id="ficha-etapa-t">{tx.comun.etapa(etapa.orden, etapa.inicio, etapa.fin)}</h2>
         <p className="secundario">
-          {km(etapa.longitud_km)} km por {etapa.municipios?.join(", ") ?? "—"}. De media pasan {num(etapa.peregrinos)} peregrinos
-          al año (estimación). A 2 km o menos del final hay {etapa.albergues_fin} albergues con {num(etapa.plazas_albergue_fin)}{" "}
-          plazas (REAT); por el camino, {etapa.bar} bares, {etapa.restaurante} restaurantes y {etapa.tienda} tiendas (OSM, a 300 m
-          o menos).
+          {t.texto({
+            km: km(etapa.longitud_km), municipios: etapa.municipios?.join(", ") ?? "—", peregrinos: num(etapa.peregrinos),
+            albergues: etapa.albergues_fin, plazas: num(etapa.plazas_albergue_fin), bares: etapa.bar,
+            restaurantes: etapa.restaurante, tiendas: etapa.tienda,
+          })}
         </p>
         {etapa.tramo_fin != null && (
           <div className="acciones">
-            <Link className="boton" to={q("albergue")}>Analizar un albergue al final de la etapa</Link>
-            <Link className="boton secundario" to={q("bar")}>Analizar un bar allí</Link>
-            <Link className="boton secundario" to={`/?tramo=${etapa.tramo_fin}`}>Ver en el mapa</Link>
+            <Link className="boton" to={q("albergue")}>{t.albergue}</Link>
+            <Link className="boton secundario" to={q("bar")}>{t.bar}</Link>
+            <Link className="boton secundario" to={`/?tramo=${etapa.tramo_fin}`}>{tx.comun.verEnMapa}</Link>
           </div>
         )}
       </div>

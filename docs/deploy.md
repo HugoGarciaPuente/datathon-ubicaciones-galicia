@@ -1,6 +1,6 @@
 # Despliegue
 
-Mojón se despliega como **dos contenedores y un job**: PostGIS, la API (que sirve también el frontend compilado,
+O camiño das oportunidades se despliega como **dos contenedores y un job**: PostGIS, la API (que sirve también el frontend compilado,
 en el mismo origen) y un job de carga que se ejecuta una vez por cada versión de los datos.
 
 ## 1. Requisitos
@@ -44,7 +44,7 @@ La API publica solo en `127.0.0.1`. Delante hace falta un proxy inverso con TLS 
 del proveedor) que reenvíe a `127.0.0.1:8090`. Uvicorn arranca con `--proxy-headers`. Ejemplo con Caddy:
 
 ```
-mojon.example.org {
+camino.example.org {
     encode zstd gzip
     reverse_proxy 127.0.0.1:8090
 }

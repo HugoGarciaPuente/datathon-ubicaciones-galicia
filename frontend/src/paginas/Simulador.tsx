@@ -9,17 +9,19 @@ import { TablaSupuestos } from "../componentes/Supuestos";
 import { cambiosComunes, SECTORES, useEstadoUrl } from "../estado/url";
 import { ResultadoMensual } from "../graficos/ResultadoMensual";
 import { Tornado } from "../graficos/Tornado";
-import { ARTICULO_SECTOR, eur, eurResultado, km, NOMBRE_SECTOR, num, pct, rangoMeses } from "../util/formato";
+import { useT } from "../i18n";
+import type { Textos } from "../i18n/es";
+import { articuloSector, eur, eurResultado, km, mayuscula, nombreSector, num, pct, rangoMeses } from "../util/formato";
 
 const ESCENARIOS: NombreEscenario[] = ["pesimista", "base", "optimista"];
-const NOMBRE_ESC: Record<NombreEscenario, string> = { pesimista: "Pesimista", base: "Base", optimista: "Optimista" };
 
 export function SelectorSector({ sector, alCambiar }: { sector: Sector; alCambiar: (s: Sector) => void }) {
+  const t = useT();
   return (
-    <div className="segmentado" role="group" aria-label="Tipo de negocio">
+    <div className="segmentado" role="group" aria-label={t.simulador.tipoNegocio}>
       {SECTORES.map((s) => (
         <button key={s} type="button" aria-pressed={s === sector} onClick={() => alCambiar(s)}>
-          {NOMBRE_SECTOR[s]}
+          {nombreSector(s)}
         </button>
       ))}
     </div>
@@ -39,6 +41,7 @@ function SinPunto() {
   const navegar = useNavigate();
   const { p } = useEstadoUrl();
   const [error, setError] = useState<string | null>(null);
+  const t = useT().simulador.sinPunto;
   const ir = (tramo: number) => {
     const q = new URLSearchParams(p);
     q.set("tramo", String(tramo));
@@ -47,27 +50,24 @@ function SinPunto() {
   return (
     <div className="pagina">
       <header>
-        <h1>¿Es viable abrir aquí?</h1>
-        <p>
-          Elige un punto del Camino y un tipo de negocio. Verás un rango de resultados con tres escenarios, de dónde sale cada
-          cifra y qué supuesto conviene afinar primero.
-        </p>
+        <h1>{t.h1}</h1>
+        <p>{t.intro}</p>
       </header>
       <div className="elegir-punto">
-        <Buscador soloLugares etiqueta="Busca un lugar del Camino" alElegir={(r) => r.tramo_id != null && ir(r.tramo_id)} />
-        <p className="nota">O empieza por uno de estos:</p>
+        <Buscador soloLugares etiqueta={t.buscar} alElegir={(r) => r.tramo_id != null && ir(r.tramo_id)} />
+        <p className="nota">{t.oEmpieza}</p>
         <ul className="sugerencias">
           {SUGERENCIAS.map((s) => (
             <li key={s.nombre}>
               <button type="button" className="boton secundario"
-                onClick={() => situar(s.lat, s.lon).then((r) => ir(r.tramo_id), () => setError("No se ha podido situar ese lugar."))}>
+                onClick={() => situar(s.lat, s.lon).then((r) => ir(r.tramo_id), () => setError(t.errorSituar))}>
                 {s.nombre}
               </button>
             </li>
           ))}
         </ul>
         {error && <p className="aviso error" role="alert">{error}</p>}
-        <p>También puedes <Link to="/">elegirlo en el mapa</Link>.</p>
+        <p>{t.enMapa(<Link to="/">{t.enMapaEnlace}</Link>)}</p>
       </div>
     </div>
   );
@@ -80,6 +80,8 @@ export function Simulador() {
     [tramo, sector, supuestos, escenarios],
   );
   const consulta = useViabilidad(peticion);
+  const tx = useT();
+  const t = tx.simulador;
   const alCambiar = useCallback((clave: string, v: number | boolean[] | null) => fijarSupuesto(clave, v), [fijarSupuesto]);
   const cambiarSector = (s: Sector) => {
     // los supuestos de un sector no valen para otro (un bar no tiene plazas): se empieza de cero
@@ -94,21 +96,21 @@ export function Simulador() {
 
   return (
     <div className="pagina simulador">
-      <h1 className="visualmente-oculto">Simulador de viabilidad{a?.tramo.lugar ? `: ${a.tramo.lugar}` : ""}</h1>
+      <h1 className="visualmente-oculto">{t.h1(a?.tramo.lugar)}</h1>
       <header className="sim-cabecera">
         {a ? <Punto a={a} /> : <div className="mojon-hueco" />}
         <div className="sim-controles">
           <SelectorSector sector={sector} alCambiar={cambiarSector} />
-          <Buscador soloLugares etiqueta="Cambiar de punto" />
+          <Buscador soloLugares etiqueta={t.cambiarPunto} />
         </div>
       </header>
 
       {consulta.isError && (
         <p className="aviso error" role="alert">
-          {consulta.error.message} {cambiados > 0 && <button type="button" className="boton-texto" onClick={limpiarSupuestos}>Quitar mis cambios</button>}
+          {consulta.error.message} {cambiados > 0 && <button type="button" className="boton-texto" onClick={limpiarSupuestos}>{t.quitarCambios}</button>}
         </p>
       )}
-      {!a && consulta.isLoading && <p className="cargando">Calculando…</p>}
+      {!a && consulta.isLoading && <p className="cargando">{tx.comun.calculando}</p>}
 
       {a && (
         <div className={consulta.isFetching ? "sim-cuerpo actualizando" : "sim-cuerpo"} aria-busy={consulta.isFetching}>
@@ -117,13 +119,13 @@ export function Simulador() {
           <div className="sim-columnas">
             <section aria-labelledby="sup-t" className="sim-supuestos">
               <div className="titulo-con-accion">
-                <h2 id="sup-t">Supuestos</h2>
+                <h2 id="sup-t">{t.supuestosH2}</h2>
                 {cambiados > 0 && (
-                  <button type="button" className="boton-texto" onClick={limpiarSupuestos}>Volver a todos los valores de partida</button>
+                  <button type="button" className="boton-texto" onClick={limpiarSupuestos}>{t.volverTodos}</button>
                 )}
               </div>
               <details className="leyenda-detalles">
-                <summary>Qué significa cada etiqueta</summary>
+                <summary>{tx.origen.leyenda}</summary>
                 <LeyendaOrigen />
               </details>
               <TablaSupuestos supuestos={a.supuestos} alCambiar={alCambiar} />
@@ -131,31 +133,31 @@ export function Simulador() {
 
             <div className="sim-resultados">
               <section aria-labelledby="esc-t">
-                <h2 id="esc-t">Tres escenarios</h2>
+                <h2 id="esc-t">{t.escenariosH2}</h2>
                 <TablaEscenarios a={a} />
                 <EditorEscenarios actuales={a.escenarios} alCambiar={(n, e) => fijar({ [`e.${n}`]: `${e.demanda},${e.ticket},${e.costes}` }, { reemplazar: true })} />
               </section>
               <section aria-labelledby="mes-t" className="bloque">
-                <h2 id="mes-t">El año tipo</h2>
+                <h2 id="mes-t">{t.anioTipoH2}</h2>
                 <ResultadoMensual resultado={a.resultados.base.resultado_mes} ventas={a.resultados.base.ventas_mes}
                   abiertos={(a.supuestos.find((s) => s.clave === "meses_abiertos")?.valor as boolean[]) ?? Array(12).fill(true)} />
               </section>
               <section aria-labelledby="sen-t" className="bloque">
-                <h2 id="sen-t">Sensibilidad</h2>
+                <h2 id="sen-t">{t.sensibilidadH2}</h2>
                 <Tornado sensibilidad={a.sensibilidad} base={a.resultados.base.resultado} ventas={a.resultados.base.ventas} />
               </section>
               <Contexto a={a} />
               <section aria-labelledby="av-t" className="bloque">
-                <h2 id="av-t">Ten en cuenta</h2>
+                <h2 id="av-t">{t.tenEnCuenta}</h2>
                 <ul className="avisos">
-                  {a.avisos.map((t) => <li key={t}>{t}</li>)}
+                  {a.avisos.map((av) => <li key={av}>{av}</li>)}
                 </ul>
                 <p className="aviso"><strong>{a.aviso_legal}</strong></p>
               </section>
               {peticion && <Descargas peticion={peticion} />}
               <p>
                 <Link to={`/comparar?t=${a.tramo.tramo_id}&sector=${a.sector}${cambiosComunes(p).size ? `&${cambiosComunes(p)}` : ""}`}>
-                  Comparar con otros puntos usando estos supuestos
+                  {t.compararCon}
                 </Link>
               </p>
             </div>
@@ -168,107 +170,112 @@ export function Simulador() {
 
 function Punto({ a }: { a: Analisis }) {
   const r = a.tramo.rutas[0];
+  const tx = useT();
   return (
     <div className="punto">
-      <Mojon kmSantiago={r?.km_santiago ?? null} ruta={r?.nombre} lugar={a.tramo.lugar ?? "Punto del Camino"} />
+      <Mojon kmSantiago={r?.km_santiago ?? null} ruta={r?.nombre} lugar={a.tramo.lugar ?? tx.comun.puntoDelCamino} />
       <div className="punto-datos">
         <p>
           {a.tramo.municipio_ine ? <Link to={`/municipio/${a.tramo.municipio_ine}`}>{a.tramo.municipio}</Link> : a.tramo.municipio}
           {a.tramo.provincia && `, ${a.tramo.provincia}`}
         </p>
         {a.tramo.rutas.length > 1 && (
-          <p className="nota">También en: {a.tramo.rutas.slice(1).map((x) => `${x.nombre} (km ${km(x.km_santiago)})`).join(", ")}</p>
+          <p className="nota">{tx.simulador.punto.tambien(a.tramo.rutas.slice(1).map((x) => `${x.nombre} (km ${km(x.km_santiago)})`).join(", "))}</p>
         )}
-        {r?.etapa && <p className="nota">Etapa {r.etapa.orden}: {r.etapa.inicio} a {r.etapa.fin}</p>}
+        {r?.etapa && <p className="nota">{tx.comun.etapa(r.etapa.orden, r.etapa.inicio, r.etapa.fin)}</p>}
         {!a.tramo.flujo_asignado && (
-          <p className="aviso">Este punto está en una variante sin flujo oficial asignado: la demanda de peregrinos es cero salvo que la cambies.</p>
+          <p className="aviso">{tx.simulador.punto.variante}</p>
         )}
-        <p className="nota"><Link to={`/?tramo=${a.tramo.tramo_id}&sector=${a.sector}`}>Ver en el mapa</Link></p>
+        <p className="nota"><Link to={`/?tramo=${a.tramo.tramo_id}&sector=${a.sector}`}>{tx.comun.verEnMapa}</Link></p>
       </div>
     </div>
   );
 }
 
 /** Un resultado menor que el 2 % de las ventas es equilibrio: dar «−22 €» sería una precisión falsa. */
-function textoBase(r: ResultadoEscenario): string {
-  if (Math.abs(r.resultado) < 0.02 * r.ventas) return "queda prácticamente en equilibrio";
-  return r.resultado >= 0 ? `gana ${eur(r.resultado)}` : `pierde ${eur(-r.resultado)}`;
+function textoBase(r: ResultadoEscenario, v: Textos["simulador"]["veredicto"]): string {
+  if (Math.abs(r.resultado) < 0.02 * r.ventas) return v.enEquilibrio;
+  return r.resultado >= 0 ? v.gana1(eur(r.resultado)) : v.pierde1(eur(-r.resultado));
 }
 
 function Veredicto({ a }: { a: Analisis }) {
   const [bajo, alto] = a.rango_resultado;
   const base = a.resultados.base;
   const signo = bajo >= 0 ? "gana" : alto < 0 ? "pierde" : "mixto";
-  const quien = ARTICULO_SECTOR[a.sector]?.replace(/^./, (c) => c.toUpperCase());
+  const quien = mayuscula(articuloSector(a.sector));
   const [recA, recB] = a.rango_recuperacion_meses;
+  const v = useT().simulador.veredicto;
   return (
     <section className={`veredicto ${signo}`} aria-labelledby="ver-t">
-      <h2 id="ver-t" className="visualmente-oculto">Resultado</h2>
+      <h2 id="ver-t" className="visualmente-oculto">{v.h2}</h2>
       <p className="veredicto-frase" aria-live="polite">
-        {signo === "gana" && <>{quien} aquí ganaría entre <strong>{eur(bajo)}</strong> y <strong>{eur(alto)}</strong> al año</>}
-        {signo === "pierde" && <>{quien} aquí perdería entre <strong>{eur(-alto)}</strong> y <strong>{eur(-bajo)}</strong> al año</>}
-        {signo === "mixto" && <>{quien} aquí iría de perder <strong>{eur(-bajo)}</strong> a ganar <strong>{eur(alto)}</strong> al año</>}
+        {signo === "gana" && v.gana(quien, eur(bajo), eur(alto))}
+        {signo === "pierde" && v.pierde(quien, eur(-alto), eur(-bajo))}
+        {signo === "mixto" && v.mixto(quien, eur(-bajo), eur(alto))}
       </p>
       <p className="veredicto-sub">
-        Antes de impuestos, del escenario pesimista al optimista. En el base, {textoBase(base)} con unas ventas de {eur(base.ventas)}.
+        {v.sub(textoBase(base, v), eur(base.ventas))}
       </p>
       <dl className="veredicto-cifras">
         <div>
-          <dt>Recuperar la inversión</dt>
-          <dd>{recA == null && recB == null ? "No se recupera en ningún escenario" : rangoMeses(recA, recB)}</dd>
+          <dt>{v.recuperar}</dt>
+          <dd>{recA == null && recB == null ? v.noRecupera : rangoMeses(recA, recB)}</dd>
         </div>
         <div>
-          <dt>Punto de equilibrio</dt>
+          <dt>{v.equilibrio}</dt>
           <dd>
             {a.sector === "albergue"
               ? base.equilibrio_ocupacion == null ? "—"
-                : base.equilibrio_ocupacion > 1 ? "No se alcanza ni con el albergue lleno"
-                : `${pct(base.equilibrio_ocupacion)} de ocupación los meses abiertos`
-              : base.equilibrio_unidades_dia == null ? "—" : `${num(base.equilibrio_unidades_dia)} clientes al día (con tus supuestos, ${num(base.unidades_dia_abierto)})`}
+                : base.equilibrio_ocupacion > 1 ? v.noLleno
+                : v.ocupacion(pct(base.equilibrio_ocupacion))
+              : base.equilibrio_unidades_dia == null ? "—" : v.clientes(num(base.equilibrio_unidades_dia), num(base.unidades_dia_abierto))}
           </dd>
         </div>
         <div>
-          <dt>Competidores a 300 m</dt>
-          <dd>{num(a.competencia.a_300m)}{a.sector === "albergue" ? `, ${num(a.competencia.plazas_albergue_1km)} plazas de albergue a 1 km` : ""}</dd>
+          <dt>{v.competidores}</dt>
+          <dd>{num(a.competencia.a_300m)}{a.sector === "albergue" ? v.plazas1km(num(a.competencia.plazas_albergue_1km)) : ""}</dd>
         </div>
       </dl>
     </section>
   );
 }
 
-const FILAS: { etiqueta: string; f: (r: ResultadoEscenario, a: Analisis) => string }[] = [
-  { etiqueta: "Ventas", f: (r) => eur(r.ventas) },
-  { etiqueta: "Costes variables", f: (r) => eur(r.costes_variables) },
-  { etiqueta: "Personal", f: (r) => eur(r.costes_personal) },
-  { etiqueta: "Alquiler y otros fijos", f: (r) => eur(r.costes_fijos) },
-  { etiqueta: "Resultado", f: (r) => eurResultado(r.resultado, r.ventas) },
-  { etiqueta: "Margen sobre ventas", f: (r) => (r.margen == null ? "—" : pct(r.margen)) },
-  { etiqueta: "Recuperación", f: (r) => rangoMeses(r.meses_recuperacion, r.meses_recuperacion) },
+type Fila = { clave: keyof Textos["simulador"]["tabla"]; f: (r: ResultadoEscenario) => string };
+const FILAS: Fila[] = [
+  { clave: "ventas", f: (r) => eur(r.ventas) },
+  { clave: "variables", f: (r) => eur(r.costes_variables) },
+  { clave: "personal", f: (r) => eur(r.costes_personal) },
+  { clave: "fijos", f: (r) => eur(r.costes_fijos) },
+  { clave: "resultado", f: (r) => eurResultado(r.resultado, r.ventas) },
+  { clave: "margen", f: (r) => (r.margen == null ? "—" : pct(r.margen)) },
+  { clave: "recuperacion", f: (r) => rangoMeses(r.meses_recuperacion, r.meses_recuperacion) },
 ];
 
 function TablaEscenarios({ a }: { a: Analisis }) {
+  const tx = useT();
+  const t = tx.simulador.tabla;
   return (
     <div className="tabla-scroll">
       <table className="tabla-esc">
-        <caption className="visualmente-oculto">Resultados por escenario</caption>
+        <caption className="visualmente-oculto">{t.caption}</caption>
         <thead>
           <tr>
-            <th scope="col"><span className="visualmente-oculto">Concepto</span></th>
-            {ESCENARIOS.map((n) => <th key={n} scope="col" className="n">{NOMBRE_ESC[n]}</th>)}
+            <th scope="col"><span className="visualmente-oculto">{t.concepto}</span></th>
+            {ESCENARIOS.map((n) => <th key={n} scope="col" className="n">{tx.escenarios[n]}</th>)}
           </tr>
         </thead>
         <tbody>
           <tr className="fila-mult">
-            <th scope="row">Demanda, precio y costes</th>
+            <th scope="row">{t.multiplicadores}</th>
             {ESCENARIOS.map((n) => {
               const e = a.escenarios[n];
               return <td key={n} className="n">×{e.demanda} / ×{e.ticket} / ×{e.costes}</td>;
             })}
           </tr>
           {FILAS.map((fila) => (
-            <tr key={fila.etiqueta} className={fila.etiqueta === "Resultado" ? "fila-total" : undefined}>
-              <th scope="row">{fila.etiqueta}</th>
-              {ESCENARIOS.map((n) => <td key={n} className="n">{fila.f(a.resultados[n], a)}</td>)}
+            <tr key={fila.clave} className={fila.clave === "resultado" ? "fila-total" : undefined}>
+              <th scope="row">{t[fila.clave]}</th>
+              {ESCENARIOS.map((n) => <td key={n} className="n">{fila.f(a.resultados[n])}</td>)}
             </tr>
           ))}
         </tbody>
@@ -278,17 +285,19 @@ function TablaEscenarios({ a }: { a: Analisis }) {
 }
 
 function EditorEscenarios({ actuales, alCambiar }: { actuales: Analisis["escenarios"]; alCambiar: (n: NombreEscenario, e: Escenario) => void }) {
+  const tx = useT();
+  const t = tx.simulador.editor;
   return (
     <details className="editor-esc">
-      <summary>Cambiar los multiplicadores de los escenarios</summary>
-      <p className="nota">Cada escenario multiplica la demanda, el precio y los costes del caso base. Valores entre 0,1 y 5.</p>
+      <summary>{t.summary}</summary>
+      <p className="nota">{t.nota}</p>
       <div className="editor-esc-rejilla">
         {(["pesimista", "optimista"] as NombreEscenario[]).map((n) => (
           <fieldset key={n}>
-            <legend>{NOMBRE_ESC[n]}</legend>
+            <legend>{tx.escenarios[n]}</legend>
             {(["demanda", "ticket", "costes"] as (keyof Escenario)[]).map((k) => (
               <label key={k} className="campo">
-                {k === "ticket" ? "Precio" : k === "demanda" ? "Demanda" : "Costes"} (×)
+                {k === "ticket" ? t.precio : k === "demanda" ? t.demanda : t.costes} (×)
                 <input type="number" step="0.05" min="0.1" max="5" defaultValue={actuales[n][k]}
                   onBlur={(ev) => {
                     const v = Number(ev.target.value);
@@ -306,41 +315,44 @@ function EditorEscenarios({ actuales, alCambiar }: { actuales: Analisis["escenar
 function Contexto({ a }: { a: Analisis }) {
   const ref = a.referencia_sector;
   const base = a.resultados.base;
+  const t = useT().simulador.contexto;
   if (!("cnae" in ref)) return null;
   return (
     <section aria-labelledby="ctx-t" className="bloque">
-      <h2 id="ctx-t">Comparado con el sector</h2>
+      <h2 id="ctx-t">{t.h2}</h2>
       <p>
-        Las empresas españolas del sector (CNAE {ref.cnae}) tuvieron en {ref.periodo} un margen bruto de explotación del{" "}
-        <strong>{pct(ref.margen_ebe, 1)}</strong> de sus ventas; el personal se llevó el {pct(ref.personal_pct, 1)} y las compras el{" "}
-        {pct(ref.compras_pct)}. {base.margen != null && <>Tu escenario base da un margen del <strong>{pct(base.margen, 1)}</strong>.</>}
+        {t.texto({
+          cnae: ref.cnae, periodo: ref.periodo, ebe: pct(ref.margen_ebe, 1), personal: pct(ref.personal_pct, 1),
+          compras: pct(ref.compras_pct), margen: base.margen == null ? null : pct(base.margen, 1),
+        })}
       </p>
-      <p className="nota">Dato oficial: INE, Estadística Estructural de Empresas del sector servicios. Es la media nacional de empresas de todo tamaño, no un objetivo.</p>
+      <p className="nota">{t.nota}</p>
     </section>
   );
 }
 
 function Descargas({ peticion }: { peticion: PeticionViabilidad }) {
   const [estado, setEstado] = useState<string | null>(null);
+  const t = useT().simulador.descargas;
   const bajar = async (tipo: "pdf" | "xlsx") => {
-    setEstado(`Preparando el ${tipo.toUpperCase()}…`);
+    setEstado(t.preparando(tipo.toUpperCase()));
     try {
       await descargarInforme(tipo, peticion);
-      setEstado(`Informe ${tipo.toUpperCase()} descargado.`);
+      setEstado(t.descargado(tipo.toUpperCase()));
     } catch (e) {
-      setEstado(e instanceof Error ? e.message : "No se ha podido generar el informe.");
+      setEstado(e instanceof Error ? e.message : t.error);
     }
   };
   return (
     <section aria-labelledby="desc-t" className="bloque descargas">
-      <h2 id="desc-t">Llévatelo</h2>
-      <p>El informe recoge este mismo análisis con tus cambios, los supuestos con su origen y las fuentes.</p>
+      <h2 id="desc-t">{t.h2}</h2>
+      <p>{t.texto}</p>
       <div className="acciones">
-        <button type="button" className="boton" onClick={() => bajar("pdf")}>Descargar informe PDF</button>
-        <button type="button" className="boton secundario" onClick={() => bajar("xlsx")}>Descargar hoja de cálculo (XLSX)</button>
+        <button type="button" className="boton" onClick={() => bajar("pdf")}>{t.pdf}</button>
+        <button type="button" className="boton secundario" onClick={() => bajar("xlsx")}>{t.xlsx}</button>
       </div>
       <p className="nota" role="status" aria-live="polite">{estado}</p>
-      <p className="nota">La hoja de cálculo trae fórmulas vivas: cambia los supuestos en ella y recalcula el año tipo.</p>
+      <p className="nota">{t.nota}</p>
     </section>
   );
 }

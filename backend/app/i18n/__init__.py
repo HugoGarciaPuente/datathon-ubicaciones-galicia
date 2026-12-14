@@ -7,6 +7,7 @@ fuentes en `fuentes.py`. Los nombres propios (lugares, municipios, organismos) n
 """
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -42,9 +43,22 @@ def en_idioma(valor: str) -> Iterator[None]:
         _actual.reset(token)
 
 
+# En gallego la preposición se contrae con el artículo indefinido que entra por un parámetro
+# («de» + «un bar» → «dun bar», «en» + «unha tenda» → «nunha tenda»), como recomienda la RAG.
+_CONTRACCIONES_GL = re.compile(r"\b(de|en|con) (un|unha|uns|unhas)\b")
+_PREPOSICION_GL = {"de": "d", "en": "n", "con": "c"}
+
+
+def _contraer_gl(texto: str) -> str:
+    return _CONTRACCIONES_GL.sub(lambda m: _PREPOSICION_GL[m.group(1)] + m.group(2), texto)
+
+
 def t(clave: str, /, **valores: Any) -> str:
     texto = TEXTOS[clave][idioma()]
-    return texto.format(**valores) if valores else texto
+    if not valores:
+        return texto
+    texto = texto.format(**valores)
+    return _contraer_gl(texto) if idioma() == "gl" else texto
 
 
 def meses() -> tuple[str, ...]:

@@ -1,4 +1,4 @@
-# Despliegue de Mojón: PostGIS + API (que sirve también el frontend) + job de carga.
+# Despliegue de O camiño das oportunidades: PostGIS + API (que sirve también el frontend) + job de carga.
 #   cp .env.example .env            # y cambia POSTGRES_PASSWORD
 #   docker compose up -d --build db api
 #   docker compose --profile carga run --rm carga   # primera vez y cada vez que se regeneren los datos

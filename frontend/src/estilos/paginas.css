@@ -49,17 +49,17 @@
 .explorador { display: grid; grid-template-columns: 1fr 400px; height: calc(100vh - var(--cabecera)); height: calc(100dvh - var(--cabecera)); }
 .explorador-mapa { position: relative; min-height: 0; }
 .explorador-mapa .mapa { position: absolute; inset: 0; } /* gana a .maplibregl-map, que se carga después */
-.mapa-cargando { display: grid; place-items: center; color: var(--tinta-2); background: #e9eae5; }
+.mapa-cargando { display: grid; place-items: center; color: var(--tinta-2); background: var(--fondo-mapa); }
 .mapa-controles { position: absolute; top: 0.75rem; left: 0.75rem; display: grid; gap: 0.5rem; max-width: min(340px, calc(100% - 4.5rem)); z-index: 2; }
 .mapa-controles .segmentado { box-shadow: var(--sombra); }
-.leyenda { background: rgb(255 255 255 / 0.96); border-radius: var(--r-2); padding: 0.6rem 0.75rem; box-shadow: var(--sombra); font-size: var(--t-0); }
+.leyenda { background: var(--fondo-leyenda); border-radius: var(--r-2); padding: 0.6rem 0.75rem; box-shadow: var(--sombra); font-size: var(--t-0); }
 .leyenda-titulo { font-weight: 600; line-height: 1.3; cursor: pointer; }
 .leyenda[open] .leyenda-titulo { margin-bottom: 0.35rem; }
 .leyenda ul { list-style: none; margin: 0 0 0.35rem; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.15rem 0.75rem; }
 .leyenda li { display: flex; align-items: center; gap: 0.4rem; }
 .leyenda-punto { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid; flex: none; }
 .leyenda .nota { margin: 0; font-size: 0.75rem; }
-.popup-mapa .maplibregl-popup-content { font-family: var(--f-texto); font-size: var(--t-0); padding: 0.35rem 0.6rem; background: var(--tinta); color: #fff; border-radius: var(--r-1); }
+.popup-mapa .maplibregl-popup-content { font-family: var(--f-texto); font-size: var(--t-0); padding: 0.35rem 0.6rem; background: var(--invertido); color: var(--sobre-invertido); border-radius: var(--r-1); }
 .popup-mapa .maplibregl-popup-tip { display: none; }
 
 .panel { background: var(--piedra); border-left: 1px solid var(--linea); overflow-y: auto; display: flex; flex-direction: column; }
@@ -87,12 +87,12 @@
   width: 100%; height: 100%; border: 0; border-radius: 3px; background: var(--granito); cursor: pointer; overflow: hidden;
   display: flex; align-items: center; gap: 0.3rem; padding: 0 0.35rem; text-align: left; color: var(--tinta);
 }
-.cinta-etapas li:nth-child(even) button { background: #e5e6e1; }
+.cinta-etapas li:nth-child(even) button { background: var(--cinta-par); }
 .cinta-etapas li button:hover { background: var(--cobalto-claro); }
-.cinta-etapas li button[aria-pressed="true"] { background: var(--tinta); color: #fff; box-shadow: inset 0 -4px 0 var(--flecha); }
+.cinta-etapas li button[aria-pressed="true"] { background: var(--invertido); color: var(--sobre-invertido); box-shadow: inset 0 -4px 0 var(--flecha); }
 .cinta-num { font-family: var(--f-titulo); font-weight: 700; font-size: 1.1rem; }
 .cinta-nombre { font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tabla-etapas tr[aria-current="true"] { background: #fbecc0; }
+.tabla-etapas tr[aria-current="true"] { background: var(--resalte); }
 .ficha-etapa { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: start; background: var(--superficie); padding: 1.25rem; border-radius: var(--r-2); border: 1px solid var(--linea); }
 
 /* ---------------------------------------------------------------- simulador */
@@ -116,7 +116,7 @@
 .sim-resultados { min-width: 0; }
 .supuestos { list-style: none; padding: 0; margin: 0.5rem 0 0; }
 .supuestos li { padding: 0.75rem 0; border-bottom: 1px solid var(--linea); display: grid; gap: 0.35rem; }
-.supuestos li.es-usuario { background: linear-gradient(90deg, #fbecc0 0 4px, transparent 4px); padding-left: 0.6rem; }
+.supuestos li.es-usuario { background: linear-gradient(90deg, var(--resalte-borde) 0 4px, transparent 4px); padding-left: 0.6rem; }
 .sup-cabeza { display: flex; justify-content: space-between; gap: 0.5rem; align-items: baseline; }
 .sup-etiqueta { font-weight: 600; }
 .sup-valor { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
@@ -128,7 +128,7 @@
 .campo-error { color: var(--oxido); font-size: var(--t-0); font-weight: 600; width: 100%; }
 .meses { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; width: 100%; }
 .meses button { min-height: 36px; border: 1px solid var(--linea-fuerte); background: var(--superficie); border-radius: var(--r-1); cursor: pointer; font-size: var(--t-0); color: var(--tinta-2); }
-.meses button[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.meses button[aria-pressed="true"] { background: var(--invertido); border-color: var(--invertido); color: var(--sobre-invertido); }
 .tabla-esc th[scope="row"] { font-size: var(--t-1); color: var(--tinta); font-weight: 500; }
 .tabla-esc .fila-total, .tabla-comparar .fila-total { font-weight: 700; }
 .tabla-esc .fila-total th, .tabla-comparar .fila-total th { font-weight: 700; }

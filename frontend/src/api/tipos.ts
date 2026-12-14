@@ -144,7 +144,10 @@ export interface Supuesto {
   clave: string;
   etiqueta: string;
   valor: number | boolean[] | number[];
+  /** Código estable (en español) para la lógica de la interfaz */
   unidad: string;
+  /** La unidad para mostrar, en el idioma pedido */
+  unidad_texto?: string;
   origen: Origen;
   fuente_id: string | null;
   nota: string;

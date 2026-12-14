@@ -1,5 +1,6 @@
 // El mojón: la piedra kilométrica del Camino en Galicia (azulejo azul con la vieira amarilla y placa con los km
 // a Santiago). Es el único elemento llamativo de la interfaz: dice dónde estás en la línea del Camino.
+import { useT } from "../i18n";
 import { km } from "../util/formato";
 
 export function Vieira({ tam = 28 }: { tam?: number }) {
@@ -27,7 +28,8 @@ interface Props {
 }
 
 export function Mojon({ kmSantiago, ruta, lugar, compacto }: Props) {
-  const etiqueta = kmSantiago == null ? "Fuera de las rutas con eje" : `${km(kmSantiago)} km a Santiago${ruta ? ` por el ${ruta}` : ""}`;
+  const t = useT().mojon;
+  const etiqueta = kmSantiago == null ? t.fuera : t.aSantiago(km(kmSantiago), ruta);
   return (
     <figure className={compacto ? "mojon compacto" : "mojon"} aria-label={etiqueta}>
       <div className="mojon-azulejo"><Vieira tam={compacto ? 30 : 46} /></div>

@@ -12,6 +12,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { App } from "./App";
+import { IdiomaProvider } from "./i18n";
 
 const cliente = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false } } });
 
@@ -19,7 +20,9 @@ createRoot(document.getElementById("raiz")!).render(
   <StrictMode>
     <QueryClientProvider client={cliente}>
       <BrowserRouter>
-        <App />
+        <IdiomaProvider>
+          <App />
+        </IdiomaProvider>
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,
