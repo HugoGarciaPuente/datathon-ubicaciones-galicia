@@ -108,7 +108,7 @@ def por_defecto(ctx: Contexto) -> list[Supuesto]:
         Supuesto("peregrinos_anuales", "Peregrinos que pasan al año", round(ctx.peregrinos_anuales), "peregrinos",
                  "modelo", "modelo-flujo",
                  "Compostelas de 2025 de los inicios oficiales que quedan aguas arriba de este punto. Es un mínimo: "
-                 "no cuenta a quien no pide la compostela.", minimo=0),
+                 "no cuenta a quien no pide la compostela.", minimo=0, maximo=2_000_000),
         Supuesto("reparto_mensual", "Reparto de los peregrinos por mes", [round(x, 4) for x in ctx.reparto_mensual],
                  "proporción", "oficial", "oficina-peregrino",
                  "Compostelas entregadas cada mes de 2025.", editable=False),
@@ -156,6 +156,11 @@ def por_defecto(ctx: Contexto) -> list[Supuesto]:
     return out
 
 
+def _cifra(x: float | None) -> str:
+    """Cifra para un mensaje: 2.000.000, no 2e+06."""
+    return f"{x:,.0f}".replace(",", ".") if x is not None and x == int(x) else f"{x:g}".replace(".", ",")
+
+
 def resolver(ctx: Contexto, cambios: dict[str, Any]) -> tuple[Supuestos, list[Supuesto]]:
     """Aplica los cambios del usuario a los valores por defecto y construye los supuestos del simulador.
 
@@ -173,10 +178,12 @@ def resolver(ctx: Contexto, cambios: dict[str, Any]) -> tuple[Supuestos, list[Su
             v = cambios[clave]
             numerico = isinstance(x.valor, (int, float)) and not isinstance(x.valor, bool)
             if numerico:
-                if not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v):
+                # un int de Python nunca es infinito (y float() de uno enorme desborda): solo se mira el float
+                if not isinstance(v, (int, float)) or isinstance(v, bool) or (isinstance(v, float) and not math.isfinite(v)):
                     raise ValueError(f"«{x.etiqueta}» debe ser un número")
                 if (x.minimo is not None and v < x.minimo) or (x.maximo is not None and v > x.maximo):
-                    rango = f"entre {x.minimo:g} y {x.maximo:g}" if x.maximo is not None else f"mayor o igual que {x.minimo:g}"
+                    rango = (f"entre {_cifra(x.minimo)} y {_cifra(x.maximo)}" if x.maximo is not None
+                             else f"mayor o igual que {_cifra(x.minimo)}")
                     raise ValueError(f"«{x.etiqueta}» debe estar {rango}")
             if clave == "plazas" and v != int(v):
                 raise ValueError("«Plazas» debe ser un número entero")

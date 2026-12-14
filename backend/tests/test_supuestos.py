@@ -55,7 +55,7 @@ def test_un_dato_oficial_no_se_puede_cambiar():
     ({"plazas": 10}, "desconocido"),          # un bar no tiene plazas
     ({"ticket_medio": "1e9"}, "número"),      # un texto no se cuela saltándose el rango
     ({"alquiler_mes": True}, "número"),
-    ({"peregrinos_anuales": -5}, "mayor o igual"),
+    ({"peregrinos_anuales": -5}, "entre 0 y 2.000.000"),
 ])
 def test_cambios_invalidos_se_rechazan(cambios, mensaje):
     with pytest.raises(ValueError, match=mensaje):
@@ -88,3 +88,8 @@ def test_las_plazas_de_un_albergue_tienen_que_ser_enteras():
         sup.resolver(ctx(sector=Sector.ALBERGUE), {"plazas": 12.9})
     s, _ = sup.resolver(ctx(sector=Sector.ALBERGUE), {"plazas": 12.0})
     assert s.plazas == 12
+
+
+def test_un_numero_desmesurado_de_peregrinos_se_rechaza_con_un_mensaje():
+    with pytest.raises(ValueError, match="entre 0 y 2.000.000"):
+        sup.resolver(ctx(), {"peregrinos_anuales": 10**400})

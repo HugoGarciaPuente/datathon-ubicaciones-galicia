@@ -9,6 +9,7 @@ from io import BytesIO
 from typing import Any
 
 from openpyxl import Workbook
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
@@ -48,7 +49,8 @@ def generar(a: dict[str, Any], fuentes: list[dict[str, Any]]) -> bytes:
     ws.title = "Supuestos"
     t = a["tramo"]
     lugar = t["lugar"] or t["municipio"] or f"tramo {t['tramo_id']}"
-    ws["A1"] = f"Viabilidad de un {a['sector']} en {lugar} ({t['municipio']})"
+    # los nombres vienen de OSM: un carácter de control haría fallar la hoja entera
+    ws["A1"] = ILLEGAL_CHARACTERS_RE.sub("", f"Viabilidad de un {a['sector']} en {lugar} ({t['municipio']})")
     ws["A1"].font = TITULO
     ws["A2"] = a["aviso_legal"]
     ws["A2"].font = GRIS
