@@ -70,7 +70,8 @@ export function Buscador({ alElegir, etiqueta = "Buscar un lugar o municipio", s
         aria-controls={`${id}-lista`}
         aria-autocomplete="list"
         aria-activedescendant={mostrar && activo >= 0 ? `${id}-${activo}` : undefined}
-        placeholder={etiqueta}
+        placeholder={`${etiqueta}…`}
+        spellCheck={false}
         autoComplete="off"
         value={texto}
         onChange={(e) => {

@@ -94,6 +94,7 @@ export function Simulador() {
 
   return (
     <div className="pagina simulador">
+      <h1 className="visualmente-oculto">Simulador de viabilidad{a?.tramo.lugar ? `: ${a.tramo.lugar}` : ""}</h1>
       <header className="sim-cabecera">
         {a ? <Punto a={a} /> : <div className="mojon-hueco" />}
         <div className="sim-controles">
@@ -198,7 +199,7 @@ function Veredicto({ a }: { a: Analisis }) {
   return (
     <section className={`veredicto ${signo}`} aria-labelledby="ver-t">
       <h2 id="ver-t" className="visualmente-oculto">Resultado</h2>
-      <p className="veredicto-frase">
+      <p className="veredicto-frase" aria-live="polite">
         {signo === "gana" && <>{quien} aquí ganaría entre <strong>{eur(bajo)}</strong> y <strong>{eur(alto)}</strong> al año</>}
         {signo === "pierde" && <>{quien} aquí perdería entre <strong>{eur(-alto)}</strong> y <strong>{eur(-bajo)}</strong> al año</>}
         {signo === "mixto" && <>{quien} aquí iría de perder <strong>{eur(-bajo)}</strong> a ganar <strong>{eur(alto)}</strong> al año</>}

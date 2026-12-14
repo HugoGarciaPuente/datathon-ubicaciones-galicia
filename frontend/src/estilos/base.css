@@ -42,7 +42,9 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--cabecera) + 1rem); }
+button, a, summary, input, select { touch-action: manipulation; -webkit-tap-highlight-color: rgb(30 79 163 / 0.15); }
+main:focus { outline: none; } /* recibe el foco al navegar, no por teclado */
 body {
   margin: 0;
   font-family: var(--f-texto);
@@ -56,7 +58,8 @@ img, svg { display: block; max-width: 100%; }
 button, input, select, textarea { font: inherit; color: inherit; }
 a { color: var(--cobalto); text-underline-offset: 0.18em; }
 a:hover { color: var(--cobalto-oscuro); }
-h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.1; margin: 0; letter-spacing: 0.005em; }
+h1, h2, h3 { font-family: var(--f-titulo); font-weight: 600; line-height: 1.1; margin: 0; letter-spacing: 0.005em; text-wrap: balance; }
+p { text-wrap: pretty; }
 h1 { font-size: var(--t-5); }
 h2 { font-size: var(--t-4); }
 h3 { font-size: var(--t-3); }
@@ -80,7 +83,8 @@ td.n, th.n { text-align: right; }
 /* ---------------------------------------------------------------- estructura */
 .cabecera {
   position: sticky; top: 0; z-index: 30; height: var(--cabecera);
-  display: flex; align-items: center; gap: 1.5rem; padding: 0 1rem;
+  display: flex; align-items: center; gap: 1.5rem;
+  padding: 0 max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
   background: var(--tinta); color: #fff;
 }
 .marca { display: flex; align-items: center; gap: 0.55rem; color: #fff; text-decoration: none; }
@@ -128,6 +132,7 @@ main { min-height: calc(100vh - var(--cabecera)); }
   font-weight: 500;
 }
 .segmentado button + button { border-left: 1px solid var(--linea); }
+.segmentado button:hover { background: var(--cobalto-claro); color: var(--tinta); }
 .segmentado button[aria-pressed="true"] { background: var(--tinta); color: #fff; }
 
 label.campo { display: grid; gap: 0.25rem; font-size: var(--t-0); color: var(--tinta-2); font-weight: 500; }

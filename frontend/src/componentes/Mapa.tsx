@@ -69,6 +69,18 @@ export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir }:
       fitBoundsOptions: { padding: window.matchMedia("(min-width: 861px)").matches ? { top: 20, bottom: 20, right: 20, left: 300 } : 16 },
       attributionControl: { compact: true },
       dragRotate: false,
+      locale: {
+        "NavigationControl.ZoomIn": "Acercar",
+        "NavigationControl.ZoomOut": "Alejar",
+        "GeolocateControl.FindMyLocation": "Ir a mi ubicación",
+        "GeolocateControl.LocationNotAvailable": "Ubicación no disponible",
+        "AttributionControl.ToggleAttribution": "Mostrar u ocultar la atribución",
+        "AttributionControl.MoreOptions": "Más opciones",
+        "CooperativeGesturesHandler.WindowsHelpText": "Usa Ctrl + rueda para acercar o alejar el mapa",
+        "CooperativeGesturesHandler.MacHelpText": "Usa ⌘ + rueda para acercar o alejar el mapa",
+        "CooperativeGesturesHandler.MobileHelpText": "Usa dos dedos para mover el mapa",
+        "Map.Title": "Mapa",
+      },
       pitchWithRotate: false,
       cooperativeGestures: window.matchMedia("(pointer: coarse)").matches,
     });
@@ -183,7 +195,7 @@ export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir }:
         const i = tramos.campos.tramo_id.indexOf(seleccionado);
         if (i >= 0) {
           const ll: [number, number] = [tramos.campos.lon[i]!, tramos.campos.lat[i]!];
-          if (!m.getBounds().contains(ll) || m.getZoom() < 9) m.easeTo({ center: ll, zoom: Math.max(m.getZoom(), 11), duration: 600 });
+          if (!m.getBounds().contains(ll) || m.getZoom() < 9) m.easeTo({ center: ll, zoom: Math.max(m.getZoom(), 11), duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 600 });
         }
       }
     };

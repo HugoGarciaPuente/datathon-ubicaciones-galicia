@@ -53,7 +53,9 @@ function CampoNumero({ s, alCambiar }: FilaProps) {
       <div className="campo-num">
         <input id={id} type="number" inputMode="decimal" value={texto} step="any"
           min={s.minimo == null ? undefined : s.minimo * factor} max={s.maximo == null ? undefined : s.maximo * factor}
-          aria-invalid={error ? true : undefined} aria-describedby={`${id}-n${error ? ` ${id}-e` : ""}`}
+          name={s.clave} autoComplete="off"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={[s.nota ? `${s.clave}-nota` : "", error ? `${id}-e` : ""].filter(Boolean).join(" ") || undefined}
           onChange={(e) => setTexto(e.target.value)} />
         <span aria-hidden="true">{esProporcion(s) ? "%" : s.unidad}</span>
       </div>
@@ -89,7 +91,7 @@ export function TablaSupuestos({ supuestos, alCambiar }: { supuestos: Supuesto[]
               <span className="sup-etiqueta" id={`sup-${s.clave}`}>{s.etiqueta}</span>
               <Origen origen={s.origen} />
             </div>
-            <div className="sup-valor" aria-labelledby={`sup-${s.clave}`}>
+            <div className="sup-valor">
               {meses ? <CampoMeses s={s} alCambiar={alCambiar} />
                 : editable ? <CampoNumero s={s} alCambiar={alCambiar} />
                 : <span className="sup-fijo">{mostrarValor(s)}</span>}

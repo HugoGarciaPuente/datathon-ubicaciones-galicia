@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { Buscador } from "./componentes/Buscador";
 import { Pie } from "./componentes/Pie";
@@ -23,7 +23,11 @@ const TITULOS: Record<string, string> = {
 
 function useTituloYFoco() {
   const { pathname } = useLocation();
+  const primera = useRef(true);
   useEffect(() => {
+    // al cambiar de pantalla, el foco va al contenido para que el lector de pantalla no se quede en el menú
+    if (primera.current) primera.current = false;
+    else document.getElementById("contenido")?.focus({ preventScroll: false });
     const t = TITULOS[pathname] ?? (pathname.startsWith("/municipio") ? "Municipio" : "Página no encontrada");
     document.title = `${t} · Mojón`;
   }, [pathname]);
@@ -39,7 +43,7 @@ export function App() {
       <header className="cabecera">
         <Link to="/" className="marca" aria-label="Mojón, inicio">
           <Vieira tam={30} />
-          <span>Mojón</span>
+          <span translate="no">Mojón</span>
         </Link>
         <nav className="nav" aria-label="Secciones">
           <NavLink to="/" end>Mapa</NavLink>

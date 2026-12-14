@@ -32,7 +32,7 @@ export interface Punta {
 export function useTooltip() {
   const [punta, setPunta] = useState<Punta | null>(null);
   const nodo = punta ? (
-    <div className="tooltip" style={{ left: punta.x, top: punta.y }} role="status">
+    <div className="tooltip" style={{ left: punta.x, top: punta.y }} aria-hidden="true">
       {punta.contenido}
     </div>
   ) : null;

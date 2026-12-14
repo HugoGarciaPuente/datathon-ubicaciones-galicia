@@ -16,6 +16,9 @@ const TIPO: Record<Fuente["tipo"], string> = {
 const dec = (x: number | null | undefined, d = 2) =>
   x == null ? "—" : new Intl.NumberFormat("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d }).format(x);
 
+const FECHA = new Intl.DateTimeFormat("es-ES", { dateStyle: "long" });
+const fecha = (iso: string) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? FECHA.format(new Date(`${iso}T12:00:00`)) : iso);
+
 export function Fuentes() {
   const consulta = useFuentes();
   const { hash } = useLocation();
@@ -44,7 +47,7 @@ export function Fuentes() {
         <>
           <section className="bloque" aria-labelledby="f-t">
             <h2 id="f-t">Fuentes</h2>
-            <p className="nota">Datos cargados el {new Date(d.fecha_carga).toLocaleDateString("es-ES", { dateStyle: "long" })}.</p>
+            <p className="nota">Datos cargados el {FECHA.format(new Date(d.fecha_carga))}.</p>
             <div className="fuentes">
               {d.fuentes.map((f) => (
                 <article key={f.fuente_id} id={`fuente-${f.fuente_id}`} className="fuente-ficha">
@@ -53,7 +56,7 @@ export function Fuentes() {
                   <dl>
                     <dt>Licencia</dt><dd>{f.licencia}</dd>
                     <dt>Datos de</dt><dd>{f.fecha_datos}</dd>
-                    <dt>Consultado</dt><dd>{f.fecha_consulta}</dd>
+                    <dt>Consultado</dt><dd>{fecha(f.fecha_consulta)}</dd>
                     <dt>Cómo se usa</dt><dd>{f.metodo}</dd>
                     <dt>Límites</dt><dd>{f.limitaciones}</dd>
                     {f.atribucion && (<><dt>Atribución</dt><dd>{f.atribucion}</dd></>)}

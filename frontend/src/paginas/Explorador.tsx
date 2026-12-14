@@ -26,6 +26,7 @@ export default function Explorador() {
 
   return (
     <div className="explorador">
+      <h1 className="visualmente-oculto">Mapa del Camino de Santiago en Galicia</h1>
       <div className="explorador-mapa">
         {tramos.data && def ? (
           <Mapa tramos={tramos.data} trazados={trazados.data} finales={finales.data} def={def} seleccionado={tramo}
@@ -79,7 +80,7 @@ function SinSeleccion() {
   const rutas = useRutas();
   return (
     <div className="panel-cuerpo">
-      <h1 className="panel-titulo">¿Dónde abrir en el Camino?</h1>
+      <h2 className="panel-titulo">¿Dónde abrir en el Camino?</h2>
       <p>
         Cada punto del mapa es un tramo de unos 300 m del Camino en Galicia. Elige uno para ver cuántos peregrinos pasan, qué
         competencia hay y un primer rango de resultados para el negocio que elijas.
@@ -117,7 +118,7 @@ function FichaPunto({ tramo, sector, alCerrar }: { tramo: number; sector: Sector
   const r = f.rutas[0];
   const t = f.tramo;
   return (
-    <div className="panel-cuerpo" aria-live="polite" aria-busy={ficha.isFetching}>
+    <div className="panel-cuerpo" aria-busy={ficha.isFetching}>
       <div className="panel-cabeza">
         <Mojon kmSantiago={r?.km_santiago ?? null} ruta={r?.nombre} lugar={t.lugar ?? "Punto del Camino"} />
         <button type="button" className="boton-texto" onClick={alCerrar}>Cerrar</button>
@@ -153,7 +154,7 @@ function FichaPunto({ tramo, sector, alCerrar }: { tramo: number; sector: Sector
         <h2 id="pv-t" className="panel-sub">{NOMBRE_SECTOR[sector]}: primer rango</h2>
         {v.data ? (
           <>
-            <p className="panel-rango"><strong>{rangoEur(v.data.rango_resultado[0], v.data.rango_resultado[1])}</strong> al año</p>
+            <p className="panel-rango" aria-live="polite"><strong>{rangoEur(v.data.rango_resultado[0], v.data.rango_resultado[1])}</strong> al año</p>
             <p className="nota">
               Con los valores de partida, del escenario pesimista al optimista (base: {eur(v.data.resultados.base.resultado)}).
               Recuperar la inversión: {v.data.rango_recuperacion_meses.every((x) => x == null) ? "no se recupera" : rangoMeses(...v.data.rango_recuperacion_meses)}.
