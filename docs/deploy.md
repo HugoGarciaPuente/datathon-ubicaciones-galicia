@@ -74,8 +74,9 @@ hacia `127.0.0.1:8090`. No hace falta cuenta y la web va tal cual: el túnel no 
 | Túnel | Instalar | Enlace | Límites conocidos |
 |---|---|---|---|
 | Cloudflare Quick Tunnel (por defecto si hay `cloudflared`) | `winget install --id Cloudflare.cloudflared` | `https://<aleatorio>.trycloudflare.com` | Solo para pruebas según Cloudflare; 200 peticiones simultáneas; sin SLA |
-| localhost.run (`-Tunel ssh`, respaldo) | Nada: usa el `ssh` de Windows | `https://<aleatorio>.lhr.life` | La dirección gratuita rota cada pocas horas; cuotas no publicadas |
+| localhost.run (`-Tunel ssh`, respaldo) | Nada: usa el `ssh` de Windows | `https://<aleatorio>.lhr.life` | La dirección gratuita rota cada pocas horas; cuotas no publicadas. En la prueba (14-12-2026) se atascó: el mapa y el simulador no cargaron en más de 40 s. Úsalo solo si no puedes instalar `cloudflared` |
 
+- Probado el 14-12-2026 con Cloudflare: mapa, simulador e informe PDF por el enlace en menos de 1 s cada uno.
 - El enlace cambia en cada arranque y muere al cerrar la ventana, suspender o apagar el equipo.
 - Cualquiera con el enlace puede usar la web y generar informes con la CPU de este equipo. Ciérralo al terminar.
 - Antes de compartirlo fuera del equipo, ten en cuenta los avisos de la sección 8 (Oficina del Peregrino).
