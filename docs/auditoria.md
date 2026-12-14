@@ -101,3 +101,21 @@ Guardados en `datos/ine/` con operación, tabla, filtros y periodo:
 
 Contraste: el padrón del fichero crudo coincide con el conector para 2025 (Santiago 100.965; Sarria 13.726;
 Arzúa 5.916), pero el INE ya publica 1-1-2026 (Santiago 101.694), que el pipeline nuevo descarga.
+
+## 8. Estado al cierre de la 2.0 (rama `release/2.0`)
+
+| Hallazgo de la auditoría | Estado |
+|---|---|
+| Flujos de peregrinos sin fuente (§3.1) | Resuelto: totales por ruta, inicio y mes de la Oficina del Peregrino en `datos/peregrinos/` con URL y fecha. El reparto por tramo se etiqueta como **Estimación** |
+| «Factibilidad» con decimales (§3.2) | Resuelto: índice 0-100 en percentiles, explicado en la ficha y en `/fuentes#modelo` |
+| Sin viabilidad económica (§3.4) | Resuelto: simulador con tres escenarios, equilibrio, recuperación, sensibilidad e informes PDF/XLSX |
+| Esri sin cuenta como mapa base | Resuelto: OpenFreeMap con atribución (sigue el riesgo de servicio sin garantía) |
+| Leaflet desde `unpkg` sin SRI | Resuelto: MapLibre empaquetado en el propio build; CSP sin orígenes externos de script |
+| REAT tratado como CC BY | Resuelto: CC BY-SA 4.0 en `/fuentes` y en el pie |
+| Sin backend, BD, tests, Docker ni CI | Resuelto: ver `README.md` y `docs/deploy.md` |
+| Camino sin km ni etapas | Resuelto: km a Santiago sobre el eje y 61 etapas de referencia situadas en él |
+| Validación del modelo | Recalculada (aperturas de prueba entre la fecha de corte y noviembre de 2026; AUC con IC 95 % por bootstrap):<br>• bar: 0,85 [0,81-0,88];<br>• restaurante: 0,89 [0,86-0,92];<br>• tienda: 0,89 [0,86-0,92];<br>• alojamiento, solo por ruta: 0,88 [0,83-0,92].<br>Línea base «solo población a 2 km»: entre 0,70 y 0,85 |
+
+Pendiente, fuera del código:
+- autorización de la Oficina del Peregrino para el uso público de sus cifras;
+- decidir qué hacer con el mapa de la versión 1 publicado en GitHub Pages (`docs/index.html` en `main`).
