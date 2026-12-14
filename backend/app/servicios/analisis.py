@@ -21,6 +21,7 @@ from app.dominio.viabilidad import (
     sensibilidad,
     simular,
 )
+from app.i18n import localizar, pct, t
 from app.repositorios import camino as repo
 
 
@@ -33,22 +34,22 @@ def _r(x: float | None, cifras: int = 2) -> float | None:
 
 
 def contexto(con: Connection, tramo_id: int, sector: Sector) -> tuple[sup.Contexto, dict[str, Any]]:
-    t = repo.tramo(con, tramo_id)
-    if t is None:
-        raise NoEncontrado(f"no existe el tramo {tramo_id}")
+    tr = repo.tramo(con, tramo_id)
+    if tr is None:
+        raise NoEncontrado(t("err.tramo", id=tramo_id))
     series = repo.series(con)
     reparto = sup.reparto_desde_conteos([f["valor"] for f in series["compostelas_mes_2025"]])
     ocup = sup.ocupacion_media_por_mes([(f["periodo"], f["valor"]) for f in series["ocupacion_albergues_galicia"]])
     etcl = series[sup.SERIE_ETCL[sector]][-4:]          # media de los cuatro últimos trimestres publicados
     if not etcl:
-        raise LookupError(f"falta la serie de coste laboral {sup.SERIE_ETCL[sector]}: recarga los datos")
+        raise LookupError(t("err.serie", serie=sup.SERIE_ETCL[sector]))
     coste_laboral = sum(f["valor"] for f in etcl) / len(etcl)
     comp = {f["clave"]: f for f in repo.competencia(con, tramo_id)}
     clave = "alojamiento:albergue" if sector is Sector.ALBERGUE else sector.value
     c = comp.get(clave, {})
     ctx = sup.Contexto(
         sector=sector,
-        peregrinos_anuales=float(t["peregrinos_anuales"]),
+        peregrinos_anuales=float(tr["peregrinos_anuales"]),
         reparto_mensual=reparto,
         ocupacion_albergues=ocup,
         coste_laboral_mes=coste_laboral,
@@ -65,8 +66,7 @@ def contexto(con: Connection, tramo_id: int, sector: Sector) -> tuple[sup.Contex
             "compras_pct": series[f"compras_pct_{cnae}"][0]["valor"],
             "fuente_id": "ine-eee", "periodo": "2024",
         }
-    return ctx, {"tramo": t, "competencia": comp, "referencia_sector": referencia, "periodo_etcl":
-                 f"{etcl[0]['periodo']} a {etcl[-1]['periodo']}"}
+    return ctx, {"tramo": tr, "competencia": comp, "referencia_sector": referencia}
 
 
 def _resultado(r: Resultado) -> dict[str, Any]:
@@ -93,21 +93,18 @@ def avisos(ctx: sup.Contexto, base: Resultado, finales: list[sup.Supuesto]) -> l
     out = []
     origen = {x.clave: x.origen for x in finales}
     if ctx.peregrinos_anuales <= 0:
-        out.append("Este tramo es una variante sin flujo de peregrinos asignado: la demanda peregrina es cero en el modelo, "
-                   "no necesariamente en la realidad.")
+        out.append(t("aviso.sin_flujo"))
     if base.limitado_por_demanda:
-        out.append("En algún mes la ocupación supuesta necesitaría más peregrinos de los que pasan: se ha limitado.")
+        out.append(t("aviso.limitado"))
     if base.equilibrio_ocupacion is not None and base.equilibrio_ocupacion > 1:
-        out.append("Ni con el albergue lleno todos los meses abiertos se cubrirían los costes: revisa precio, plazas o costes.")
+        out.append(t("aviso.ni_lleno"))
     if base.pernoctan_pct_de_los_que_pasan and base.pernoctan_pct_de_los_que_pasan > 0.15:
-        out.append(f"El albergue alojaría al {base.pernoctan_pct_de_los_que_pasan:.0%} de los peregrinos que pasan. "
-                   "Fuera de un final de etapa es mucho.")
+        out.append(t("aviso.pernoctan", pct=pct(base.pernoctan_pct_de_los_que_pasan)))
     sin_tocar = [x.etiqueta for x in finales if x.origen == "supuesto"]
     if sin_tocar:
-        out.append("Siguen con el valor por defecto: " + ", ".join(sin_tocar).lower() + ". Sustitúyelos por los de tu proyecto.")
+        out.append(t("aviso.por_defecto", lista=", ".join(sin_tocar).lower()))
     if origen.get("coste_empleado_mes") == "oficial":
-        out.append("El coste por persona es la media nacional del sector e incluye tiempo parcial: a jornada completa "
-                   "suele ser mayor.")
+        out.append(t("aviso.coste_parcial"))
     return out
 
 
@@ -117,17 +114,17 @@ def analizar(con: Connection, tramo_id: int, sector: Sector, cambios: dict[str, 
     supuestos, finales = sup.resolver(ctx, cambios)
     esc = escenarios or ESCENARIOS_POR_DEFECTO
     if set(esc) != {"pesimista", "base", "optimista"}:
-        raise ValueError("los escenarios deben ser pesimista, base y optimista")
+        raise ValueError(t("err.escenarios"))
     resultados = {k: simular(supuestos, a) for k, a in esc.items()}
     base = resultados["base"]
     sens = sensibilidad(supuestos, variacion)
     rutas = repo.tramo_rutas(con, tramo_id)
-    t = extra["tramo"]
+    tr = extra["tramo"]
     return {
-        "tramo": {"tramo_id": tramo_id, "lugar": t["lugar"], "municipio": t["municipio"], "municipio_ine": t["municipio_ine"],
-                  "provincia": t["provincia"], "lon": t["lon"], "lat": t["lat"], "flujo_asignado": t["flujo_asignado"],
-                  "rutas": rutas,
-                  "peregrinos_dia_pico": _r(sup.pico_diario(t["peregrinos_anuales"], ctx.reparto_mensual))},
+        "tramo": {"tramo_id": tramo_id, "lugar": tr["lugar"], "municipio": tr["municipio"],
+                  "municipio_ine": tr["municipio_ine"], "provincia": tr["provincia"], "lon": tr["lon"], "lat": tr["lat"],
+                  "flujo_asignado": tr["flujo_asignado"], "rutas": localizar(rutas),
+                  "peregrinos_dia_pico": _r(sup.pico_diario(tr["peregrinos_anuales"], ctx.reparto_mensual))},
         "sector": sector.value,
         "supuestos": [asdict(x) for x in finales],
         "escenarios": {k: asdict(a) for k, a in esc.items()},
@@ -141,6 +138,5 @@ def analizar(con: Connection, tramo_id: int, sector: Sector, cambios: dict[str, 
         "competencia": {"a_300m": ctx.competidores_300m, "plazas_albergue_1km": ctx.plazas_albergue_1km},
         "referencia_sector": extra["referencia_sector"],
         "avisos": avisos(ctx, base, finales),
-        "aviso_legal": "Simulación orientativa con datos públicos y supuestos editables. No es asesoramiento financiero "
-                       "ni sustituye un plan de negocio.",
+        "aviso_legal": t("aviso.legal"),
     }

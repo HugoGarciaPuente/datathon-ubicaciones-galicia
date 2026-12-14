@@ -14,6 +14,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.api import fuentes, informes, lugares, rutas, viabilidad
 from app.config import Ajustes, ajustes
 from app.db import crear_pool
+from app.i18n import fijar, t
 
 log = logging.getLogger("camino")
 
@@ -51,9 +52,10 @@ def crear_app(a: Ajustes | None = None) -> FastAPI:
         app.state.pool.close()
 
     app = FastAPI(
-        title="Camino: viabilidad de negocios",
+        title="O camiño das oportunidades",
         version="2.0.0",
-        summary="Demanda, oferta y viabilidad de negocios a lo largo del Camino de Santiago en Galicia.",
+        summary="Demanda, oferta y viabilidad de negocios a lo largo del Camino de Santiago en Galicia. Todas las rutas "
+                "aceptan ?lang=es|gl|en para los textos.",
         lifespan=lifespan,
         docs_url="/api/docs",
         redoc_url=None,
@@ -67,6 +69,8 @@ def crear_app(a: Ajustes | None = None) -> FastAPI:
 
     @app.middleware("http")
     async def seguridad(request: Request, call_next):
+        # idioma de la petición (?lang=es|gl|en): lo leen el dominio, los errores y los informes
+        fijar(request.query_params.get("lang"))
         respuesta = await call_next(request)
         for k, v in CABECERAS_SEGURIDAD.items():
             respuesta.headers.setdefault(k, v)
@@ -83,21 +87,25 @@ def crear_app(a: Ajustes | None = None) -> FastAPI:
     @app.exception_handler(StarletteHTTPException)
     async def http_error(_: Request, e: StarletteHTTPException):
         return error(e.status_code, str(e.detail))
+    # los manejadores fijan el idioma otra vez: el de los 500 corre fuera del middleware
 
     @app.exception_handler(RequestValidationError)
-    async def validacion(_: Request, e: RequestValidationError):
+    async def validacion(request: Request, e: RequestValidationError):
+        fijar(request.query_params.get("lang"))
         detalles = [{"campo": ".".join(str(x) for x in err["loc"][1:]), "mensaje": err["msg"]} for err in e.errors()]
-        return error(422, "Algún dato de la petición no es válido.", detalles)
+        return error(422, t("err.validacion"), detalles)
 
     @app.exception_handler(OperationalError)
-    async def bd_caida(_: Request, e: OperationalError):
+    async def bd_caida(request: Request, e: OperationalError):
+        fijar(request.query_params.get("lang"))
         log.error("base de datos no disponible: %s", e)
-        return error(503, "La base de datos no está disponible. Inténtalo de nuevo en un momento.")
+        return error(503, t("err.bd"))
 
     @app.exception_handler(Exception)
-    async def inesperado(_: Request, e: Exception):
+    async def inesperado(request: Request, e: Exception):
+        fijar(request.query_params.get("lang"))
         log.exception("error no controlado")
-        return error(500, "Error interno.")
+        return error(500, t("err.interno"))
 
     for r in (rutas.router, lugares.router, viabilidad.router, informes.router, fuentes.router):
         app.include_router(r)

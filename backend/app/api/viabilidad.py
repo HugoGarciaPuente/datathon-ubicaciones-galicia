@@ -7,6 +7,7 @@ from app.api.esquemas import PeticionComparar, PeticionViabilidad
 from app.db import Con
 from app.dominio import supuestos as sup
 from app.dominio.viabilidad import AjusteEscenario, Sector
+from app.i18n import t
 from app.servicios import analisis
 
 router = APIRouter(prefix="/api/v1", tags=["viabilidad"])
@@ -33,19 +34,18 @@ def viabilidad(con: Con, p: PeticionViabilidad) -> dict[str, Any]:
 def comparar(con: Con, p: PeticionComparar) -> dict[str, Any]:
     """Mismo negocio y mismos supuestos editados en varios puntos: lo que cambia es la demanda y la competencia."""
     if len(set(p.tramos)) != len(p.tramos):
-        raise HTTPException(422, "los tramos a comparar deben ser distintos")
+        raise HTTPException(422, t("err.tramos_distintos"))
     # Los supuestos que dependen del punto (peregrinos, captura repartida) no se copian de un punto a otro
     comunes = {k: v for k, v in p.supuestos.items() if k not in sup.SUPUESTOS_DEL_PUNTO}
     return {"sector": p.sector.value, "supuestos_comunes": comunes, "puntos": [
-        ejecutar(con, PeticionViabilidad(tramo_id=t, sector=p.sector, supuestos=comunes, escenarios=p.escenarios))
-        for t in p.tramos]}
+        ejecutar(con, PeticionViabilidad(tramo_id=tramo, sector=p.sector, supuestos=comunes, escenarios=p.escenarios))
+        for tramo in p.tramos]}
 
 
 @router.get("/sectores")
 def sectores() -> list[dict[str, Any]]:
-    return [{"sector": s.value, "nombre": {"albergue": "Albergue", "bar": "Bar o cafetería", "restaurante": "Restaurante",
-                                           "tienda": "Tienda de alimentación"}[s.value],
-             "unidad": "plaza-noche" if s is Sector.ALBERGUE else "cliente",
+    return [{"sector": s.value, "nombre": t(f"sector.{s.value}"),
+             "unidad": t("sector.unidad.albergue" if s is Sector.ALBERGUE else "sector.unidad.otro"),
              "captura_sector": sup.DEFECTOS[s].captura_sector or None} for s in Sector]
 
 

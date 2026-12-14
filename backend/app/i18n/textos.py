@@ -1,0 +1,510 @@
+"""Textos de la API en español, gallego e inglés. Cada clave tiene los tres idiomas y los mismos marcadores
+`{nombre}` en los tres: lo comprueba `tests/test_i18n.py`.
+
+Gallego según la norma de la RAG (prazas, custos, aluguer, Camiño). Inglés británico (licence, labour), como el
+formato de cifras `en-GB` del frontend.
+"""
+from __future__ import annotations
+
+T = dict[str, str]
+
+MESES: dict[str, tuple[str, ...]] = {
+    "es": ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"),
+    "gl": ("xan", "feb", "mar", "abr", "mai", "xuñ", "xul", "ago", "set", "out", "nov", "dec"),
+    "en": ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
+}
+
+NOMBRES_RUTA: dict[str, T] = {
+    "frances": {"es": "Camino Francés", "gl": "Camiño Francés", "en": "French Way"},
+    "portugues": {"es": "Camino Portugués", "gl": "Camiño Portugués", "en": "Portuguese Way"},
+    "portugues-costa": {"es": "Camino Portugués da Costa", "gl": "Camiño Portugués da Costa",
+                        "en": "Portuguese Coastal Way"},
+    "norte": {"es": "Camino del Norte", "gl": "Camiño do Norte", "en": "Northern Way"},
+    "primitivo": {"es": "Camino Primitivo", "gl": "Camiño Primitivo", "en": "Primitive Way"},
+    "ingles": {"es": "Camino Inglés", "gl": "Camiño Inglés", "en": "English Way"},
+    "sanabres": {"es": "Vía de la Plata - Sanabrés", "gl": "Vía da Prata - Sanabrés",
+                 "en": "Vía de la Plata (Sanabrés Way)"},
+    "invierno": {"es": "Camino de Invierno", "gl": "Camiño de Inverno", "en": "Winter Way"},
+    "fisterra-muxia": {"es": "Fisterra-Muxía", "gl": "Fisterra-Muxía", "en": "Fisterra-Muxía Way"},
+}
+
+# Etiquetas que llegan con los datos cargados (métricas del modelo, lugares del flujo). En español se dejan tal cual.
+TRADUCCION_DATOS: dict[str, T] = {
+    "Alojamiento": {"gl": "Aloxamento", "en": "Accommodation"},
+    "Bar / cafetería": {"gl": "Bar / cafetaría", "en": "Bar / café"},
+    "Restaurante": {"gl": "Restaurante", "en": "Restaurant"},
+    "Tienda de alimentación": {"gl": "Tenda de alimentación", "en": "Grocery shop"},
+    "Score": {"gl": "Puntuación do modelo", "en": "Model score"},
+    "Solo peregrinos": {"gl": "Só peregrinos", "en": "Pilgrims only"},
+    "Solo población a 2 km": {"gl": "Só poboación a 2 km", "en": "Population within 2 km only"},
+    "Solo oferta esperada (λ)": {"gl": "Só oferta esperada (λ)", "en": "Expected supply only (λ)"},
+    "Hueco a 5 km": {"gl": "Oco a 5 km", "en": "Gap within 5 km"},
+    "Negocios ya en el punto": {"gl": "Negocios xa no punto", "en": "Businesses already at the spot"},
+    "Oferta esperada (log λ)": {"gl": "Oferta esperada (log λ)", "en": "Expected supply (log λ)"},
+    "Distancia al más cercano (log)": {"gl": "Distancia ao máis próximo (log)", "en": "Distance to the nearest (log)"},
+    "Entrada en Galicia (resto de la ruta)": {"gl": "Entrada en Galicia (resto da ruta)",
+                                              "en": "Entry into Galicia (rest of the route)"},
+}
+
+TEXTOS: dict[str, T] = {
+    # ------------------------------------------------------------------ comunes
+    "comun.mas_de_10_anios": {"es": "más de 10 años", "gl": "máis de 10 anos", "en": "more than 10 years"},
+    "comun.n_meses": {"es": "{n} meses", "gl": "{n} meses", "en": "{n} months"},
+    "comun.rango": {"es": "{a} a {b}", "gl": "{a} a {b}", "en": "{a} to {b}"},
+    "comun.tramo": {"es": "tramo {id}", "gl": "tramo {id}", "en": "segment {id}"},
+
+    # ------------------------------------------------------------------ sectores
+    "sector.albergue": {"es": "Albergue", "gl": "Albergue", "en": "Pilgrim hostel"},
+    "sector.bar": {"es": "Bar o cafetería", "gl": "Bar ou cafetaría", "en": "Bar or café"},
+    "sector.restaurante": {"es": "Restaurante", "gl": "Restaurante", "en": "Restaurant"},
+    "sector.tienda": {"es": "Tienda de alimentación", "gl": "Tenda de alimentación", "en": "Grocery shop"},
+    "sector.un.albergue": {"es": "un albergue", "gl": "un albergue", "en": "a pilgrim hostel"},
+    "sector.un.bar": {"es": "un bar", "gl": "un bar", "en": "a bar"},
+    "sector.un.restaurante": {"es": "un restaurante", "gl": "un restaurante", "en": "a restaurant"},
+    "sector.un.tienda": {"es": "una tienda de alimentación", "gl": "unha tenda de alimentación",
+                         "en": "a grocery shop"},
+    "sector.unidad.albergue": {"es": "plaza-noche", "gl": "praza-noite", "en": "bed-night"},
+    "sector.unidad.otro": {"es": "cliente", "gl": "cliente", "en": "customer"},
+
+    # ------------------------------------------------------------------ supuestos: etiquetas y notas
+    "sup.peregrinos_anuales": {"es": "Peregrinos que pasan al año", "gl": "Peregrinos que pasan ao ano",
+                               "en": "Pilgrims passing per year"},
+    "sup.peregrinos_anuales.nota": {
+        "es": "Compostelas de 2025 de los inicios oficiales que quedan aguas arriba de este punto. Es un mínimo: "
+              "no cuenta a quien no pide la compostela.",
+        "gl": "Compostelas de 2025 dos inicios oficiais que quedan augas arriba deste punto. É un mínimo: "
+              "non conta a quen non pide a compostela.",
+        "en": "2025 Compostela certificates from the official starting points upstream of this spot. It is a "
+              "minimum: walkers who do not ask for the Compostela are not counted."},
+    "sup.reparto_mensual": {"es": "Reparto de los peregrinos por mes", "gl": "Reparto dos peregrinos por mes",
+                            "en": "Pilgrims by month"},
+    "sup.reparto_mensual.nota": {"es": "Compostelas entregadas cada mes de 2025.",
+                                 "gl": "Compostelas entregadas cada mes de 2025.",
+                                 "en": "Compostela certificates issued each month in 2025."},
+    "sup.plazas": {"es": "Plazas", "gl": "Prazas", "en": "Beds"},
+    "sup.ocupacion_mensual": {"es": "Ocupación de referencia por mes", "gl": "Ocupación de referencia por mes",
+                              "en": "Reference occupancy by month"},
+    "sup.ocupacion_mensual.nota": {
+        "es": "Media de los albergues de Galicia en ese mes (INE, últimos tres años).",
+        "gl": "Media dos albergues de Galicia nese mes (INE, últimos tres anos).",
+        "en": "Average of Galician hostels in that month (INE, last three years)."},
+    "sup.factor_ocupacion": {"es": "Ocupación frente a la media gallega", "gl": "Ocupación fronte á media galega",
+                             "en": "Occupancy against the Galician average"},
+    "sup.factor_ocupacion.nota": {
+        "es": "1 = como la media de Galicia; 1,5 = un 50 % más llena. Un albergue en final de etapa suele superar "
+              "la media.",
+        "gl": "1 = como a media de Galicia; 1,5 = un 50 % máis chea. Un albergue en final de etapa adoita superar "
+              "a media.",
+        "en": "1 = the Galician average; 1.5 = 50% fuller. A hostel at the end of a stage usually beats the "
+              "average."},
+    "sup.captura_pct": {"es": "Peregrinos que entran", "gl": "Peregrinos que entran", "en": "Pilgrims who stop"},
+    # la captura del sector se reparte entre los negocios a 300 m o menos y el nuevo: ninguno, uno o varios
+    "sup.captura_pct.nota.0": {
+        "es": "Supone que el {pct} de los peregrinos compra en {articulo} al pasar. No hay otro a 300 m o menos: "
+              "esa clientela sería toda del nuevo.",
+        "gl": "Supón que o {pct} dos peregrinos compra en {articulo} ao pasar. Non hai outro a 300 m ou menos: esa "
+              "clientela sería toda do novo.",
+        "en": "Assumes {pct} of pilgrims buy something at {articulo} as they pass. There is no other within 300 m, "
+              "so all those customers would go to the new one."},
+    "sup.captura_pct.nota.1": {
+        "es": "Supone que el {pct} de los peregrinos compra en {articulo} al pasar y que se reparten entre el que ya "
+              "hay a 300 m o menos y el nuevo.",
+        "gl": "Supón que o {pct} dos peregrinos compra en {articulo} ao pasar e que se reparten entre o que xa hai "
+              "a 300 m ou menos e o novo.",
+        "en": "Assumes {pct} of pilgrims buy something at {articulo} as they pass, shared between the one already "
+              "within 300 m and the new one."},
+    "sup.captura_pct.nota.n": {
+        "es": "Supone que el {pct} de los peregrinos compra en {articulo} al pasar y que se reparten entre los {n} "
+              "que ya hay a 300 m o menos y el nuevo.",
+        "gl": "Supón que o {pct} dos peregrinos compra en {articulo} ao pasar e que se reparten entre os {n} que xa "
+              "hai a 300 m ou menos e o novo.",
+        "en": "Assumes {pct} of pilgrims buy something at {articulo} as they pass, shared between the {n} already "
+              "within 300 m and the new one."},
+    "sup.clientes_locales_dia": {"es": "Clientes locales al día", "gl": "Clientes locais ao día",
+                                 "en": "Local customers per day"},
+    "sup.clientes_locales_dia.nota": {
+        "es": "Vecinos y visitantes que no son peregrinos. Depende del pueblo: cámbialo.",
+        "gl": "Veciñanza e visitantes que non son peregrinos. Depende da vila: cámbiao.",
+        "en": "Residents and visitors who are not pilgrims. It depends on the village: change it."},
+    "sup.ticket_medio": {"es": "Ticket medio", "gl": "Tique medio", "en": "Average spend"},
+    "sup.ticket_medio.albergue": {"es": "Precio por plaza", "gl": "Prezo por praza", "en": "Price per bed"},
+    "sup.ticket_medio.nota.albergue": {
+        "es": "Precio por plaza y noche. Referencias: 10 € en la red pública de la Xunta; 13-22 € de gasto por noche "
+              "en albergues del Camino Francés en Castilla y León (2025).",
+        "gl": "Prezo por praza e noite. Referencias: 10 € na rede pública da Xunta; 13-22 € de gasto por noite en "
+              "albergues do Camiño Francés en Castela e León (2025).",
+        "en": "Price per bed per night. References: €10 in the Xunta's public network; €13-22 spent per night in "
+              "French Way hostels in Castile and León (2025)."},
+    "sup.ticket_medio.nota.bar": {
+        "es": "Gasto por visita. Referencia: unos 50 € al día por peregrino, el 61 % en comida y bebida.",
+        "gl": "Gasto por visita. Referencia: uns 50 € ao día por peregrino, o 61 % en comida e bebida.",
+        "en": "Spend per visit. Reference: about €50 a day per pilgrim, 61% of it on food and drink."},
+    "sup.ticket_medio.nota.restaurante": {
+        "es": "Gasto por comensal (menú del peregrino y carta).",
+        "gl": "Gasto por comensal (menú do peregrino e carta).",
+        "en": "Spend per diner (pilgrim menu and à la carte)."},
+    "sup.ticket_medio.nota.tienda": {
+        "es": "Compra media (agua, fruta, avituallamiento).",
+        "gl": "Compra media (auga, froita, avituallamento).",
+        "en": "Average basket (water, fruit, snacks for the walk)."},
+    "sup.meses_abiertos": {"es": "Meses abiertos", "gl": "Meses abertos", "en": "Months open"},
+    "sup.meses_abiertos.nota.albergue": {"es": "Muchos albergues privados cierran en invierno.",
+                                         "gl": "Moitos albergues privados pechan no inverno.",
+                                         "en": "Many private hostels close in winter."},
+    "sup.coste_variable_pct": {"es": "Coste variable", "gl": "Custo variable", "en": "Variable cost"},
+    "sup.coste_variable_pct.nota": {"es": "Mercancía, materias primas, lavandería, comisiones de reserva.",
+                                    "gl": "Mercadoría, materias primas, lavandaría, comisións de reserva.",
+                                    "en": "Stock, raw materials, laundry, booking commissions."},
+    "sup.empleados": {"es": "Personas trabajando (incluido el titular)",
+                      "gl": "Persoas traballando (incluída a persoa titular)",
+                      "en": "People working (owner included)"},
+    "sup.coste_empleado_mes": {"es": "Coste por persona y mes", "gl": "Custo por persoa e mes",
+                               "en": "Cost per person per month"},
+    "sup.coste_empleado_mes.nota": {
+        "es": "Coste laboral medio del sector en España (salario y cotizaciones), media de los cuatro últimos "
+              "trimestres. Incluye contratos a tiempo parcial.",
+        "gl": "Custo laboral medio do sector en España (salario e cotizacións), media dos catro últimos "
+              "trimestres. Inclúe contratos a tempo parcial.",
+        "en": "Average labour cost for the sector in Spain (wages and social security), mean of the last four "
+              "quarters. Includes part-time contracts."},
+    "sup.alquiler_mes": {"es": "Alquiler", "gl": "Aluguer", "en": "Rent"},
+    "sup.otros_fijos_mes": {"es": "Otros costes fijos", "gl": "Outros custos fixos", "en": "Other fixed costs"},
+    "sup.otros_fijos_mes.nota": {"es": "Suministros, seguros, gestoría, licencias, mantenimiento.",
+                                 "gl": "Subministracións, seguros, xestoría, licenzas, mantemento.",
+                                 "en": "Utilities, insurance, accountant, licences, maintenance."},
+    "sup.inversion_inicial": {"es": "Inversión inicial", "gl": "Investimento inicial", "en": "Initial investment"},
+    "sup.inversion_inicial.nota": {"es": "Obra, equipamiento, licencias y fondo de maniobra.",
+                                   "gl": "Obra, equipamento, licenzas e fondo de manobra.",
+                                   "en": "Building work, equipment, licences and working capital."},
+
+    # ------------------------------------------------------------------ unidades (la clave es el código estable)
+    "unidad.peregrinos": {"es": "peregrinos", "gl": "peregrinos", "en": "pilgrims"},
+    "unidad.proporción": {"es": "proporción", "gl": "proporción", "en": "share"},
+    "unidad.plazas": {"es": "plazas", "gl": "prazas", "en": "beds"},
+    "unidad.proporción de plazas": {"es": "proporción de plazas", "gl": "proporción de prazas",
+                                    "en": "share of beds"},
+    "unidad.veces": {"es": "veces", "gl": "veces", "en": "times"},
+    "unidad.proporción de los que pasan": {"es": "proporción de los que pasan", "gl": "proporción dos que pasan",
+                                           "en": "share of those passing"},
+    "unidad.clientes/día": {"es": "clientes/día", "gl": "clientes/día", "en": "customers/day"},
+    "unidad.€": {"es": "€", "gl": "€", "en": "€"},
+    "unidad.mes": {"es": "mes", "gl": "mes", "en": "month"},
+    "unidad.proporción de las ventas": {"es": "proporción de las ventas", "gl": "proporción das vendas",
+                                        "en": "share of sales"},
+    "unidad.personas": {"es": "personas", "gl": "persoas", "en": "people"},
+    "unidad.€/mes": {"es": "€/mes", "gl": "€/mes", "en": "€/month"},
+
+    # ------------------------------------------------------------------ sensibilidad
+    "sens.ticket_medio": {"es": "Ticket medio", "gl": "Tique medio", "en": "Average spend"},
+    "sens.ticket_medio.albergue": {"es": "Precio por plaza", "gl": "Prezo por praza", "en": "Price per bed"},
+    "sens.coste_variable_pct": {"es": "Coste variable (% de ventas)", "gl": "Custo variable (% das vendas)",
+                                "en": "Variable cost (% of sales)"},
+    "sens.personal": {"es": "Coste de personal", "gl": "Custo de persoal", "en": "Staff cost"},
+    "sens.alquiler_mes": {"es": "Alquiler", "gl": "Aluguer", "en": "Rent"},
+    "sens.otros_fijos_mes": {"es": "Otros costes fijos", "gl": "Outros custos fixos", "en": "Other fixed costs"},
+    "sens.ocupacion": {"es": "Ocupación", "gl": "Ocupación", "en": "Occupancy"},
+    "sens.peregrinos_anuales": {"es": "Peregrinos que pasan", "gl": "Peregrinos que pasan", "en": "Pilgrims passing"},
+    "sens.peregrinos_captados": {"es": "Peregrinos captados (pasan × captura)",
+                                 "gl": "Peregrinos captados (pasan × captación)",
+                                 "en": "Pilgrims won (passing × capture rate)"},
+    "sens.clientes_locales_dia": {"es": "Clientes locales", "gl": "Clientes locais", "en": "Local customers"},
+
+    # ------------------------------------------------------------------ avisos del análisis
+    "aviso.sin_flujo": {
+        "es": "Este tramo es una variante sin flujo de peregrinos asignado: la demanda peregrina es cero en el "
+              "modelo, no necesariamente en la realidad.",
+        "gl": "Este tramo é unha variante sen fluxo de peregrinos asignado: a demanda peregrina é cero no modelo, "
+              "non necesariamente na realidade.",
+        "en": "This segment is a variant with no pilgrim flow assigned: pilgrim demand is zero in the model, not "
+              "necessarily in reality."},
+    "aviso.limitado": {
+        "es": "En algún mes la ocupación supuesta necesitaría más peregrinos de los que pasan: se ha limitado.",
+        "gl": "Nalgún mes a ocupación suposta necesitaría máis peregrinos dos que pasan: limitouse.",
+        "en": "In some months the assumed occupancy would need more pilgrims than pass by, so it has been capped."},
+    "aviso.ni_lleno": {
+        "es": "Ni con el albergue lleno todos los meses abiertos se cubrirían los costes: revisa precio, plazas o "
+              "costes.",
+        "gl": "Nin co albergue cheo todos os meses abertos se cubrirían os custos: revisa prezo, prazas ou custos.",
+        "en": "Even with the hostel full every month it is open, costs would not be covered: check the price, beds "
+              "or costs."},
+    "aviso.pernoctan": {
+        "es": "El albergue alojaría al {pct} de los peregrinos que pasan. Fuera de un final de etapa es mucho.",
+        "gl": "O albergue aloxaría o {pct} dos peregrinos que pasan. Fóra dun final de etapa é moito.",
+        "en": "The hostel would house {pct} of the pilgrims passing by. Away from the end of a stage, that is a "
+              "lot."},
+    "aviso.por_defecto": {
+        "es": "Siguen con el valor por defecto: {lista}. Sustitúyelos por los de tu proyecto.",
+        "gl": "Seguen co valor por defecto: {lista}. Substitúeos polos do teu proxecto.",
+        "en": "Still at their default value: {lista}. Replace them with your project's figures."},
+    "aviso.coste_parcial": {
+        "es": "El coste por persona es la media nacional del sector e incluye tiempo parcial: a jornada completa "
+              "suele ser mayor.",
+        "gl": "O custo por persoa é a media estatal do sector e inclúe tempo parcial: a xornada completa adoita ser "
+              "maior.",
+        "en": "Cost per person is the national average for the sector and includes part-time work: full-time it is "
+              "usually higher."},
+    "aviso.legal": {
+        "es": "Simulación orientativa con datos públicos y supuestos editables. No es asesoramiento financiero ni "
+              "sustituye un plan de negocio.",
+        "gl": "Simulación orientativa con datos públicos e supostos editables. Non é asesoramento financeiro nin "
+              "substitúe un plan de negocio.",
+        "en": "An indicative simulation based on public data and editable assumptions. It is not financial advice "
+              "and does not replace a business plan."},
+
+    # ------------------------------------------------------------------ notas del mapa
+    "mapa.nota.negocios": {"es": "a 300 m o menos del tramo", "gl": "a 300 m ou menos do tramo",
+                           "en": "within 300 m of the segment"},
+    "mapa.nota.indice": {"es": "percentil 0-100 en el Camino (modelo)", "gl": "percentil 0-100 no Camiño (modelo)",
+                         "en": "percentile 0-100 along the Way (model)"},
+    "mapa.nota.peregrinos": {"es": "estimación anual (compostelas 2025, mínimo)",
+                             "gl": "estimación anual (compostelas 2025, mínimo)",
+                             "en": "annual estimate (2025 Compostelas, minimum)"},
+
+    # ------------------------------------------------------------------ errores
+    "err.supuesto_desconocido": {"es": "supuesto desconocido: {clave}", "gl": "suposto descoñecido: {clave}",
+                                 "en": "unknown assumption: {clave}"},
+    "err.dato_oficial": {"es": "«{etiqueta}» es un dato oficial y no se puede cambiar",
+                         "gl": "«{etiqueta}» é un dato oficial e non se pode cambiar",
+                         "en": "“{etiqueta}” is official data and cannot be changed"},
+    "err.numero": {"es": "«{etiqueta}» debe ser un número", "gl": "«{etiqueta}» debe ser un número",
+                   "en": "“{etiqueta}” must be a number"},
+    "err.entre": {"es": "«{etiqueta}» debe estar entre {min} y {max}",
+                  "gl": "«{etiqueta}» debe estar entre {min} e {max}",
+                  "en": "“{etiqueta}” must be between {min} and {max}"},
+    "err.minimo": {"es": "«{etiqueta}» debe ser mayor o igual que {min}",
+                   "gl": "«{etiqueta}» debe ser maior ou igual que {min}",
+                   "en": "“{etiqueta}” must be at least {min}"},
+    "err.entero": {"es": "«{etiqueta}» debe ser un número entero", "gl": "«{etiqueta}» debe ser un número enteiro",
+                   "en": "“{etiqueta}” must be a whole number"},
+    "err.meses_12": {"es": "«{etiqueta}» necesita 12 valores verdadero/falso",
+                     "gl": "«{etiqueta}» necesita 12 valores verdadeiro/falso",
+                     "en": "“{etiqueta}” needs 12 true/false values"},
+    "err.abrir_un_mes": {"es": "el negocio debe abrir al menos un mes", "gl": "o negocio debe abrir polo menos un mes",
+                         "en": "the business must open for at least one month"},
+    "err.escenarios": {"es": "los escenarios deben ser pesimista, base y optimista",
+                       "gl": "os escenarios deben ser pesimista, base e optimista",
+                       "en": "the scenarios must be pesimista, base and optimista"},
+    "err.tramo": {"es": "no existe el tramo {id}", "gl": "non existe o tramo {id}", "en": "segment {id} does not exist"},
+    "err.municipio": {"es": "no existe el municipio {ine}", "gl": "non existe o concello {ine}",
+                      "en": "municipality {ine} does not exist"},
+    "err.ruta": {"es": "no existe la ruta «{ruta}»", "gl": "non existe a ruta «{ruta}»",
+                 "en": "route “{ruta}” does not exist"},
+    "err.lejos": {"es": "ese punto está a más de 3 km del Camino", "gl": "ese punto está a máis de 3 km do Camiño",
+                  "en": "that point is more than 3 km from the Way"},
+    "err.tramos_distintos": {"es": "los tramos a comparar deben ser distintos",
+                             "gl": "os tramos que se comparan deben ser distintos",
+                             "en": "the segments to compare must be different"},
+    "err.serie": {"es": "falta la serie de coste laboral {serie}: recarga los datos",
+                  "gl": "falta a serie de custo laboral {serie}: recarga os datos",
+                  "en": "the labour cost series {serie} is missing: reload the data"},
+    "err.validacion": {"es": "Algún dato de la petición no es válido.", "gl": "Algún dato da petición non é válido.",
+                       "en": "Some data in the request is not valid."},
+    "err.bd": {"es": "La base de datos no está disponible. Inténtalo de nuevo en un momento.",
+               "gl": "A base de datos non está dispoñible. Téntao de novo nun momento.",
+               "en": "The database is not available. Try again in a moment."},
+    "err.interno": {"es": "Error interno.", "gl": "Erro interno.", "en": "Internal error."},
+
+    # ------------------------------------------------------------------ origen de cada supuesto
+    "origen.oficial": {"es": "Dato oficial", "gl": "Dato oficial", "en": "Official data"},
+    "origen.modelo": {"es": "Estimación", "gl": "Estimación", "en": "Estimate"},
+    "origen.supuesto": {"es": "Supuesto", "gl": "Suposto", "en": "Assumption"},
+    "origen.usuario": {"es": "Tuyo", "gl": "Teu", "en": "Yours"},
+    "origen.largo.oficial": {"es": "Dato oficial", "gl": "Dato oficial", "en": "Official data"},
+    "origen.largo.modelo": {"es": "Estimación del modelo", "gl": "Estimación do modelo", "en": "Model estimate"},
+    "origen.largo.supuesto": {"es": "Supuesto (cámbialo)", "gl": "Suposto (cámbiao)", "en": "Assumption (change it)"},
+    "origen.largo.usuario": {"es": "Cambiado por el usuario", "gl": "Cambiado pola persoa usuaria",
+                             "en": "Changed by the user"},
+
+    # ------------------------------------------------------------------ escenarios
+    "esc.pesimista": {"es": "Pesimista", "gl": "Pesimista", "en": "Pessimistic"},
+    "esc.base": {"es": "Base", "gl": "Base", "en": "Base"},
+    "esc.optimista": {"es": "Optimista", "gl": "Optimista", "en": "Optimistic"},
+
+    # ------------------------------------------------------------------ informe PDF
+    "pdf.titulo": {"es": "Viabilidad de {sector} en {lugar}", "gl": "Viabilidade de {sector} en {lugar}",
+                   "en": "Viability of {sector} in {lugar}"},
+    "pdf.asunto": {"es": "Informe de viabilidad", "gl": "Informe de viabilidade", "en": "Viability report"},
+    "pdf.pie": {"es": "Viabilidad de {sector} en {lugar}. Generado el {fecha}. No es asesoramiento financiero.",
+                "gl": "Viabilidade de {sector} en {lugar}. Xerado o {fecha}. Non é asesoramento financeiro.",
+                "en": "Viability of {sector} in {lugar}. Generated on {fecha}. Not financial advice."},
+    "pdf.pregunta": {"es": "¿Es viable {sector} en {lugar}?", "gl": "É viable {sector} en {lugar}?",
+                     "en": "Is {sector} viable in {lugar}?"},
+    "pdf.ruta_km": {"es": "{ruta}, km {km} a Santiago", "gl": "{ruta}, km {km} a Santiago",
+                    "en": "{ruta}, km {km} to Santiago"},
+    "pdf.sin_ruta": {"es": "sin ruta asignada", "gl": "sen ruta asignada", "en": "no route assigned"},
+    "pdf.res_anual": {"es": "Resultado anual antes de impuestos", "gl": "Resultado anual antes de impostos",
+                      "en": "Annual result before tax"},
+    "pdf.meses_recuperar": {"es": "Meses para recuperar la inversión", "gl": "Meses para recuperar o investimento",
+                            "en": "Months to recover the investment"},
+    "pdf.para_cubrir": {"es": "Para cubrir costes hacen falta", "gl": "Para cubrir custos fan falta",
+                        "en": "To cover costs you need"},
+    "pdf.clientes_dia": {"es": "{n} clientes al día", "gl": "{n} clientes ao día", "en": "{n} customers a day"},
+    "pdf.ocupacion": {"es": "{pct} de ocupación", "gl": "{pct} de ocupación", "en": "{pct} occupancy"},
+    "pdf.no_lleno": {"es": "No se alcanza ni con el albergue lleno", "gl": "Non se alcanza nin co albergue cheo",
+                     "en": "Not reached even with the hostel full"},
+    "pdf.base_resultado": {"es": "Escenario base: {eur}. Del pesimista al optimista.",
+                           "gl": "Escenario base: {eur}. Do pesimista ao optimista.",
+                           "en": "Base scenario: {eur}. From pessimistic to optimistic."},
+    "pdf.del_optimista": {"es": "Del optimista al pesimista, contando desde la apertura.",
+                          "gl": "Do optimista ao pesimista, contando desde a apertura.",
+                          "en": "From optimistic to pessimistic, counting from opening day."},
+    "pdf.base_plazas": {"es": "Escenario base: {n} plazas ocupadas por noche.",
+                        "gl": "Escenario base: {n} prazas ocupadas por noite.",
+                        "en": "Base scenario: {n} beds occupied per night."},
+    "pdf.base_clientes": {"es": "Escenario base: {n} clientes al día.", "gl": "Escenario base: {n} clientes ao día.",
+                          "en": "Base scenario: {n} customers a day."},
+    "pdf.el_punto": {"es": "El punto", "gl": "O punto", "en": "The location"},
+    "pdf.concepto": {"es": "Concepto", "gl": "Concepto", "en": "Item"},
+    "pdf.valor": {"es": "Valor", "gl": "Valor", "en": "Value"},
+    "pdf.origen": {"es": "Origen", "gl": "Orixe", "en": "Origin"},
+    "pdf.estimacion_minimo": {"es": "Estimación (mínimo)", "gl": "Estimación (mínimo)", "en": "Estimate (minimum)"},
+    "pdf.pico": {"es": "Peregrinos al día en el mes de más paso", "gl": "Peregrinos ao día no mes de máis paso",
+                 "en": "Pilgrims per day in the busiest month"},
+    "pdf.mismo_tipo": {"es": "Negocios del mismo tipo a 300 m o menos", "gl": "Negocios do mesmo tipo a 300 m ou menos",
+                       "en": "Businesses of the same type within 300 m"},
+    "pdf.plazas_1km": {"es": "Plazas de albergue a 1 km o menos", "gl": "Prazas de albergue a 1 km ou menos",
+                       "en": "Hostel beds within 1 km"},
+    "pdf.supuestos": {"es": "Supuestos", "gl": "Supostos", "en": "Assumptions"},
+    "pdf.supuesto": {"es": "Supuesto", "gl": "Suposto", "en": "Assumption"},
+    "pdf.nota": {"es": "Nota", "gl": "Nota", "en": "Note"},
+    "pdf.anio_tipo": {"es": "Año tipo, escenario base", "gl": "Ano tipo, escenario base",
+                      "en": "Typical year, base scenario"},
+    "pdf.anio_tipo.nota": {
+        "es": "Resultado de cada mes después de pagar personal, alquiler y otros fijos. En azul, meses con "
+              "beneficio; en rojo, con pérdida.",
+        "gl": "Resultado de cada mes despois de pagar persoal, aluguer e outros fixos. En azul, meses con "
+              "beneficio; en vermello, con perda.",
+        "en": "Result for each month after paying staff, rent and other fixed costs. Blue: months in profit; red: "
+              "months at a loss."},
+    "pdf.ventas": {"es": "Ventas", "gl": "Vendas", "en": "Sales"},
+    "pdf.resultado": {"es": "Resultado", "gl": "Resultado", "en": "Result"},
+    "pdf.miles": {"es": "Miles de euros.", "gl": "Miles de euros.", "en": "Thousands of euros."},
+    "pdf.escenarios": {"es": "Escenarios", "gl": "Escenarios", "en": "Scenarios"},
+    "pdf.escenario": {"es": "Escenario", "gl": "Escenario", "en": "Scenario"},
+    "pdf.demanda": {"es": "Demanda", "gl": "Demanda", "en": "Demand"},
+    "pdf.ticket": {"es": "Ticket", "gl": "Tique", "en": "Spend"},
+    "pdf.costes": {"es": "Costes", "gl": "Custos", "en": "Costs"},
+    "pdf.recuperacion": {"es": "Recuperación", "gl": "Recuperación", "en": "Payback"},
+    "pdf.pesa_mas": {"es": "Qué variable pesa más", "gl": "Que variable pesa máis", "en": "Which variable matters most"},
+    "pdf.pesa_mas.nota": {
+        "es": "Resultado anual si cada variable sube o baja un {pct} y el resto se queda igual. La línea discontinua "
+              "es el escenario base.",
+        "gl": "Resultado anual se cada variable sobe ou baixa un {pct} e o resto queda igual. A liña descontinua é "
+              "o escenario base.",
+        "en": "Annual result if each variable rises or falls by {pct} and the rest stays the same. The dashed line "
+              "is the base scenario."},
+    "pdf.variable": {"es": "Variable", "gl": "Variable", "en": "Variable"},
+    "pdf.si_baja": {"es": "Si baja", "gl": "Se baixa", "en": "If it falls"},
+    "pdf.si_sube": {"es": "Si sube", "gl": "Se sobe", "en": "If it rises"},
+    "pdf.sector": {"es": "Comparación con el sector", "gl": "Comparación co sector", "en": "Comparison with the sector"},
+    "pdf.sector.texto": {
+        "es": "Margen del escenario base: {margen} de las ventas. Excedente bruto de explotación medio de la "
+              "actividad CNAE {cnae} en España en {periodo}: {ebe} (INE, Estadística Estructural de Empresas).",
+        "gl": "Marxe do escenario base: {margen} das vendas. Excedente bruto de explotación medio da actividade "
+              "CNAE {cnae} en España en {periodo}: {ebe} (INE, Estatística Estrutural de Empresas).",
+        "en": "Base scenario margin: {margen} of sales. Average gross operating surplus of CNAE activity {cnae} in "
+              "Spain in {periodo}: {ebe} (INE, Structural Business Statistics)."},
+    "pdf.sector.alto": {"es": "Un margen muy por encima del sector pide revisar los supuestos.",
+                        "gl": "Unha marxe moi por riba do sector pide revisar os supostos.",
+                        "en": "A margin far above the sector's calls for a review of the assumptions."},
+    "pdf.sector.negativo": {"es": "Con estos supuestos el negocio no cubre sus costes.",
+                            "gl": "Con estes supostos o negocio non cobre os seus custos.",
+                            "en": "With these assumptions the business does not cover its costs."},
+    "pdf.avisos": {"es": "Avisos", "gl": "Avisos", "en": "Warnings"},
+    "pdf.fuentes": {"es": "Fuentes", "gl": "Fontes", "en": "Sources"},
+    "pdf.fuente": {"es": "Fuente", "gl": "Fonte", "en": "Source"},
+    "pdf.licencia": {"es": "Licencia y atribución", "gl": "Licenza e atribución", "en": "Licence and attribution"},
+    "pdf.datos_de": {"es": "Datos de", "gl": "Datos de", "en": "Data as of"},
+    "pdf.atribucion": {
+        "es": "Mapa base y comercios: © colaboradores de OpenStreetMap (ODbL). Alojamientos: Fonte dos datos: "
+              "Xunta de Galicia (CC BY-SA 4.0). Estadísticas: Fuente: INE (CC BY 4.0).",
+        "gl": "Mapa base e comercios: © colaboradores de OpenStreetMap (ODbL). Aloxamentos: Fonte dos datos: "
+              "Xunta de Galicia (CC BY-SA 4.0). Estatísticas: Fonte: INE (CC BY 4.0).",
+        "en": "Base map and shops: © OpenStreetMap contributors (ODbL). Accommodation: Fonte dos datos: Xunta de "
+              "Galicia (CC BY-SA 4.0). Statistics: Source: INE (CC BY 4.0)."},
+
+    # ------------------------------------------------------------------ informe XLSX
+    "xlsx.hoja.supuestos": {"es": "Supuestos", "gl": "Supostos", "en": "Assumptions"},
+    "xlsx.hoja.anio": {"es": "Año tipo", "gl": "Ano tipo", "en": "Typical year"},
+    "xlsx.hoja.escenarios": {"es": "Escenarios", "gl": "Escenarios", "en": "Scenarios"},
+    "xlsx.hoja.fuentes": {"es": "Fuentes", "gl": "Fontes", "en": "Sources"},
+    "xlsx.titulo": {"es": "Viabilidad de {sector} en {lugar} ({municipio})",
+                    "gl": "Viabilidade de {sector} en {lugar} ({municipio})",
+                    "en": "Viability of {sector} in {lugar} ({municipio})"},
+    "xlsx.leyenda": {
+        "es": "Celdas en azul: supuestos que puedes cambiar; el resto se recalcula. Fondo amarillo: revísalo primero.",
+        "gl": "Celas en azul: supostos que podes cambiar; o resto recalcúlase. Fondo amarelo: revísao primeiro.",
+        "en": "Blue cells: assumptions you can change; everything else recalculates. Yellow fill: check it first."},
+    "xlsx.unidad": {"es": "Unidad", "gl": "Unidade", "en": "Unit"},
+    "xlsx.anio.titulo": {"es": "Año tipo, mes a mes", "gl": "Ano tipo, mes a mes", "en": "Typical year, month by month"},
+    "xlsx.anio.nota": {
+        "es": "Abierto: 1 = sí, 0 = no (editable). Los meses cerrados no tienen ventas ni personal; alquiler y otros "
+              "fijos se pagan todo el año.",
+        "gl": "Aberto: 1 = si, 0 = non (editable). Os meses pechados non teñen vendas nin persoal; o aluguer e "
+              "outros fixos páganse todo o ano.",
+        "en": "Open: 1 = yes, 0 = no (editable). Closed months have no sales or staff; rent and other fixed costs "
+              "are paid all year round."},
+    "xlsx.col.mes": {"es": "Mes", "gl": "Mes", "en": "Month"},
+    "xlsx.col.dias": {"es": "Días", "gl": "Días", "en": "Days"},
+    "xlsx.col.reparto": {"es": "Reparto de peregrinos (oficial)", "gl": "Reparto de peregrinos (oficial)",
+                         "en": "Pilgrim share (official)"},
+    "xlsx.col.abierto": {"es": "Abierto", "gl": "Aberto", "en": "Open"},
+    "xlsx.col.pasan": {"es": "Peregrinos que pasan", "gl": "Peregrinos que pasan", "en": "Pilgrims passing"},
+    "xlsx.col.ocupacion": {"es": "Ocupación de referencia (INE)", "gl": "Ocupación de referencia (INE)",
+                           "en": "Reference occupancy (INE)"},
+    "xlsx.col.plazas_noche": {"es": "Plazas-noche vendidas", "gl": "Prazas-noite vendidas", "en": "Bed-nights sold"},
+    "xlsx.col.clientes": {"es": "Clientes", "gl": "Clientes", "en": "Customers"},
+    "xlsx.col.ventas": {"es": "Ventas", "gl": "Vendas", "en": "Sales"},
+    "xlsx.col.coste_variable": {"es": "Coste variable", "gl": "Custo variable", "en": "Variable cost"},
+    "xlsx.col.personal": {"es": "Personal", "gl": "Persoal", "en": "Staff"},
+    "xlsx.col.fijos": {"es": "Alquiler y otros fijos", "gl": "Aluguer e outros fixos", "en": "Rent and other fixed"},
+    "xlsx.col.resultado": {"es": "Resultado", "gl": "Resultado", "en": "Result"},
+    "xlsx.anio": {"es": "Año", "gl": "Ano", "en": "Year"},
+    "xlsx.margen": {"es": "Margen sobre ventas", "gl": "Marxe sobre vendas", "en": "Margin on sales"},
+    "xlsx.dias_abiertos": {"es": "Días abiertos", "gl": "Días abertos", "en": "Days open"},
+    "xlsx.plazas_media": {"es": "Plazas ocupadas por noche (media de los días abiertos)",
+                          "gl": "Prazas ocupadas por noite (media dos días abertos)",
+                          "en": "Beds occupied per night (average of days open)"},
+    "xlsx.clientes_media": {"es": "Clientes al día (media de los días abiertos)",
+                            "gl": "Clientes ao día (media dos días abertos)",
+                            "en": "Customers per day (average of days open)"},
+    "xlsx.plazas_equilibrio": {"es": "Plazas ocupadas por noche para cubrir costes",
+                               "gl": "Prazas ocupadas por noite para cubrir custos",
+                               "en": "Beds occupied per night to cover costs"},
+    "xlsx.clientes_equilibrio": {"es": "Clientes al día para cubrir costes", "gl": "Clientes ao día para cubrir custos",
+                                 "en": "Customers per day to cover costs"},
+    "xlsx.recuperar": {"es": "Meses para recuperar la inversión (aprox.)",
+                       "gl": "Meses para recuperar o investimento (aprox.)",
+                       "en": "Months to recover the investment (approx.)"},
+    "xlsx.no_recupera": {"es": "no se recupera", "gl": "non se recupera", "en": "not recovered"},
+    "xlsx.recuperar.nota": {
+        "es": "La web cuenta la recuperación mes a mes desde la apertura; aquí es la división simple (inversión "
+              "entre resultado mensual medio).",
+        "gl": "A web conta a recuperación mes a mes desde a apertura; aquí é a división simple (investimento entre "
+              "resultado mensual medio).",
+        "en": "The website counts payback month by month from opening day; here it is a simple division "
+              "(investment over average monthly result)."},
+    "xlsx.esc.titulo": {
+        "es": "Escenarios y sensibilidad (calculados por la plataforma con los supuestos de la hoja {hoja})",
+        "gl": "Escenarios e sensibilidade (calculados pola plataforma cos supostos da folla {hoja})",
+        "en": "Scenarios and sensitivity (calculated by the platform with the assumptions on the {hoja} sheet)"},
+    "xlsx.esc.demanda": {"es": "Demanda ×", "gl": "Demanda ×", "en": "Demand ×"},
+    "xlsx.esc.ticket": {"es": "Ticket ×", "gl": "Tique ×", "en": "Spend ×"},
+    "xlsx.esc.costes": {"es": "Costes ×", "gl": "Custos ×", "en": "Costs ×"},
+    "xlsx.esc.meses": {"es": "Meses para recuperar", "gl": "Meses para recuperar", "en": "Months to recover"},
+    "xlsx.sens.titulo": {"es": "Sensibilidad: resultado anual al mover cada variable ±{pct}",
+                         "gl": "Sensibilidade: resultado anual ao mover cada variable ±{pct}",
+                         "en": "Sensitivity: annual result when each variable moves ±{pct}"},
+    "xlsx.sens.bajo": {"es": "Resultado con -", "gl": "Resultado con -", "en": "Result at -"},
+    "xlsx.sens.alto": {"es": "Resultado con +", "gl": "Resultado con +", "en": "Result at +"},
+    "xlsx.sens.amplitud": {"es": "Amplitud", "gl": "Amplitude", "en": "Spread"},
+    "xlsx.redondeo": {"es": "Cifras redondeadas a dos cifras significativas: son estimaciones.",
+                      "gl": "Cifras redondeadas a dúas cifras significativas: son estimacións.",
+                      "en": "Figures rounded to two significant digits: they are estimates."},
+    "xlsx.f.nombre": {"es": "Nombre", "gl": "Nome", "en": "Name"},
+    "xlsx.f.organismo": {"es": "Organismo", "gl": "Organismo", "en": "Publisher"},
+    "xlsx.f.licencia": {"es": "Licencia", "gl": "Licenza", "en": "Licence"},
+    "xlsx.f.atribucion": {"es": "Atribución", "gl": "Atribución", "en": "Attribution"},
+    "xlsx.f.metodo": {"es": "Método", "gl": "Método", "en": "Method"},
+    "xlsx.f.limitaciones": {"es": "Limitaciones", "gl": "Limitacións", "en": "Limitations"},
+}
