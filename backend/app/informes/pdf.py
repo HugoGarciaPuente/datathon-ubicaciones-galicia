@@ -63,6 +63,14 @@ def meses_txt(m: int | None) -> str:
     return "más de 10 años" if m is None else f"{m} meses"
 
 
+def _equilibrio_albergue(ocupacion: float | None) -> str:
+    if ocupacion is None:
+        return "—"
+    if ocupacion > 1:
+        return "No se alcanza ni con el albergue lleno"
+    return f"{num(ocupacion * 100)} % de ocupación"
+
+
 def _tabla(filas: list[list[Any]], anchos: list[float], cabecera: bool = True, derecha: tuple[int, ...] = ()) -> Table:
     datos = [[Paragraph(_t(c), E["celda"]) if isinstance(c, str) else c for c in f] for f in filas]
     t = Table(datos, colWidths=anchos, repeatRows=1 if cabecera else 0)
@@ -185,7 +193,7 @@ def generar(a: dict[str, Any], fuentes: list[dict[str, Any]]) -> bytes:
          Paragraph("Para cubrir costes hacen falta", E["nota"])],
         [Paragraph(_t(f"{eur(rr[0])} a {eur(rr[1])}"), E["cifra"]),
          Paragraph(_t(f"{meses_txt(rm[0])} a {meses_txt(rm[1])}" if rm[0] != rm[1] else meses_txt(rm[0])), E["cifra"]),
-         Paragraph(_t(f"{num(base['equilibrio_ocupacion'] and base['equilibrio_ocupacion'] * 100)} % de ocupación"
+         Paragraph(_t(_equilibrio_albergue(base['equilibrio_ocupacion'])
                        if a["sector"] == "albergue" else f"{num(base['equilibrio_unidades_dia'])} clientes al día"),
                    E["cifra"])],
         [Paragraph(_t(f"Escenario base: {eur(base['resultado'])}. Del pesimista al optimista."), E["nota"]),

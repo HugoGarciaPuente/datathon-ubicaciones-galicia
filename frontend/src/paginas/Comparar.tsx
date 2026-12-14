@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useComparar } from "../api/cliente";
 import type { Analisis } from "../api/tipos";
 import { Buscador } from "../componentes/Buscador";
-import { useEstadoUrl } from "../estado/url";
+import { cambiosComunes, useEstadoUrl } from "../estado/url";
 import { RangosComparar } from "../graficos/RangosComparar";
 import { eur, km, num, pct, rangoEur, rangoMeses } from "../util/formato";
 import { SelectorSector } from "./Simulador";
@@ -16,12 +16,20 @@ function nombre(a: Analisis): string {
 }
 
 export function Comparar() {
-  const { p, sector, supuestos, fijar } = useEstadoUrl();
+  const { p, sector, supuestos, escenarios, fijar } = useEstadoUrl();
   const tramos = useMemo(
     () => [...new Set((p.get("t") ?? "").split(",").filter((x) => /^\d{1,6}$/.test(x)).map(Number))].slice(0, MAX),
     [p],
   );
-  const consulta = useComparar(tramos, sector, supuestos);
+  const consulta = useComparar(tramos, sector, supuestos, escenarios);
+  const comunes = cambiosComunes(p).toString();
+  const nCambios = Object.keys(supuestos).length + (escenarios ? 1 : 0);
+  const cambiarSector = (s: string) => {
+    // los supuestos de un sector no valen para otro (un bar no tiene plazas)
+    const q: Record<string, string | null> = { sector: s };
+    for (const k of p.keys()) if (k.startsWith("s.")) q[k] = null;
+    fijar(q, { reemplazar: true });
+  };
   const poner = (lista: number[]) => fijar({ t: lista.length ? lista.join(",") : null });
   const puntos = consulta.data?.puntos ?? [];
 
@@ -30,13 +38,14 @@ export function Comparar() {
       <header>
         <h1>Comparar puntos</h1>
         <p>
-          El mismo negocio con los mismos supuestos en hasta cuatro sitios. Cambia la demanda, la competencia y la estacionalidad
-          de cada punto; tus supuestos de costes y precio se aplican a todos.
+          El mismo negocio con los mismos supuestos en hasta cuatro sitios. De un punto a otro cambian los peregrinos que pasan
+          y la competencia; el resto de supuestos y los escenarios son comunes.
+          {nCambios > 0 ? " Se aplican los cambios que traes del simulador." : " Se usan los valores de partida: para comparar con los tuyos, ábrelo desde el simulador."}
         </p>
       </header>
 
       <div className="controles">
-        <SelectorSector sector={sector} alCambiar={(s) => fijar({ sector: s }, { reemplazar: true })} />
+        <SelectorSector sector={sector} alCambiar={cambiarSector} />
         {tramos.length < MAX && (
           <Buscador soloLugares etiqueta="Añadir un punto"
             alElegir={(r) => r.tramo_id != null && !tramos.includes(r.tramo_id) && poner([...tramos, r.tramo_id])} />
@@ -95,14 +104,14 @@ export function Comparar() {
                     <th scope="row">Detalle</th>
                     {puntos.map((a) => (
                       <td key={a.tramo.tramo_id} className="n">
-                        <Link to={`/simulador?tramo=${a.tramo.tramo_id}&sector=${sector}`}>Abrir en el simulador</Link>
+                        <Link to={`/simulador?tramo=${a.tramo.tramo_id}&sector=${sector}${comunes ? `&${comunes}` : ""}`}>Abrir en el simulador</Link>
                       </td>
                     ))}
                   </tr>
                 </tbody>
               </table>
             </div>
-            <p className="nota">Estimaciones con los valores de partida y tus cambios comunes. No es asesoramiento financiero.</p>
+            <p className="nota">Estimaciones con los valores de partida{nCambios > 0 ? " y tus cambios" : ""}. No es asesoramiento financiero.</p>
           </section>
         </div>
       )}

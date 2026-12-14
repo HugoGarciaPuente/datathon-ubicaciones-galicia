@@ -18,6 +18,8 @@ def ejecutar(con, p: PeticionViabilidad) -> dict[str, Any]:
         return analisis.analizar(con, p.tramo_id, p.sector, p.supuestos, esc, p.variacion)
     except analisis.NoEncontrado as e:
         raise HTTPException(404, str(e)) from e
+    except LookupError as e:
+        raise HTTPException(503, str(e)) from e
     except (ValueError, TypeError) as e:
         raise HTTPException(422, str(e)) from e
 
@@ -33,9 +35,10 @@ def comparar(con: Con, p: PeticionComparar) -> dict[str, Any]:
     if len(set(p.tramos)) != len(p.tramos):
         raise HTTPException(422, "los tramos a comparar deben ser distintos")
     # Los supuestos que dependen del punto (peregrinos, captura repartida) no se copian de un punto a otro
-    comunes = {k: v for k, v in p.supuestos.items() if k not in ("peregrinos_anuales", "captura_pct")}
+    comunes = {k: v for k, v in p.supuestos.items() if k not in sup.SUPUESTOS_DEL_PUNTO}
     return {"sector": p.sector.value, "supuestos_comunes": comunes, "puntos": [
-        ejecutar(con, PeticionViabilidad(tramo_id=t, sector=p.sector, supuestos=comunes)) for t in p.tramos]}
+        ejecutar(con, PeticionViabilidad(tramo_id=t, sector=p.sector, supuestos=comunes, escenarios=p.escenarios))
+        for t in p.tramos]}
 
 
 @router.get("/sectores")

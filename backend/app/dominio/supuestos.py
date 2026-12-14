@@ -17,6 +17,8 @@ from typing import Any, Literal
 from app.dominio.viabilidad import DIAS_MES, Sector, Supuestos
 
 Origen = Literal["oficial", "modelo", "supuesto", "usuario"]
+# Supuestos que dependen del punto: no se copian de un punto a otro (comparador, cambio de punto)
+SUPUESTOS_DEL_PUNTO = frozenset({"peregrinos_anuales", "captura_pct"})
 MESES = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
 
 
@@ -176,6 +178,8 @@ def resolver(ctx: Contexto, cambios: dict[str, Any]) -> tuple[Supuestos, list[Su
                 if (x.minimo is not None and v < x.minimo) or (x.maximo is not None and v > x.maximo):
                     rango = f"entre {x.minimo:g} y {x.maximo:g}" if x.maximo is not None else f"mayor o igual que {x.minimo:g}"
                     raise ValueError(f"«{x.etiqueta}» debe estar {rango}")
+            if clave == "plazas" and v != int(v):
+                raise ValueError("«Plazas» debe ser un número entero")
             if clave == "meses_abiertos" and (len(v) != 12 or not all(isinstance(b, bool) for b in v)):
                 raise ValueError("«Meses abiertos» necesita 12 valores verdadero/falso")
             finales.append(Supuesto(x.clave, x.etiqueta, v, x.unidad, "usuario", None, x.nota, x.editable,

@@ -3,6 +3,7 @@ import { useEffect, useId, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useBusqueda } from "../api/cliente";
 import type { ResultadoBusqueda } from "../api/tipos";
+import { SUPUESTOS_DEL_PUNTO } from "../estado/url";
 
 interface Props {
   /** Si se indica, elegir un lugar llama aquí en vez de navegar. */
@@ -38,6 +39,8 @@ export function Buscador({ alElegir, etiqueta = "Buscar un lugar o municipio", s
       const destino = pathname === "/simulador" ? "/simulador" : "/";
       const q = new URLSearchParams(pathname === destino ? search : "");
       q.set("tramo", String(r.tramo_id));
+      // los peregrinos y la captura que el usuario fijó eran de otro punto
+      for (const k of SUPUESTOS_DEL_PUNTO) q.delete(`s.${k}`);
       navegar(`${destino}?${q}`);
     }
   }

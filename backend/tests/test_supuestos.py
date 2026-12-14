@@ -81,3 +81,10 @@ def test_reparto_y_pico_diario():
     reparto = sup.reparto_desde_conteos(conteos)
     assert sum(reparto) == pytest.approx(1)
     assert sup.pico_diario(3100, reparto) == pytest.approx(100)   # todo en agosto: 3.100 / 31 días
+
+
+def test_las_plazas_de_un_albergue_tienen_que_ser_enteras():
+    with pytest.raises(ValueError, match="entero"):
+        sup.resolver(ctx(sector=Sector.ALBERGUE), {"plazas": 12.9})
+    s, _ = sup.resolver(ctx(sector=Sector.ALBERGUE), {"plazas": 12.0})
+    assert s.plazas == 12

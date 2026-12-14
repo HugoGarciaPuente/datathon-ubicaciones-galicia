@@ -150,3 +150,24 @@ def test_cada_etapa_trae_el_tramo_de_su_final(cliente):
     sarria = next(e for e in etapas if e["fin"] == "Sarria")
     ficha = cliente.get(f"/api/v1/tramos/{sarria['tramo_fin']}").json()
     assert ficha["tramo"]["municipio"] == "Sarria"
+
+
+def test_el_rango_va_del_peor_al_mejor_aunque_se_inviertan_los_escenarios(cliente, tramo_sarria):
+    # el usuario llama «pesimista» a un escenario mejor que el «optimista»: el rango no puede salir al revés
+    esc = {"pesimista": {"demanda": 1.5, "ticket": 1.2, "costes": 0.8}, "base": {},
+           "optimista": {"demanda": 0.5, "ticket": 0.9, "costes": 1.3}}
+    r = cliente.post("/api/v1/viabilidad", json={"tramo_id": tramo_sarria, "sector": "bar", "escenarios": esc}).json()
+    bajo, alto = r["rango_resultado"]
+    assert bajo == r["resultados"]["optimista"]["resultado"] < alto == r["resultados"]["pesimista"]["resultado"]
+    rec = [m if m is not None else 10**9 for m in r["rango_recuperacion_meses"]]
+    assert rec == sorted(rec)
+
+
+def test_comparar_aplica_los_escenarios_editados(cliente, tramo_sarria):
+    otro = cliente.get("/api/v1/situar", params={"lat": 42.9268, "lon": -8.1636}).json()["tramo_id"]
+    esc = {"pesimista": {"demanda": 0.5}, "base": {}, "optimista": {}}
+    defecto = cliente.post("/api/v1/comparar", json={"tramos": [tramo_sarria, otro], "sector": "bar"}).json()
+    editado = cliente.post("/api/v1/comparar", json={"tramos": [tramo_sarria, otro], "sector": "bar", "escenarios": esc}).json()
+    for d, e in zip(defecto["puntos"], editado["puntos"], strict=True):
+        assert e["escenarios"]["pesimista"]["demanda"] == 0.5
+        assert e["rango_resultado"][0] < d["rango_resultado"][0]

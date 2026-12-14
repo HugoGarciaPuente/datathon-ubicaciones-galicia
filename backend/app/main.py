@@ -36,7 +36,8 @@ def error(codigo: int, mensaje: str, detalles=None) -> JSONResponse:
     cuerpo = {"error": {"codigo": codigo, "mensaje": mensaje}}
     if detalles is not None:
         cuerpo["error"]["detalles"] = detalles
-    return JSONResponse(cuerpo, status_code=codigo)
+    # los 500 se generan fuera del middleware de seguridad: las cabeceras básicas van aquí también
+    return JSONResponse(cuerpo, status_code=codigo, headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"})
 
 
 def crear_app(a: Ajustes | None = None) -> FastAPI:

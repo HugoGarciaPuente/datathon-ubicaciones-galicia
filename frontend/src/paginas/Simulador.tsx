@@ -6,7 +6,7 @@ import { Buscador } from "../componentes/Buscador";
 import { Mojon } from "../componentes/Mojon";
 import { LeyendaOrigen } from "../componentes/Origen";
 import { TablaSupuestos } from "../componentes/Supuestos";
-import { SECTORES, useEstadoUrl } from "../estado/url";
+import { cambiosComunes, SECTORES, useEstadoUrl } from "../estado/url";
 import { ResultadoMensual } from "../graficos/ResultadoMensual";
 import { Tornado } from "../graficos/Tornado";
 import { ARTICULO_SECTOR, eur, eurResultado, km, NOMBRE_SECTOR, num, pct, rangoMeses } from "../util/formato";
@@ -153,6 +153,11 @@ export function Simulador() {
                 <p className="aviso"><strong>{a.aviso_legal}</strong></p>
               </section>
               {peticion && <Descargas peticion={peticion} />}
+              <p>
+                <Link to={`/comparar?t=${a.tramo.tramo_id}&sector=${a.sector}${cambiosComunes(p).size ? `&${cambiosComunes(p)}` : ""}`}>
+                  Comparar con otros puntos usando estos supuestos
+                </Link>
+              </p>
             </div>
           </div>
         </div>
@@ -216,7 +221,9 @@ function Veredicto({ a }: { a: Analisis }) {
           <dt>Punto de equilibrio</dt>
           <dd>
             {a.sector === "albergue"
-              ? base.equilibrio_ocupacion == null ? "—" : `${pct(base.equilibrio_ocupacion)} de ocupación los meses abiertos`
+              ? base.equilibrio_ocupacion == null ? "—"
+                : base.equilibrio_ocupacion > 1 ? "No se alcanza ni con el albergue lleno"
+                : `${pct(base.equilibrio_ocupacion)} de ocupación los meses abiertos`
               : base.equilibrio_unidades_dia == null ? "—" : `${num(base.equilibrio_unidades_dia)} clientes al día (con tus supuestos, ${num(base.unidades_dia_abierto)})`}
           </dd>
         </div>

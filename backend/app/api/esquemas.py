@@ -29,3 +29,4 @@ class PeticionComparar(BaseModel):
     tramos: Annotated[list[Annotated[int, Field(ge=0)]], Field(min_length=2, max_length=4)]
     sector: Sector
     supuestos: Annotated[dict[str, Any], Field(max_length=30)] = {}
+    escenarios: dict[str, Escenario] | None = None

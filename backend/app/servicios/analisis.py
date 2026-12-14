@@ -39,8 +39,10 @@ def contexto(con: Connection, tramo_id: int, sector: Sector) -> tuple[sup.Contex
     series = repo.series(con)
     reparto = sup.reparto_desde_conteos([f["valor"] for f in series["compostelas_mes_2025"]])
     ocup = sup.ocupacion_media_por_mes([(f["periodo"], f["valor"]) for f in series["ocupacion_albergues_galicia"]])
-    etcl = series[sup.SERIE_ETCL[sector]]
-    coste_laboral = sum(f["valor"] for f in etcl[-4:]) / len(etcl[-4:])
+    etcl = series[sup.SERIE_ETCL[sector]][-4:]          # media de los cuatro últimos trimestres publicados
+    if not etcl:
+        raise LookupError(f"falta la serie de coste laboral {sup.SERIE_ETCL[sector]}: recarga los datos")
+    coste_laboral = sum(f["valor"] for f in etcl) / len(etcl)
     comp = {f["clave"]: f for f in repo.competencia(con, tramo_id)}
     clave = "alojamiento:albergue" if sector is Sector.ALBERGUE else sector.value
     c = comp.get(clave, {})
@@ -64,7 +66,7 @@ def contexto(con: Connection, tramo_id: int, sector: Sector) -> tuple[sup.Contex
             "fuente_id": "ine-eee", "periodo": "2024",
         }
     return ctx, {"tramo": t, "competencia": comp, "referencia_sector": referencia, "periodo_etcl":
-                 f"{etcl[-4]['periodo']} a {etcl[-1]['periodo']}"}
+                 f"{etcl[0]['periodo']} a {etcl[-1]['periodo']}"}
 
 
 def _resultado(r: Resultado) -> dict[str, Any]:
@@ -81,6 +83,12 @@ def _resultado(r: Resultado) -> dict[str, Any]:
     }
 
 
+def _rango_meses(valores: list[int | None]) -> list[int | None]:
+    """Del plazo más corto al más largo; None (no se recupera en 10 años) es el más largo."""
+    orden = sorted(valores, key=lambda m: float("inf") if m is None else m)
+    return [orden[0], orden[-1]]
+
+
 def avisos(ctx: sup.Contexto, base: Resultado, finales: list[sup.Supuesto]) -> list[str]:
     out = []
     origen = {x.clave: x.origen for x in finales}
@@ -89,6 +97,8 @@ def avisos(ctx: sup.Contexto, base: Resultado, finales: list[sup.Supuesto]) -> l
                    "no necesariamente en la realidad.")
     if base.limitado_por_demanda:
         out.append("En algún mes la ocupación supuesta necesitaría más peregrinos de los que pasan: se ha limitado.")
+    if base.equilibrio_ocupacion is not None and base.equilibrio_ocupacion > 1:
+        out.append("Ni con el albergue lleno todos los meses abiertos se cubrirían los costes: revisa precio, plazas o costes.")
     if base.pernoctan_pct_de_los_que_pasan and base.pernoctan_pct_de_los_que_pasan > 0.15:
         out.append(f"El albergue alojaría al {base.pernoctan_pct_de_los_que_pasan:.0%} de los peregrinos que pasan. "
                    "Fuera de un final de etapa es mucho.")
@@ -122,8 +132,9 @@ def analizar(con: Connection, tramo_id: int, sector: Sector, cambios: dict[str, 
         "supuestos": [asdict(x) for x in finales],
         "escenarios": {k: asdict(a) for k, a in esc.items()},
         "resultados": {k: _resultado(r) for k, r in resultados.items()},
-        "rango_resultado": [_r(resultados["pesimista"].resultado), _r(resultados["optimista"].resultado)],
-        "rango_recuperacion_meses": [resultados["optimista"].meses_recuperacion, resultados["pesimista"].meses_recuperacion],
+        # los escenarios son editables: el rango va siempre del peor al mejor, se llame como se llame cada uno
+        "rango_resultado": [_r(min(r.resultado for r in resultados.values())), _r(max(r.resultado for r in resultados.values()))],
+        "rango_recuperacion_meses": _rango_meses([r.meses_recuperacion for r in resultados.values()]),
         "sensibilidad": {"variacion": variacion, "variables": [
             {"variable": s.variable, "etiqueta": s.etiqueta, "resultado_bajo": _r(s.resultado_bajo),
              "resultado_alto": _r(s.resultado_alto), "amplitud": _r(s.amplitud)} for s in sens]},

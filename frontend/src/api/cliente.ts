@@ -98,11 +98,14 @@ export const useViabilidad = (p: PeticionViabilidad | null) =>
     retry: (n, e) => !(e instanceof ErrorApi && e.codigo < 500) && n < 2,
   });
 
-export const useComparar = (tramos: number[], sector: Sector, supuestos: Record<string, unknown>) =>
+export const useComparar = (tramos: number[], sector: Sector, supuestos: Record<string, unknown>, escenarios?: Record<string, unknown>) =>
   useQuery({
-    queryKey: ["comparar", tramos, sector, supuestos],
+    queryKey: ["comparar", tramos, sector, supuestos, escenarios],
     queryFn: () =>
-      pedir<{ puntos: Analisis[] }>("/comparar", { method: "POST", body: JSON.stringify({ tramos, sector, supuestos }) }),
+      pedir<{ puntos: Analisis[] }>("/comparar", {
+        method: "POST",
+        body: JSON.stringify({ tramos, sector, supuestos, ...(escenarios ? { escenarios } : {}) }),
+      }),
     enabled: tramos.length >= 2,
     placeholderData: keepPreviousData,
     retry: (n, e) => !(e instanceof ErrorApi && e.codigo < 500) && n < 2,
