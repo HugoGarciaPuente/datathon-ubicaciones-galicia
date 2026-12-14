@@ -1,0 +1,94 @@
+{
+ "fuente": {
+  "operation": {
+   "id": "303",
+   "name": "Encuesta Trimestral de Coste Laboral (ETCL)"
+  },
+  "table": {
+   "id": "6033",
+   "name": "Coste laboral por trabajador por divisiones de la CNAE-09",
+   "url": "https://www.ine.es/jaxiT3/Tabla.htm?t=6033"
+  },
+  "applied_filters": [
+   "387:17579",
+   "387:17585",
+   "387:17586",
+   "230:12096"
+  ],
+  "period": "latest 4 period(s) (nult=4)"
+ },
+ "consultado": "2026-12-14",
+ "via": "Conector MCP del INE (API JSON wstempus)",
+ "nota": "Euros por trabajador y mes; incluye trabajadores a tiempo parcial (no es coste por equivalente a tiempo completo).",
+ "series": [
+  {
+   "cod": "ETCL671",
+   "nombre": "Comercio al por menor, excepto de vehículos de motor y motocicletas. Coste laboral total. Euros. Costes laborales. Total Nacional. Total.",
+   "unidad": "Euros",
+   "datos": [
+    {
+     "periodo": "2026-T2",
+     "valor": 2427.82
+    },
+    {
+     "periodo": "2026-T1",
+     "valor": 2376.81
+    },
+    {
+     "periodo": "2025-T4",
+     "valor": 2489.6
+    },
+    {
+     "periodo": "2025-T3",
+     "valor": 2262.72
+    }
+   ]
+  },
+  {
+   "cod": "ETCL629",
+   "nombre": "Servicios de alojamiento. Coste laboral total. Euros. Costes laborales. Total Nacional. Total.",
+   "unidad": "Euros",
+   "datos": [
+    {
+     "periodo": "2026-T2",
+     "valor": 2805.02
+    },
+    {
+     "periodo": "2026-T1",
+     "valor": 2660.58
+    },
+    {
+     "periodo": "2025-T4",
+     "valor": 3044.47
+    },
+    {
+     "periodo": "2025-T3",
+     "valor": 2648.32
+    }
+   ]
+  },
+  {
+   "cod": "ETCL622",
+   "nombre": "Servicios de comidas y bebidas. Coste laboral total. Euros. Costes laborales. Total Nacional. Total.",
+   "unidad": "Euros",
+   "datos": [
+    {
+     "periodo": "2026-T2",
+     "valor": 1760.24
+    },
+    {
+     "periodo": "2026-T1",
+     "valor": 1669.7
+    },
+    {
+     "periodo": "2025-T4",
+     "valor": 1706.0
+    },
+    {
+     "periodo": "2025-T3",
+     "valor": 1787.97
+    }
+   ]
+  }
+ ]
+}

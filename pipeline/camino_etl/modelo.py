@@ -12,25 +12,25 @@ Validation:
   - in time (OpenStreetMap types): trained with 2023-01 stock and 2023->2024 openings, tested on 2024-01 -> 2026-11.
 Accommodation uses the official register (REAT): openings = registrations between 2025-03 and 2026-11.
 """
-import json, pathlib, warnings
-import numpy as np, pandas as pd
+import json
+import warnings
+
+import numpy as np
+import pandas as pd
 from scipy.spatial import cKDTree
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
 from sklearn.model_selection import GroupKFold
-from sklearn.metrics import roc_auc_score
+from sklearn.metrics import average_precision_score, roc_auc_score
+
+from camino_etl.comun import PROC as PROC_RAIZ, log
 
 warnings.filterwarnings("ignore", category=FutureWarning)
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-PROC = ROOT / "data" / "processed" / "camino"
-OUTD = PROC / "modelo"; OUTD.mkdir(exist_ok=True)
-
-
-def log(*a):
-    print("·", *a, flush=True)
-
+PROC = PROC_RAIZ / "camino"
+OUTD = PROC / "modelo"
+OUTD.mkdir(exist_ok=True)
 
 P = pd.read_parquet(PROC / "puntos.parquet")
 N = pd.read_parquet(PROC / "negocios.parquet")
@@ -121,10 +121,15 @@ def logit():
 
 
 def metrics(score, y):
-    if y.sum() == 0: return {"auc": None, "top10": None, "top20": None, "n": 0}
+    if y.sum() == 0 or y.all(): return {"auc": None, "ap": None, "prevalencia": float(y.mean()) if len(y) else None, "top10": None, "top20": None, "n": int(y.sum())}
     order = np.argsort(-score); k10, k20 = int(len(y) * .1), int(len(y) * .2)
-    return {"auc": float(roc_auc_score(y, score)), "top10": float(y[order[:k10]].sum() / y.sum()),
-            "top20": float(y[order[:k20]].sum() / y.sum()), "n": int(y.sum())}
+    # intervalo bootstrap del AUC (95 %): con 40-140 aperturas la incertidumbre no es despreciable
+    rng, boots = np.random.default_rng(0), []
+    for _ in range(300):
+        b = rng.integers(0, len(y), len(y))
+        if 0 < y[b].sum() < len(b): boots.append(roc_auc_score(y[b], score[b]))
+    return {"auc": float(roc_auc_score(y, score)), "auc_ic95": [float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))], "ap": float(average_precision_score(y, score)), "prevalencia": float(y.mean()),
+            "top10": float(y[order[:k10]].sum() / y.sum()), "top20": float(y[order[:k20]].sum() / y.sum()), "n": int(y.sum())}
 
 
 def capture(score, y, steps=50):
@@ -150,7 +155,7 @@ def curves(score, y):
 
 
 HGB = dict(loss="poisson", max_iter=250, learning_rate=0.05, max_leaf_nodes=15, min_samples_leaf=30, l2_regularization=1.0, random_state=0)
-res, scores, cands, aper = {}, {"punto": P.punto.values[EV]}, [], {}
+res, scores, aper = {}, {"punto": P.punto.values[EV]}, {}
 for s, cfg in SECTORES.items():
     log(f"== {cfg['nombre']} ({cfg['fuente']})")
     t0, t1 = cfg["t0"], cfg["t1"]
@@ -189,19 +194,10 @@ for s, cfg in SECTORES.items():
     Xn = features(s, t1); ownn = own_count(biz(s, t1))
     lamn = lam_oof(Xn, ownn)
     Dn, ownn, distn = design(lamn, s, t1)
-    raw = final.decision_function(Dn); prob = final.predict_proba(Dn)[:, 1]
+    raw = final.decision_function(Dn)
     pctl = pd.Series(raw[EV]).rank(pct=True).values * 100
-    # pilgrim effect: expected supply with and without the pilgrim flow (same model, flow set to zero)
-    # the effect uses a model with external variables only: nearby services already reflect the pilgrims, so with them
-    # in the model "no pilgrims" would still keep the albergues and bars they brought
+    M["n_hoy"] = int(ownn[EV].sum())
     m_all = HistGradientBoostingRegressor(**HGB).fit(Xn, ownn)
-    m_ext = HistGradientBoostingRegressor(**HGB).fit(Xn[STATIC], ownn)
-    # counterfactual: the same place on a Camino with hardly any pilgrims (1,500 a year, like the Camino de Invierno)
-    X0f = Xn[STATIC].copy(); X0f["log_flujo"] = np.minimum(X0f.log_flujo, np.log1p(1500)); X0f["n_caminos"] = np.minimum(X0f.n_caminos, 1)
-    lam_full, lam_sin = m_ext.predict(Xn[STATIC]), m_ext.predict(X0f)
-    M["efecto_camino"] = {"con": float(lam_full[EV].sum()), "sin": float(lam_sin[EV].sum())}
-    log("  oferta esperada en el Camino: %.0f con peregrinos, %.0f sin ellos (%.0f %% atribuible al Camino)" %
-        (lam_full[EV].sum(), lam_sin[EV].sum(), 100 * (1 - lam_sin[EV].sum() / lam_full[EV].sum())))
     # importance of each context variable in λ: increase in Poisson deviance when it is shuffled
     def dev(pred): pred = np.clip(pred, 1e-6, None); return 2 * np.sum(np.where(ownn > 0, ownn * np.log(np.where(ownn > 0, ownn, 1) / pred), 0) - (ownn - pred))
     base_dev, imp, rng = dev(m_all.predict(Xn)), {}, np.random.default_rng(0)
@@ -209,32 +205,12 @@ for s, cfg in SECTORES.items():
         Xs = Xn.copy(); Xs[c] = rng.permutation(Xs[c].values); imp[LABEL.get(c, c)] = float(dev(m_all.predict(Xs)) - base_dev)
     tot = sum(max(v, 0) for v in imp.values()) or 1
     M["importancias"] = sorted([[k, max(v, 0) / tot] for k, v in imp.items()], key=lambda d: -d[1])
-    M["n_hoy"] = int(ownn[EV].sum())
-    scores.update({f"{s}_score": pctl, f"{s}_prob": prob[EV], f"{s}_lambda": lamn[EV], f"{s}_n": ownn[EV], f"{s}_dist_km": distn[EV],
-                   f"{s}_efecto": (lam_full - lam_sin)[EV], f"{s}_ext": lam_full[EV]})
+    scores.update({f"{s}_indice": np.round(pctl), f"{s}_lambda": lamn[EV], f"{s}_n": ownn[EV], f"{s}_dist_km": distn[EV]})
 
-    # candidates (Camino points with none of this type within 300 m), two kinds, at least 4 km apart:
-    #   in a town (>= 2,000 inhabitants within 2 km) and on the way (fewer, and the nearest one >= 1.5 km away)
-    urb = P.pob_2km.values >= 2000
-    for tipo, ok in (("poblacion", EV & urb), ("ruta", EV & ~urb & (distn >= 1.5))):
-        taken = []
-        for i in np.argsort(-raw):
-            if not ok[i] or ownn[i] > 0 or len(taken) >= 12: continue
-            if any(np.hypot(*(XY[i] - XY[j])) < 4000 for j in taken): continue
-            taken.append(i)
-        for r, i in enumerate(taken, 1):
-            p = P.iloc[i]
-            cands.append({"sector": s, "tipo": tipo, "rank": r, "punto": int(p.punto), "lat": float(p.lat), "lon": float(p.lon), "camino": p.camino,
-                          "muni": p.NMUN, "prov": p.NPRO, "flujo": float(p.flujo), "dist_santiago_km": float(p.dist_santiago_km),
-                          "dist_mas_cercano_km": float(distn[i]), "lambda": float(lamn[i]), "efecto": float(lam_full[i] - lam_sin[i]),
-                          "lam_full": float(lam_full[i]), "lam_sin": float(lam_sin[i]), "prob": float(prob[i]),
-                          "score": float(pd.Series(raw[EV]).rank(pct=True).values[np.where(np.where(EV)[0] == i)[0][0]] * 100),
-                          "pob_2km": float(p.pob_2km), "otros": {k: int(Xn.iloc[i][k]) for k in Xn.columns if k.endswith("_1km")}})
     res[s] = M
 
 S = pd.DataFrame(scores)
 S.to_parquet(OUTD / "scores.parquet")
-pd.DataFrame(cands).to_json(OUTD / "candidatas.json", orient="records", force_ascii=False)
 json.dump(aper, open(OUTD / "aperturas.json", "w"))
 json.dump(res, open(OUTD / "metricas.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 log("guardado", OUTD)

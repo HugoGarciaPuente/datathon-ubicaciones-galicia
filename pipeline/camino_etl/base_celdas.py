@@ -12,8 +12,8 @@ Output: data/processed/base_celdas.parquet
 """
 import json, re
 import numpy as np, pandas as pd, geopandas as gpd, pyogrio, shapely
-import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # own src dir only (-I drops it)
-from comun import RAW, PROC, CRS, log, key_from_xy, xy_from_key
+from camino_etl.comun import RAW, PROC, CRS, log, key_from_xy, xy_from_key
+
 
 REGION = {"04": "Baleares", "05": "Canarias", "18": "Ceuta", "19": "Melilla"}
 

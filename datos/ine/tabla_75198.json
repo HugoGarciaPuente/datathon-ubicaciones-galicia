@@ -1,0 +1,301 @@
+{
+ "fuente": {
+  "operation": {
+   "id": "238",
+   "name": "Encuesta de Ocupación Hotelera"
+  },
+  "table": {
+   "id": "75198",
+   "name": "Establecimientos, plazas estimadas, grados de ocupación y personal empleado por puntos turísticos",
+   "url": "https://www.ine.es/jaxiT3/Tabla.htm?t=75198"
+  },
+  "applied_filters": [
+   "103:4581",
+   "433:10014",
+   "433:10013"
+  ],
+  "period": "latest 24 period(s) (nult=24)"
+ },
+ "consultado": "2026-12-14",
+ "via": "Conector MCP del INE (API JSON wstempus)",
+ "series": [
+  {
+   "cod": "EOT3067",
+   "nombre": "Nacional. Número de plazas estimadas. Santiago De Compostela.",
+   "unidad": "Plazas",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 7657.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 7550.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 7679.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 7633.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 7677.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 7298.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 7452.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 6639.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 5967.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": 5783.0,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 6712.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 7264.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 7545.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 7503.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 7720.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 7657.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 7757.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 7585.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 7470.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 7266.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 6165.0,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 5791.0,
+     "tipo": "Definitivo"
+    }
+   ]
+  },
+  {
+   "cod": "EOT3139",
+   "nombre": "Nacional. Grado de ocupación por plazas. Santiago De Compostela.",
+   "unidad": "Porcentaje",
+   "datos": [
+    {
+     "periodo": "2026-M10",
+     "fecha": "2026-10-01",
+     "valor": 68.07,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M09",
+     "fecha": "2026-09-01",
+     "valor": 75.25,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M08",
+     "fecha": "2026-08-01",
+     "valor": 76.6,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M07",
+     "fecha": "2026-07-01",
+     "valor": 64.58,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M06",
+     "fecha": "2026-06-01",
+     "valor": 67.92,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M05",
+     "fecha": "2026-05-01",
+     "valor": 61.53,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M04",
+     "fecha": "2026-04-01",
+     "valor": 55.78,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M03",
+     "fecha": "2026-03-01",
+     "valor": 36.37,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M02",
+     "fecha": "2026-02-01",
+     "valor": 27.99,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2026-M01",
+     "fecha": "2026-01-01",
+     "valor": 25.3,
+     "tipo": "Provisional"
+    },
+    {
+     "periodo": "2025-M12",
+     "fecha": "2025-12-01",
+     "valor": 33.54,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M11",
+     "fecha": "2025-11-01",
+     "valor": 42.22,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M10",
+     "fecha": "2025-10-01",
+     "valor": 66.94,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M09",
+     "fecha": "2025-09-01",
+     "valor": 73.03,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M08",
+     "fecha": "2025-08-01",
+     "valor": 75.31,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M07",
+     "fecha": "2025-07-01",
+     "valor": 64.19,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M06",
+     "fecha": "2025-06-01",
+     "valor": 69.46,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M05",
+     "fecha": "2025-05-01",
+     "valor": 70.95,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M04",
+     "fecha": "2025-04-01",
+     "valor": 60.16,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M03",
+     "fecha": "2025-03-01",
+     "valor": 43.63,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M02",
+     "fecha": "2025-02-01",
+     "valor": 38.5,
+     "tipo": "Definitivo"
+    },
+    {
+     "periodo": "2025-M01",
+     "fecha": "2025-01-01",
+     "valor": 34.16,
+     "tipo": "Definitivo"
+    }
+   ]
+  }
+ ]
+}
