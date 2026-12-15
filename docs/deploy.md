@@ -117,8 +117,10 @@ $env:DATABASE_URL = "postgresql://camino:camino@127.0.0.1:5433/camino"; uv run p
 
 ## 8. Avisos antes de publicar
 
-- **GitHub Pages** publica `docs/` desde `main`. Al fusionar `release/2.0`, los `.md` de `docs/` (auditoría,
-  despliegue, registro de skills) también quedarán publicados en la web del repositorio.
+- **GitHub Pages** publica `docs/` desde `main`, pero ya no hay `docs/index.html` (el mapa de la versión 1 se quitó).
+  Al fusionar en `main`, la web de Pages se queda sin portada y solo mostraría los `.md` de `docs/`. Si no se va a
+  usar, conviene desactivarla en *Settings → Pages* del repositorio. La web actual necesita la API: se publica con
+  Docker o con el enlace temporal de `scripts/enlace-publico.ps1`.
 - **OpenFreeMap** no tiene acuerdo de servicio. Para un uso con tráfico, conviene teselas propias (PMTiles) o un
   proveedor con contrato.
 - **Oficina del Peregrino:** su aviso legal reserva los derechos. Antes de un uso público o comercial, hay que pedir

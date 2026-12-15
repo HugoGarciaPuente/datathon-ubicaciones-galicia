@@ -119,4 +119,4 @@ Arzúa 5.916), pero el INE ya publica 1-1-2026 (Santiago 101.694), que el pipeli
 
 Pendiente, fuera del código:
 - autorización de la Oficina del Peregrino para el uso público de sus cifras;
-- decidir qué hacer con el mapa de la versión 1 publicado en GitHub Pages (`docs/index.html` en `main`).
+- ~~decidir qué hacer con el mapa de la versión 1 publicado en GitHub Pages~~: se quitó (`docs/index.html`); sigue en el historial de git.

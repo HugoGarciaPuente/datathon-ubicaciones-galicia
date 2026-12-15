@@ -157,6 +157,6 @@ cd pipeline; uv run python -m camino_etl.tramos
 
 ## Proyecto anterior
 
-La versión 1 (un mapa estático) sigue en `docs/index.html`, que GitHub Pages publica desde `main`. Su código y el de
-otro proyecto anterior del repositorio (gasolineras y cargadores eléctricos) se quitaron del árbol; siguen en el
-historial de git (último commit que los contiene: `682e86b`).
+La versión 1 (un mapa estático publicado en GitHub Pages desde `docs/index.html`) y otro proyecto anterior del
+repositorio (gasolineras y cargadores eléctricos) se quitaron del árbol: la plataforma actual los sustituye. Siguen en
+el historial de git (último commit que los contiene: `682e86b`).
