@@ -27,12 +27,15 @@ Cada cifra que muestra la web lleva una etiqueta de origen:
    variación, el camino que más crece, el peso de la temporada alta y del invierno), los **mejores concellos ahora**
    para el negocio elegido, con el resultado de cada mes en miniatura, y la evolución por camino y por mes de 2023 a 2025.
 2. **Mapa** (`/mapa`): rutas por tramos de 500 m con cuatro capas (demanda, competencia, saturación e índice) y la ficha del punto. Los enlaces antiguos `/?tramo=…` llevan aquí.
-3. **Perfil de ruta** (`/perfil`): la ruta como una línea, km a km hasta Santiago, con sus etapas. Destaca los últimos 100 km, un mercado aparte.
-4. **Simulador** (`/simulador`): veredicto en rango, los supuestos que más pesan y el año tipo a la vista; el resto
-   de supuestos, la sensibilidad, los avisos, la comparación con el sector y los informes PDF o XLSX, plegados a un clic.
-5. **Comparar** (`/comparar`): hasta cuatro puntos lado a lado.
-6. **Municipio** (`/municipio/:ine`): población, empresas y renta (INE, con la tabla citada), más su tramo del Camino.
-7. **Fuentes y método** (`/fuentes`): cada fuente con su licencia, la validación del modelo y el método de viabilidad.
+3. **Analizar** (`/analizar?tramo=…`): todo lo de un punto en una pantalla, con tres pestañas.
+   - **Resultado** (la que se abre): veredicto en rango, los supuestos que más pesan y el año tipo; el resto de
+     supuestos, la sensibilidad, los avisos, la comparación con el sector y los informes PDF o XLSX, plegados a un clic.
+   - **En la ruta**: la ruta como una línea, km a km hasta Santiago, con tu punto marcado y su etapa resaltada;
+     las cifras de la ruta y la tabla por etapas, plegadas.
+   - **Comparar**: tu punto frente a otros tres como mucho, con los mismos supuestos que hayas cambiado.
+   Los enlaces antiguos (`/simulador`, `/perfil`, `/comparar`) abren la pestaña que corresponde.
+4. **Municipio** (`/municipio/:ine`): población, empresas y renta (INE, con la tabla citada), más su tramo del Camino.
+5. **Fuentes y método** (`/fuentes`): cada fuente con su licencia, la validación del modelo y el método de viabilidad.
 
 Todo el estado va en la URL: un enlace reproduce exactamente lo que se veía, supuestos editados incluidos.
 

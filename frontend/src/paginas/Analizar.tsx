@@ -6,27 +6,18 @@ import { Buscador } from "../componentes/Buscador";
 import { Mojon } from "../componentes/Mojon";
 import { LeyendaOrigen } from "../componentes/Origen";
 import { TablaSupuestos } from "../componentes/Supuestos";
-import { cambiosComunes, SECTORES, useEstadoUrl } from "../estado/url";
+import { useEstadoUrl } from "../estado/url";
+import { SelectorSector } from "../componentes/SelectorSector";
 import { ResultadoMensual } from "../graficos/ResultadoMensual";
+import { VistaComparar } from "./Comparar";
+import { VistaRuta } from "./Perfil";
 import { Tornado } from "../graficos/Tornado";
 import { useT } from "../i18n";
 import type { Textos } from "../i18n/es";
-import { articuloSector, eur, eurResultado, km, mayuscula, nombreSector, num, pct, rangoMeses } from "../util/formato";
+import { articuloSector, eur, eurResultado, km, mayuscula, num, pct, rangoMeses } from "../util/formato";
 
 const ESCENARIOS: NombreEscenario[] = ["pesimista", "base", "optimista"];
 
-export function SelectorSector({ sector, alCambiar }: { sector: Sector; alCambiar: (s: Sector) => void }) {
-  const t = useT();
-  return (
-    <div className="segmentado" role="group" aria-label={t.simulador.tipoNegocio}>
-      {SECTORES.map((s) => (
-        <button key={s} type="button" aria-pressed={s === sector} onClick={() => alCambiar(s)}>
-          {nombreSector(s)}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 const SUGERENCIAS: { nombre: string; lat: number; lon: number }[] = [
   { nombre: "Sarria", lat: 42.7781, lon: -7.414 },
@@ -37,7 +28,7 @@ const SUGERENCIAS: { nombre: string; lat: number; lon: number }[] = [
   { nombre: "Ferrol", lat: 43.4837, lon: -8.2366 },
 ];
 
-function SinPunto() {
+function ElegirPunto() {
   const navegar = useNavigate();
   const { p } = useEstadoUrl();
   const [error, setError] = useState<string | null>(null);
@@ -45,36 +36,60 @@ function SinPunto() {
   const ir = (tramo: number) => {
     const q = new URLSearchParams(p);
     q.set("tramo", String(tramo));
-    navegar(`/simulador?${q}`);
+    navegar(`/analizar?${q}`);
   };
   return (
-    <div className="pagina">
-      <header>
-        <h1>{t.h1}</h1>
-        <p>{t.intro}</p>
-      </header>
-      <div className="elegir-punto">
-        <Buscador soloLugares etiqueta={t.buscar} alElegir={(r) => r.tramo_id != null && ir(r.tramo_id)} />
-        <p className="nota">{t.oEmpieza}</p>
-        <ul className="sugerencias">
-          {SUGERENCIAS.map((s) => (
-            <li key={s.nombre}>
-              <button type="button" className="boton secundario"
-                onClick={() => situar(s.lat, s.lon).then((r) => ir(r.tramo_id), () => setError(t.errorSituar))}>
-                {s.nombre}
-              </button>
-            </li>
-          ))}
-        </ul>
-        {error && <p className="aviso error" role="alert">{error}</p>}
-        <p>{t.enMapa(<Link to="/mapa">{t.enMapaEnlace}</Link>)}</p>
-      </div>
+    <div className="elegir-punto">
+      <Buscador soloLugares etiqueta={t.buscar} alElegir={(r) => r.tramo_id != null && ir(r.tramo_id)} />
+      <p className="nota">{t.oEmpieza}</p>
+      <ul className="sugerencias">
+        {SUGERENCIAS.map((s) => (
+          <li key={s.nombre}>
+            <button type="button" className="boton secundario"
+              onClick={() => situar(s.lat, s.lon).then((r) => ir(r.tramo_id), () => setError(t.errorSituar))}>
+              {s.nombre}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {error && <p className="aviso error" role="alert">{error}</p>}
+      <p>{t.enMapa(<Link to="/mapa">{t.enMapaEnlace}</Link>)}</p>
     </div>
   );
 }
 
-export function Simulador() {
+const VISTAS = ["resultado", "ruta", "comparar"] as const;
+type Vista = (typeof VISTAS)[number];
+
+/** Pestañas de «Analizar»: lo esencial (el resultado) primero; la ruta y la comparación a un clic. */
+function Vistas({ vista }: { vista: Vista }) {
+  const { p } = useEstadoUrl();
+  const t = useT().analizar;
+  const destino = (v: Vista) => {
+    const q = new URLSearchParams(p);
+    if (v === "resultado") q.delete("vista");
+    else q.set("vista", v);
+    return `/analizar?${q}`;
+  };
+  return (
+    <nav className="vistas" aria-label={t.vistasAria}>
+      {VISTAS.map((v) => (
+        <Link key={v} to={destino(v)} aria-current={v === vista ? "page" : undefined}>{t.vistas[v]}</Link>
+      ))}
+    </nav>
+  );
+}
+
+/** Ruta, etapa y km a Santiago del punto en su ruta principal. */
+function rutaDelPunto(a: Analisis | undefined) {
+  const r = a?.tramo.rutas.find((x) => x.en_eje) ?? a?.tramo.rutas[0];
+  return { rutaPunto: r?.ruta_id, etapaPunto: r?.etapa?.orden ?? null, kmPunto: r?.km_santiago ?? null };
+}
+
+export function Analizar() {
   const { p, tramo, sector, supuestos, escenarios, fijar, fijarSupuesto, limpiarSupuestos } = useEstadoUrl();
+  const v = p.get("vista");
+  const vista: Vista = v === "ruta" || v === "comparar" ? v : "resultado";
   const peticion = useMemo<PeticionViabilidad | null>(
     () => (tramo == null ? null : { tramo_id: tramo, sector, supuestos, ...(escenarios ? { escenarios } : {}) }),
     [tramo, sector, supuestos, escenarios],
@@ -90,7 +105,21 @@ export function Simulador() {
     fijar(q);
   };
 
-  if (tramo == null) return <SinPunto />;
+  const ta = tx.analizar;
+  if (tramo == null) {
+    return (
+      <div className="pagina">
+        <header>
+          <h1>{ta.h1}</h1>
+          <p>{ta.intro}</p>
+        </header>
+        <Vistas vista={vista} />
+        {vista === "resultado" && <ElegirPunto />}
+        {vista === "ruta" && <VistaRuta />}
+        {vista === "comparar" && <VistaComparar tramoBase={null} />}
+      </div>
+    );
+  }
   const a = consulta.data;
   const cambiados = Object.keys(supuestos).length + (escenarios ? 1 : 0);
 
@@ -110,9 +139,13 @@ export function Simulador() {
           {consulta.error.message} {cambiados > 0 && <button type="button" className="boton-texto" onClick={limpiarSupuestos}>{t.quitarCambios}</button>}
         </p>
       )}
+      <Vistas vista={vista} />
       {!a && consulta.isLoading && <p className="cargando">{tx.comun.calculando}</p>}
 
-      {a && (
+      {a && vista === "ruta" && <VistaRuta {...rutaDelPunto(a)} />}
+      {vista === "comparar" && <VistaComparar tramoBase={tramo} base={a} />}
+
+      {a && vista === "resultado" && (
         <div className={consulta.isFetching ? "sim-cuerpo actualizando" : "sim-cuerpo"} aria-busy={consulta.isFetching}>
           <Veredicto a={a} />
 
@@ -156,7 +189,7 @@ export function Simulador() {
               <Contexto a={a} />
               {peticion && <Descargas peticion={peticion} />}
               <p>
-                <Link to={`/comparar?t=${a.tramo.tramo_id}&sector=${a.sector}${cambiosComunes(p).size ? `&${cambiosComunes(p)}` : ""}`}>
+                <Link to={`/analizar?${(() => { const q = new URLSearchParams(p); q.set("vista", "comparar"); return q; })()}`}>
                   {t.compararCon}
                 </Link>
               </p>

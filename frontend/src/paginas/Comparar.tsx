@@ -8,7 +8,7 @@ import { RangosComparar } from "../graficos/RangosComparar";
 import { useT } from "../i18n";
 import { textos } from "../i18n/estado";
 import { eur, km, num, pct, rangoEur, rangoMeses } from "../util/formato";
-import { SelectorSector } from "./Simulador";
+import { SelectorSector } from "../componentes/SelectorSector";
 
 const MAX = 4;
 
@@ -17,11 +17,16 @@ function nombre(a: Analisis): string {
   return `${a.tramo.lugar ?? a.tramo.municipio ?? textos().comun.puntoDelCamino}${r ? ` (km ${km(r.km_santiago)})` : ""}`;
 }
 
-export function Comparar() {
+/** Comparación dentro de «Analizar»: el punto abierto (fijo) más los que añada el usuario (`t` en la URL). */
+export function VistaComparar({ tramoBase, base }: { tramoBase: number | null; base?: Analisis }) {
   const { p, sector, supuestos, escenarios, fijar } = useEstadoUrl();
-  const tramos = useMemo(
-    () => [...new Set((p.get("t") ?? "").split(",").filter((x) => /^\d{1,6}$/.test(x)).map(Number))].slice(0, MAX),
+  const extra = useMemo(
+    () => (p.get("t") ?? "").split(",").filter((x) => /^\d{1,6}$/.test(x)).map(Number),
     [p],
+  );
+  const tramos = useMemo(
+    () => [...new Set(tramoBase == null ? extra : [tramoBase, ...extra])].slice(0, MAX),
+    [tramoBase, extra],
   );
   const consulta = useComparar(tramos, sector, supuestos, escenarios);
   const comunes = cambiosComunes(p).toString();
@@ -32,24 +37,26 @@ export function Comparar() {
     for (const k of p.keys()) if (k.startsWith("s.")) q[k] = null;
     fijar(q, { reemplazar: true });
   };
-  const poner = (lista: number[]) => fijar({ t: lista.length ? lista.join(",") : null });
+  // el punto abierto no va en `t`: ya está en `tramo`
+  const poner = (lista: number[]) => {
+    const resto = lista.filter((x) => x !== tramoBase);
+    fijar({ t: resto.length ? resto.join(",") : null }, { reemplazar: true });
+  };
   const puntos = consulta.data?.puntos ?? [];
   const tx = useT();
   const t = tx.comparar;
   const fl = t.filas;
 
   return (
-    <div className="pagina">
-      <header>
-        <h1>{t.h1}</h1>
-        <p>
-          {t.intro}
-          {nCambios > 0 ? t.conCambios : t.sinCambios}
-        </p>
-      </header>
+    <section aria-labelledby="comparar-t">
+      <h2 id="comparar-t" className="visualmente-oculto">{t.h1}</h2>
+      <p className="nota vista-intro">
+        {t.intro}
+        {nCambios > 0 ? t.conCambios : t.sinCambios}
+      </p>
 
       <div className="controles">
-        <SelectorSector sector={sector} alCambiar={cambiarSector} />
+        {tramoBase == null && <SelectorSector sector={sector} alCambiar={cambiarSector} />}
         {tramos.length < MAX && (
           <Buscador soloLugares etiqueta={t.anadir}
             alElegir={(r) => r.tramo_id != null && !tramos.includes(r.tramo_id) && poner([...tramos, r.tramo_id])} />
@@ -59,11 +66,14 @@ export function Comparar() {
       {tramos.length > 0 && (
         <ul className="chips" aria-label={t.chipsAria}>
           {tramos.map((id) => {
-            const a = puntos.find((x) => x.tramo.tramo_id === id);
+            // con un solo punto aún no hay comparación: el nombre del tuyo sale de su análisis
+            const a = puntos.find((x) => x.tramo.tramo_id === id) ?? (id === tramoBase ? base : undefined);
             return (
               <li key={id}>
                 {a ? nombre(a) : tx.comun.punto(id)}
-                <button type="button" aria-label={a ? t.quitar(nombre(a)) : t.quitarPunto(id)} onClick={() => poner(tramos.filter((x) => x !== id))}>×</button>
+                {id === tramoBase ? <span className="chip-fijo">{t.tuPunto}</span> : (
+                  <button type="button" aria-label={a ? t.quitar(nombre(a)) : t.quitarPunto(id)} onClick={() => poner(tramos.filter((x) => x !== id))}>×</button>
+                )}
               </li>
             );
           })}
@@ -71,7 +81,7 @@ export function Comparar() {
       )}
 
       {tramos.length < 2 && (
-        <p className="aviso">{t.minimoDos(<Link to="/mapa">{t.mapa}</Link>)}</p>
+        <p className="aviso">{tramoBase == null ? t.minimoDos(<Link to="/mapa">{t.mapa}</Link>) : t.otroMas}</p>
       )}
       {consulta.isError && <p className="aviso error" role="alert">{consulta.error.message}</p>}
       {tramos.length >= 2 && !consulta.data && consulta.isLoading && <p className="cargando">{tx.comun.calculando}</p>}
@@ -106,7 +116,9 @@ export function Comparar() {
                     <th scope="row">{fl.detalle}</th>
                     {puntos.map((a) => (
                       <td key={a.tramo.tramo_id} className="n">
-                        <Link to={`/simulador?tramo=${a.tramo.tramo_id}&sector=${sector}${comunes ? `&${comunes}` : ""}`}>{tx.comun.abrirSimulador}</Link>
+                        {a.tramo.tramo_id === tramoBase ? <span className="nota">{t.tuPunto}</span> : (
+                          <Link to={`/analizar?tramo=${a.tramo.tramo_id}&sector=${sector}${comunes ? `&${comunes}` : ""}`}>{tx.comun.abrirSimulador}</Link>
+                        )}
                       </td>
                     ))}
                   </tr>
@@ -117,7 +129,7 @@ export function Comparar() {
           </section>
         </div>
       )}
-    </div>
+    </section>
   );
 }
 

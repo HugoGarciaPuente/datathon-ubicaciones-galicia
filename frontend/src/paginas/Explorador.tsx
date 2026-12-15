@@ -10,7 +10,7 @@ import { useTema } from "../estado/tema";
 import { CAPAS, useEstadoUrl } from "../estado/url";
 import { useIdioma, useT } from "../i18n";
 import { eur, km, nombreSector, num, rangoEur, rangoMeses } from "../util/formato";
-import { SelectorSector } from "./Simulador";
+import { SelectorSector } from "../componentes/SelectorSector";
 
 export default function Explorador() {
   const { tramo, sector, capa, fijar } = useEstadoUrl();
@@ -95,7 +95,7 @@ function SinSeleccion() {
         <tbody>
           {(rutas.data ?? []).map((r) => (
             <tr key={r.ruta_id}>
-              <td><Link to={`/perfil?ruta=${r.ruta_id}`}>{r.nombre}</Link></td>
+              <td><Link to={`/analizar?vista=ruta&ruta=${r.ruta_id}`}>{r.nombre}</Link></td>
               <td className="n">{km(r.longitud_km)}</td>
               <td className="n">{num(r.compostelas)}</td>
             </tr>
@@ -165,8 +165,8 @@ function FichaPunto({ tramo, sector, alCerrar }: { tramo: number; sector: Sector
           </>
         ) : v.isError ? <p className="aviso error">{v.error.message}</p> : <p className="cargando">{tx.comun.calculando}</p>}
         <div className="acciones">
-          <Link className="boton" to={`/simulador?tramo=${tramo}&sector=${sector}`}>{fx.ajustar}</Link>
-          <Link className="boton secundario" to={`/comparar?t=${tramo}&sector=${sector}`}>{fx.comparar}</Link>
+          <Link className="boton" to={`/analizar?tramo=${tramo}&sector=${sector}`}>{fx.ajustar}</Link>
+          <Link className="boton secundario" to={`/analizar?vista=comparar&tramo=${tramo}&sector=${sector}`}>{fx.comparar}</Link>
         </div>
       </section>
     </div>

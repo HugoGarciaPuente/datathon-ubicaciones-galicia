@@ -21,9 +21,11 @@ interface FilaProps {
   etapaSel: Etapa | null;
   /** Explica la línea del km 100 bajo el gráfico cuando no cabe junto a ella (solo en la primera fila). */
   notaLinea?: boolean;
+  /** Km a Santiago del punto que se está analizando: una línea vertical lo sitúa en la ruta. */
+  kmPunto?: number | null;
 }
 
-function FilaKm({ titulo, descripcion, tramos, valor, formato, x, ancho, color, etapaSel, notaLinea }: FilaProps) {
+function FilaKm({ titulo, descripcion, tramos, valor, formato, x, ancho, color, etapaSel, notaLinea, kmPunto }: FilaProps) {
   const { mostrar, ocultar, nodo } = useTooltip();
   const tx = useT();
   const g = tx.graficoPerfil;
@@ -41,6 +43,12 @@ function FilaKm({ titulo, descripcion, tramos, valor, formato, x, ancho, color, 
         {etapaSel && (
           <rect x={Math.min(x(etapaSel.km_inicio), x(etapaSel.km_fin))} y={M.t}
             width={Math.abs(x(etapaSel.km_inicio) - x(etapaSel.km_fin))} height={alto - M.t - M.b} fill="var(--resalte)" opacity={0.6} />
+        )}
+        {kmPunto != null && (
+          <g aria-hidden="true">
+            <line x1={x(kmPunto)} x2={x(kmPunto)} y1={M.t - 4} y2={alto - M.b} stroke="var(--tinta)" strokeWidth="1.5" strokeDasharray="3 2" />
+            <text x={x(kmPunto)} y={M.t - 8} textAnchor="middle" className="etiqueta-svg">{g.aqui}</text>
+          </g>
         )}
         <g className="ejes">
           {y.ticks(4).map((t) => (
@@ -87,6 +95,7 @@ function FilaKm({ titulo, descripcion, tramos, valor, formato, x, ancho, color, 
 }
 
 interface Props {
+  kmPunto?: number | null;
   tramos: TramoPerfil[];
   etapas: Etapa[];
   longitud: number;
@@ -94,7 +103,7 @@ interface Props {
   alElegirEtapa: (orden: number) => void;
 }
 
-export function PerfilRuta({ tramos, etapas, longitud, etapaSel, alElegirEtapa }: Props) {
+export function PerfilRuta({ tramos, etapas, longitud, etapaSel, alElegirEtapa, kmPunto }: Props) {
   const [ref, ancho] = useAncho<HTMLDivElement>(900);
   const kmMax = Math.max(longitud, ...etapas.map((e) => Math.max(e.km_inicio, e.km_fin)));
   const x = scaleLinear().domain([Math.ceil(kmMax / 10) * 10, 0]).range([M.l, ancho - M.r]);
@@ -103,7 +112,7 @@ export function PerfilRuta({ tramos, etapas, longitud, etapaSel, alElegirEtapa }
   return (
     <div ref={ref} className="perfil">
       <FilaKm titulo={g.peregrinos} descripcion={g.peregrinosDesc}
-        tramos={tramos} valor={(t) => t.peregrinos} formato={(v) => num(v)} x={x} ancho={ancho} color="var(--dato-gana)" etapaSel={sel} notaLinea />
+        tramos={tramos} valor={(t) => t.peregrinos} formato={(v) => num(v)} x={x} ancho={ancho} color="var(--dato-gana)" etapaSel={sel} notaLinea kmPunto={kmPunto} />
       <ol className="cinta-etapas" aria-label={g.etapasAria} style={{ paddingLeft: M.l, paddingRight: M.r }}>
         {etapas.map((e) => {
           const a = x(Math.max(e.km_inicio, e.km_fin));
@@ -121,7 +130,7 @@ export function PerfilRuta({ tramos, etapas, longitud, etapaSel, alElegirEtapa }
       </ol>
       <FilaKm titulo={g.plazas} descripcion={g.plazasDesc}
         tramos={tramos} valor={(t) => t.plazas_por_100_peregrinos_pico} formato={(v) => num(v)} x={x} ancho={ancho}
-        color="var(--presion-3)" etapaSel={sel} />
+        color="var(--presion-3)" etapaSel={sel} kmPunto={kmPunto} />
     </div>
   );
 }

@@ -1,15 +1,13 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
-import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { Link, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { Buscador } from "./componentes/Buscador";
 import { Pie } from "./componentes/Pie";
 import { Vieira } from "./componentes/Mojon";
-import { Comparar } from "./paginas/Comparar";
+import { Analizar } from "./paginas/Analizar";
 import { Fuentes } from "./paginas/Fuentes";
 import { Municipio } from "./paginas/Municipio";
 import { NoEncontrada } from "./paginas/NoEncontrada";
-import { Perfil } from "./paginas/Perfil";
 import { Portada } from "./paginas/Portada";
-import { Simulador } from "./paginas/Simulador";
 import { Ajustes } from "./componentes/Ajustes";
 import { useT } from "./i18n";
 
@@ -32,6 +30,20 @@ function useTituloYFoco() {
   }, [pathname, tx]);
 }
 
+/** Los enlaces antiguos a /simulador, /perfil y /comparar siguen funcionando: abren la vista que toca de «Analizar». */
+function Antigua({ vista }: { vista?: "ruta" | "comparar" }) {
+  const { search } = useLocation();
+  const q = new URLSearchParams(search);
+  if (vista) q.set("vista", vista);
+  if (vista === "comparar" && !q.has("tramo")) {
+    const [primero, ...resto] = (q.get("t") ?? "").split(",").filter(Boolean);
+    if (primero) q.set("tramo", primero);
+    if (resto.length) q.set("t", resto.join(","));
+    else q.delete("t");
+  }
+  return <Navigate to={`/analizar?${q}`} replace />;
+}
+
 export function App() {
   useTituloYFoco();
   const t = useT();
@@ -49,9 +61,7 @@ export function App() {
         <nav className="nav" aria-label={t.app.secciones}>
           <NavLink to="/" end>{n.inicio}</NavLink>
           <NavLink to="/mapa">{n.mapa}</NavLink>
-          <NavLink to="/perfil">{n.perfil}<span className="nav-larga">{n.perfilResto}</span></NavLink>
-          <NavLink to="/simulador">{n.simulador}</NavLink>
-          <NavLink to="/comparar">{n.comparar}</NavLink>
+          <NavLink to="/analizar">{n.analizar}<span className="nav-larga">{n.analizarResto}</span></NavLink>
           <NavLink to="/fuentes">{n.fuentes}<span className="nav-larga">{n.fuentesResto}</span></NavLink>
         </nav>
         <Buscador />
@@ -62,9 +72,10 @@ export function App() {
           <Routes>
             <Route path="/" element={<Portada />} />
             <Route path="/mapa" element={<Explorador />} />
-            <Route path="/perfil" element={<Perfil />} />
-            <Route path="/simulador" element={<Simulador />} />
-            <Route path="/comparar" element={<Comparar />} />
+            <Route path="/analizar" element={<Analizar />} />
+            <Route path="/simulador" element={<Antigua />} />
+            <Route path="/perfil" element={<Antigua vista="ruta" />} />
+            <Route path="/comparar" element={<Antigua vista="comparar" />} />
             <Route path="/municipio/:ine" element={<Municipio />} />
             <Route path="/fuentes" element={<Fuentes />} />
             <Route path="*" element={<NoEncontrada />} />

@@ -185,8 +185,9 @@
 .plegable > summary::-webkit-details-marker { display: none; }
 .plegable > summary::before { content: ""; width: 0.5rem; height: 0.5rem; border-right: 2px solid var(--cobalto); border-bottom: 2px solid var(--cobalto); transform: rotate(-45deg); transition: transform 0.15s; flex: none; }
 .plegable[open] > summary::before { transform: rotate(45deg); }
-.plegable > summary h2 { font-size: var(--t-3); margin: 0; color: var(--tinta); }
-.plegable > summary:hover h2 { color: var(--cobalto); }
+.plegable > summary :is(h2, h3) { font-size: var(--t-3); margin: 0; color: var(--tinta); }
+.plegable > summary:hover :is(h2, h3) { color: var(--cobalto); }
+.sub-plegable { font-size: var(--t-2, 1rem); margin: 1.25rem 0 0.25rem; }
 .aviso-legal { margin-top: 1.25rem; }
 .mas-supuestos { margin-top: 0.5rem; }
 .mas-supuestos > summary { cursor: pointer; color: var(--cobalto); font-weight: 600; padding: 0.6rem 0; }
@@ -228,3 +229,16 @@
   .veredicto { padding: 1rem; }
   .cifras-panel { grid-template-columns: 1fr; }
 }
+
+/* ---------------------------------------------------------------- Analizar: pestañas */
+.vistas { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--linea-fuerte); margin: 0 0 1.25rem; overflow-x: auto; overflow-y: hidden; }
+.vistas a {
+  padding: 0.6rem 1rem; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap;
+  color: var(--tinta-2); text-decoration: none; font-weight: 600;
+}
+.vistas a:hover { color: var(--tinta); background: var(--cobalto-claro); }
+.vistas a[aria-current="page"] { color: var(--tinta); box-shadow: inset 0 -3px var(--cobalto); }
+.vista-intro { max-width: 70ch; margin: 0 0 1rem; }
+.chip-fijo { font-size: 0.85em; color: var(--tinta-2); padding-right: 0.6rem; }
+.ficha-etapa { margin-top: 1rem; }
+.ficha-etapa h3 { margin-top: 0; }

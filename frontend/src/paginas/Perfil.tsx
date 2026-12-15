@@ -10,13 +10,15 @@ import { km, num } from "../util/formato";
 
 const PASOS = [5, 10] as const;
 
-export function Perfil() {
+/** La ruta km a km dentro de «Analizar»: la del punto (marcado en el gráfico) o la que se elija. */
+export function VistaRuta({ rutaPunto, etapaPunto, kmPunto }: { rutaPunto?: string; etapaPunto?: number | null; kmPunto?: number | null }) {
   const { p, fijar } = useEstadoUrl();
   const rutas = useRutas();
-  const ruta = p.get("ruta") ?? "frances";
+  const ruta = p.get("ruta") ?? rutaPunto ?? "frances";
   const paso = Number(p.get("paso")) === 10 ? 10 : 5;
   const etapaTxt = p.get("etapa");
-  const etapaSel = etapaTxt && /^\d{1,2}$/.test(etapaTxt) ? Number(etapaTxt) : null;
+  const deRuta = ruta === rutaPunto;
+  const etapaSel = etapaTxt && /^\d{1,2}$/.test(etapaTxt) ? Number(etapaTxt) : deRuta ? (etapaPunto ?? null) : null;
   const perfil = usePerfil(ruta, paso);
   const d = perfil.data;
   const etapa = d?.etapas.find((e) => e.orden === etapaSel) ?? null;
@@ -25,16 +27,13 @@ export function Perfil() {
   const c = t.col;
 
   return (
-    <div className="pagina">
-      <header>
-        <h1>{t.h1}</h1>
-        <p>{t.intro}</p>
-      </header>
-
+    <section aria-labelledby="ruta-t">
+      <h2 id="ruta-t" className="visualmente-oculto">{t.h1}</h2>
+      <p className="nota vista-intro">{t.intro}</p>
       <div className="controles" role="group" aria-label={t.controles}>
         <label className="campo">
           {t.ruta}
-          <select value={ruta} onChange={(e) => fijar({ ruta: e.target.value, etapa: null })}>
+          <select value={ruta} onChange={(e) => fijar({ ruta: e.target.value, etapa: null }, { reemplazar: true })}>
             {(rutas.data ?? []).map((r) => (
               <option key={r.ruta_id} value={r.ruta_id}>{t.opcionRuta(r.nombre, km(r.longitud_km))}</option>
             ))}
@@ -56,40 +55,15 @@ export function Perfil() {
       {!d && perfil.isLoading && <p className="cargando">{t.cargando}</p>}
       {d && (
         <>
-          <Resumen d={d} />
-          <section className="bloque" aria-labelledby="perfil-graf">
-            <h2 id="perfil-graf" className="visualmente-oculto">{t.graficoH2}</h2>
-            <PerfilRuta tramos={d.tramos} etapas={d.etapas} longitud={d.ruta.longitud_km} etapaSel={etapaSel}
-              alElegirEtapa={(o) => fijar({ etapa: o === etapaSel ? null : o }, { reemplazar: true })} />
-            <TablaDatos resumen={t.verTabla}>
-              <table>
-                <thead>
-                  <tr>
-                    <th>{c.kmSantiago}</th><th className="n">{c.peregrinosAnio}</th><th className="n">{c.diaPunta}</th>
-                    <th className="n">{c.bares}</th><th className="n">{c.restaurantes}</th><th className="n">{c.tiendas}</th>
-                    <th className="n">{c.plazasAlbergue}</th><th className="n">{c.plazasPor100}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {d.tramos.map((tr) => (
-                    <tr key={tr.km_desde}>
-                      <td>{tx.comun.rango(km(tr.km_hasta), km(tr.km_desde))}</td>
-                      <td className="n">{num(tr.peregrinos)}</td>
-                      <td className="n">{num(tr.peregrinos_dia_pico)}</td>
-                      <td className="n">{tr.bar}</td><td className="n">{tr.restaurante}</td><td className="n">{tr.tienda}</td>
-                      <td className="n">{num(tr.plazas_albergue)}</td>
-                      <td className="n">{tr.plazas_por_100_peregrinos_pico == null ? "—" : num(tr.plazas_por_100_peregrinos_pico)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </TablaDatos>
-          </section>
-
+          <PerfilRuta tramos={d.tramos} etapas={d.etapas} longitud={d.ruta.longitud_km} etapaSel={etapaSel}
+            kmPunto={deRuta ? kmPunto : null}
+            alElegirEtapa={(o) => fijar({ etapa: o === etapaSel ? 0 : o }, { reemplazar: true })} />
           {etapa && <FichaEtapa etapa={etapa} ruta={d.ruta.nombre} />}
 
-          <section className="bloque" aria-labelledby="etapas-t">
-            <h2 id="etapas-t">{t.etapasH2}</h2>
+          <details className="bloque plegable">
+            <summary><h3>{t.masDatos}</h3></summary>
+            <Resumen d={d} />
+            <h4 className="sub-plegable">{t.etapasH2}</h4>
             <p className="nota">{t.etapasNota}</p>
             <div className="tabla-scroll">
               <table className="tabla-etapas">
@@ -117,10 +91,33 @@ export function Perfil() {
                 </tbody>
               </table>
             </div>
-          </section>
+            <TablaDatos resumen={t.verTabla}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>{c.kmSantiago}</th><th className="n">{c.peregrinosAnio}</th><th className="n">{c.diaPunta}</th>
+                    <th className="n">{c.bares}</th><th className="n">{c.restaurantes}</th><th className="n">{c.tiendas}</th>
+                    <th className="n">{c.plazasAlbergue}</th><th className="n">{c.plazasPor100}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {d.tramos.map((tr) => (
+                    <tr key={tr.km_desde}>
+                      <td>{tx.comun.rango(km(tr.km_hasta), km(tr.km_desde))}</td>
+                      <td className="n">{num(tr.peregrinos)}</td>
+                      <td className="n">{num(tr.peregrinos_dia_pico)}</td>
+                      <td className="n">{tr.bar}</td><td className="n">{tr.restaurante}</td><td className="n">{tr.tienda}</td>
+                      <td className="n">{num(tr.plazas_albergue)}</td>
+                      <td className="n">{tr.plazas_por_100_peregrinos_pico == null ? "—" : num(tr.plazas_por_100_peregrinos_pico)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </TablaDatos>
+          </details>
         </>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -155,14 +152,14 @@ function Resumen({ d }: { d: TPerfil }) {
 }
 
 function FichaEtapa({ etapa, ruta }: { etapa: Etapa; ruta: string }) {
-  const q = (sector: string) => `/simulador?tramo=${etapa.tramo_fin}&sector=${sector}`;
+  const q = (sector: string) => `/analizar?tramo=${etapa.tramo_fin}&sector=${sector}`;
   const tx = useT();
   const t = tx.perfil.fichaEtapa;
   return (
-    <section className="bloque ficha-etapa" aria-labelledby="ficha-etapa-t">
+    <section className="ficha-etapa" aria-labelledby="ficha-etapa-t">
       <Mojon kmSantiago={etapa.km_fin} ruta={ruta} lugar={etapa.fin} />
       <div>
-        <h2 id="ficha-etapa-t">{tx.comun.etapa(etapa.orden, etapa.inicio, etapa.fin)}</h2>
+        <h3 id="ficha-etapa-t">{tx.comun.etapa(etapa.orden, etapa.inicio, etapa.fin)}</h3>
         <p className="secundario">
           {t.texto({
             km: km(etapa.longitud_km), municipios: etapa.municipios?.join(", ") ?? "—", peregrinos: num(etapa.peregrinos),

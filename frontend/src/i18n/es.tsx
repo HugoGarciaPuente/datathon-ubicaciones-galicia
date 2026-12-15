@@ -11,7 +11,7 @@ export const es = {
     calculando: "Calculando…",
     cerrar: "Cerrar",
     verEnMapa: "Ver en el mapa",
-    abrirSimulador: "Abrir en el simulador",
+    abrirSimulador: "Analizar este punto",
     noSeRecupera: "no se recupera",
     puntoDelCamino: "Punto del Camino",
     punto: (id: S) => `Punto ${id}`,
@@ -37,13 +37,12 @@ export const es = {
     inicio: "inicio",
     secciones: "Secciones",
     nav: {
-      inicio: "Inicio", mapa: "Mapa", perfil: "Perfil", perfilResto: " de ruta", simulador: "Simulador", comparar: "Comparar",
+      inicio: "Inicio", mapa: "Mapa", analizar: "Analizar", analizarResto: " un punto",
       fuentes: "Fuentes", fuentesResto: " y método",
     },
     cargandoMapa: "Cargando el mapa…",
     titulos: {
-      "/": "Dónde abrir en el Camino", "/mapa": "Mapa del Camino", "/perfil": "Perfil de la ruta", "/simulador": "Simulador de viabilidad",
-      "/comparar": "Comparar puntos", "/fuentes": "Fuentes y método",
+      "/": "Dónde abrir en el Camino", "/mapa": "Mapa del Camino", "/analizar": "Analizar un punto", "/fuentes": "Fuentes y método",
     } as Record<string, string>,
     tituloMunicipio: "Municipio",
     tituloNoEncontrada: "Página no encontrada",
@@ -140,7 +139,7 @@ export const es = {
     } as Record<string, string>,
     variante: "Variante",
     popup: (donde: string, n: string) => `${donde}: ${n} peregrinos al año`,
-    aria: "Mapa de las rutas del Camino en Galicia. Cada punto es un tramo de unos 300 m; elige uno para ver su ficha. Hay una alternativa en texto en el buscador y en Perfil de ruta.",
+    aria: "Mapa de las rutas del Camino en Galicia. Cada punto es un tramo de unos 300 m; elige uno para ver su ficha. Hay una alternativa en texto en el buscador y en Analizar, pestaña «En la ruta».",
   },
 
   explorador: {
@@ -192,6 +191,7 @@ export const es = {
   },
 
   perfil: {
+    masDatos: "Cifras de la ruta y tabla por etapas",
     h1: "Perfil de la ruta, etapa a etapa",
     intro: "El Camino es una línea: aquí se lee de la entrada en Galicia a Santiago. Arriba, cuánta gente pasa; abajo, cuántas camas hay para ella en el día de más afluencia. Donde la demanda crece y las camas no, hay hueco.",
     controles: "Ruta y resolución",
@@ -228,6 +228,7 @@ export const es = {
   },
 
   graficoPerfil: {
+    aqui: "Tu punto",
     santiago: "Santiago",
     km: (n: S) => `km ${n}`,
     compostela: "100 km: desde aquí se gana la compostela",
@@ -276,10 +277,10 @@ export const es = {
 
   portada: {
     h1: "Dónde abrir en el Camino",
-    entrada: "Los concellos donde un negocio nuevo saldría mejor hoy, cómo crece la afluencia y cuándo llega. Para el detalle, abre cualquier lugar en el simulador.",
+    entrada: "Los concellos donde un negocio nuevo saldría mejor hoy, cómo crece la afluencia y cuándo llega. Para el detalle, analiza cualquier lugar.",
     fuente: "Afluencia: compostelas de la Oficina del Peregrino por camino y mes, 2023 a 2025. Ranking: modelo propio con los supuestos de partida.",
     verFuentes: "Fuentes y método",
-    avisoRangos: "El ranking usa el escenario base con los supuestos de partida; en el simulador verás el rango completo y podrás poner los tuyos.",
+    avisoRangos: "El ranking usa el escenario base con los supuestos de partida; al analizar un lugar verás el rango completo y podrás poner los tuyos.",
     cifras: {
       total: (a: S) => `Compostelas en ${a}`,
       desde: (v: S, a: S) => `${v} desde ${a}`,
@@ -325,6 +326,12 @@ export const es = {
     },
   },
 
+  analizar: {
+    h1: "Analizar un punto del Camino",
+    intro: "Elige un lugar y un tipo de negocio: primero verás si sale a cuenta; en las otras pestañas, dónde queda en su ruta y cómo se compara con otros sitios.",
+    vistasAria: "Qué ver de este punto",
+    vistas: { resultado: "Resultado", ruta: "En la ruta", comparar: "Comparar" },
+  },
   simulador: {
     tipoNegocio: "Tipo de negocio",
     sinPunto: {
@@ -336,7 +343,7 @@ export const es = {
       enMapa: (enlace: N) => <>También puedes {enlace}.</>,
       enMapaEnlace: "elegirlo en el mapa",
     },
-    h1: (lugar?: string | null) => `Simulador de viabilidad${lugar ? `: ${lugar}` : ""}`,
+    h1: (lugar?: string | null) => `Viabilidad${lugar ? `: ${lugar}` : ""}`,
     cambiarPunto: "Cambiar de punto",
     quitarCambios: "Quitar mis cambios",
     supuestosH2: "Supuestos",
@@ -407,10 +414,12 @@ export const es = {
   },
 
   comparar: {
+    tuPunto: "tu punto",
+    otroMas: "Añade otro punto con el buscador para compararlo con el tuyo.",
     h1: "Comparar puntos",
     intro: "El mismo negocio con los mismos supuestos en hasta cuatro sitios. De un punto a otro cambian los peregrinos que pasan y la competencia; el resto de supuestos y los escenarios son comunes.",
-    conCambios: " Se aplican los cambios que traes del simulador.",
-    sinCambios: " Se usan los valores de partida: para comparar con los tuyos, ábrelo desde el simulador.",
+    conCambios: " Se aplican los supuestos que has cambiado en «Resultado».",
+    sinCambios: " Se usan los valores de partida; si cambias supuestos en «Resultado», se aplican aquí también.",
     anadir: "Añadir un punto",
     chipsAria: "Puntos en la comparación",
     quitar: (n: S) => `Quitar ${n}`,

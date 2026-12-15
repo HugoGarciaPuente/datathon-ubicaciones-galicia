@@ -91,7 +91,7 @@ docker compose up -d --build db api; docker compose --profile carga run --rm car
 | `map.fire()` no admite eventos propios en MapLibre 6 | API más estricta | Cola `pendientes` que se vacía en `load` |
 | ESLint `react-hooks` 7: ref asignado en el render; `setState` en un efecto | Reglas nuevas del compilador de React | El ref se actualiza en un `useEffect`; la sincronización con props usa el patrón de «estado previo» |
 | Rutas inexistentes devolvían `{"detail": …}` | El manejador estaba registrado sobre la `HTTPException` de FastAPI, no la de Starlette | Registrarlo sobre `starlette.exceptions.HTTPException` |
-| `curl /simulador` daba 404 en producción | `app.frontend()` solo devuelve `index.html` a peticiones de navegación (`Accept: text/html`) | Correcto por diseño: los navegadores sí reciben la SPA. Para probarlo con curl hay que enviar `-H "Accept: text/html"` |
+| `curl /analizar` daba 404 en producción | `app.frontend()` solo devuelve `index.html` a peticiones de navegación (`Accept: text/html`) | Correcto por diseño: los navegadores sí reciben la SPA. Para probarlo con curl hay que enviar `-H "Accept: text/html"` |
 | El panel de vista previa no pintaba el mapa en capturas | El panel estaba oculto: sin animación, WebGL no dibuja | Mostrar el panel antes de capturar |
 | Botón de etapa seleccionado con texto blanco sobre fondo claro | Un `nth-child` ganaba en especificidad | Igualar la especificidad de `[aria-pressed="true"]` |
 | `recalc.py` de la skill xlsx fallaba en Windows | Usa sockets `AF_UNIX` para hablar con LibreOffice | Recalcular con `soffice --headless --calc --convert-to xlsx` y leer con `openpyxl` (`data_only=True`): 0 errores y valores iguales a los de la API |

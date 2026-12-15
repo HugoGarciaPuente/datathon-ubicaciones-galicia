@@ -11,7 +11,7 @@ export const gl: Textos = {
     calculando: "Calculando…",
     cerrar: "Pechar",
     verEnMapa: "Ver no mapa",
-    abrirSimulador: "Abrir no simulador",
+    abrirSimulador: "Analizar este punto",
     noSeRecupera: "non se recupera",
     puntoDelCamino: "Punto do Camiño",
     punto: (id: S) => `Punto ${id}`,
@@ -37,13 +37,12 @@ export const gl: Textos = {
     inicio: "inicio",
     secciones: "Seccións",
     nav: {
-      inicio: "Inicio", mapa: "Mapa", perfil: "Perfil", perfilResto: " da ruta", simulador: "Simulador", comparar: "Comparar",
+      inicio: "Inicio", mapa: "Mapa", analizar: "Analizar", analizarResto: " un punto",
       fuentes: "Fontes", fuentesResto: " e método",
     },
     cargandoMapa: "Cargando o mapa…",
     titulos: {
-      "/": "Onde abrir no Camiño", "/mapa": "Mapa do Camiño", "/perfil": "Perfil da ruta", "/simulador": "Simulador de viabilidade",
-      "/comparar": "Comparar puntos", "/fuentes": "Fontes e método",
+      "/": "Onde abrir no Camiño", "/mapa": "Mapa do Camiño", "/analizar": "Analizar un punto", "/fuentes": "Fontes e método",
     },
     tituloMunicipio: "Concello",
     tituloNoEncontrada: "Páxina non atopada",
@@ -140,7 +139,7 @@ export const gl: Textos = {
     },
     variante: "Variante",
     popup: (onde: string, n: string) => `${onde}: ${n} peregrinos ao ano`,
-    aria: "Mapa das rutas do Camiño en Galicia. Cada punto é un tramo duns 300 m; escolle un para ver a súa ficha. Hai unha alternativa en texto no buscador e no Perfil da ruta.",
+    aria: "Mapa das rutas do Camiño en Galicia. Cada punto é un tramo duns 300 m; escolle un para ver a súa ficha. Hai unha alternativa en texto no buscador e en Analizar, lapela «Na ruta».",
   },
 
   explorador: {
@@ -192,6 +191,7 @@ export const gl: Textos = {
   },
 
   perfil: {
+    masDatos: "Cifras da ruta e táboa por etapas",
     h1: "Perfil da ruta, etapa a etapa",
     intro: "O Camiño é unha liña: aquí lese desde a entrada en Galicia ata Santiago. Arriba, canta xente pasa; abaixo, cantas camas hai para ela no día de máis afluencia. Onde a demanda medra e as camas non, hai oco.",
     controles: "Ruta e resolución",
@@ -228,6 +228,7 @@ export const gl: Textos = {
   },
 
   graficoPerfil: {
+    aqui: "O teu punto",
     santiago: "Santiago",
     km: (n: S) => `km ${n}`,
     compostela: "100 km: desde aquí gáñase a compostela",
@@ -276,10 +277,10 @@ export const gl: Textos = {
 
   portada: {
     h1: "Onde abrir no Camiño",
-    entrada: "Os concellos onde un negocio novo sairía mellor hoxe, como medra a afluencia e cando chega. Para o detalle, abre calquera lugar no simulador.",
+    entrada: "Os concellos onde un negocio novo sairía mellor hoxe, como medra a afluencia e cando chega. Para o detalle, analiza calquera lugar.",
     fuente: "Afluencia: compostelas da Oficina do Peregrino por camiño e mes, de 2023 a 2025. Clasificación: modelo propio cos supostos de partida.",
     verFuentes: "Fontes e método",
-    avisoRangos: "A clasificación usa o escenario base cos supostos de partida; no simulador verás a horquilla completa e poderás poñer os teus.",
+    avisoRangos: "A clasificación usa o escenario base cos supostos de partida; ao analizar un lugar verás a horquilla completa e poderás poñer os teus.",
     cifras: {
       total: (a: S) => `Compostelas en ${a}`,
       desde: (v: S, a: S) => `${v} desde ${a}`,
@@ -325,6 +326,12 @@ export const gl: Textos = {
     },
   },
 
+  analizar: {
+    h1: "Analizar un punto do Camiño",
+    intro: "Escolle un lugar e un tipo de negocio: primeiro verás se compensa; nas outras lapelas, onde queda na súa ruta e como se compara con outros sitios.",
+    vistasAria: "Que ver deste punto",
+    vistas: { resultado: "Resultado", ruta: "Na ruta", comparar: "Comparar" },
+  },
   simulador: {
     tipoNegocio: "Tipo de negocio",
     sinPunto: {
@@ -336,7 +343,7 @@ export const gl: Textos = {
       enMapa: (enlace: N) => <>Tamén podes {enlace}.</>,
       enMapaEnlace: "escollelo no mapa",
     },
-    h1: (lugar?: string | null) => `Simulador de viabilidade${lugar ? `: ${lugar}` : ""}`,
+    h1: (lugar?: string | null) => `Viabilidade${lugar ? `: ${lugar}` : ""}`,
     cambiarPunto: "Cambiar de punto",
     quitarCambios: "Quitar os meus cambios",
     supuestosH2: "Supostos",
@@ -407,10 +414,12 @@ export const gl: Textos = {
   },
 
   comparar: {
+    tuPunto: "o teu punto",
+    otroMas: "Engade outro punto co buscador para comparalo co teu.",
     h1: "Comparar puntos",
     intro: "O mesmo negocio cos mesmos supostos en ata catro sitios. Dun punto a outro cambian os peregrinos que pasan e a competencia; o resto de supostos e os escenarios son comúns.",
-    conCambios: " Aplícanse os cambios que traes do simulador.",
-    sinCambios: " Úsanse os valores de partida: para comparar cos teus, ábreo desde o simulador.",
+    conCambios: " Aplícanse os supostos que cambiaches en «Resultado».",
+    sinCambios: " Úsanse os valores de partida; se cambias supostos en «Resultado», aplícanse tamén aquí.",
     anadir: "Engadir un punto",
     chipsAria: "Puntos na comparación",
     quitar: (n: S) => `Quitar ${n}`,

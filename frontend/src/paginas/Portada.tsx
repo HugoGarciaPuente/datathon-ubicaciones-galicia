@@ -8,7 +8,7 @@ import { useEstadoUrl } from "../estado/url";
 import { Estacionalidad } from "../graficos/Estacionalidad";
 import { useT } from "../i18n";
 import { articuloSector, eur, eurResultado, km, num, pct, variacion } from "../util/formato";
-import { SelectorSector } from "./Simulador";
+import { SelectorSector } from "../componentes/SelectorSector";
 
 export function Portada() {
   const { p, sector, ruta, fijar } = useEstadoUrl();
@@ -146,7 +146,7 @@ function ListaRanking({ lugares, sector }: { lugares: LugarRanking[]; sector: Se
             {", "}{t.peregrinos(num(l.peregrinos))}
             {l.limitado_capacidad && <>{", "}{t.tope}</>}
           </div>
-          <Link className="boton secundario rk-ir" to={`/simulador?tramo=${l.tramo_id}&sector=${sector}`}
+          <Link className="boton secundario rk-ir" to={`/analizar?tramo=${l.tramo_id}&sector=${sector}`}
             aria-label={t.simularAria(l.municipio ?? l.lugar)}>{t.simular}</Link>
         </li>
       ))}
@@ -199,7 +199,7 @@ function TablaRutas({ a }: { a: Afluencia }) {
         <tbody>
           {a.rutas.map((r) => (
             <tr key={r.ruta_id}>
-              <th scope="row"><Link to={`/perfil?ruta=${r.ruta_id}`}>{r.nombre}</Link></th>
+              <th scope="row"><Link to={`/analizar?vista=ruta&ruta=${r.ruta_id}`}>{r.nombre}</Link></th>
               <td className="n">{num(r.anios[ultimo])}</td>
               <td className="celda-barra" aria-hidden="true">
                 <span style={{ width: `${((r.anios[ultimo] ?? 0) / max) * 100}%` }} />

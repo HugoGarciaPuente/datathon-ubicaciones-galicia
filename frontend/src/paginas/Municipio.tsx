@@ -56,11 +56,11 @@ export function Municipio() {
               <tbody>
                 {d.camino.map((c) => (
                   <tr key={c.ruta_id}>
-                    <td><Link to={`/perfil?ruta=${c.ruta_id}`}>{c.nombre}</Link></td>
+                    <td><Link to={`/analizar?vista=ruta&ruta=${c.ruta_id}`}>{c.nombre}</Link></td>
                     <td className="n">{tx.comun.rango(km(c.km_hasta), km(c.km_desde))}</td>
                     <td className="n">{num(c.peregrinos)}</td>
                     <td className="n">{num(c.peregrinos_max)}</td>
-                    <td><Link to={`/simulador?tramo=${c.tramo_referencia}`}>{t.col.masPaso}</Link></td>
+                    <td><Link to={`/analizar?tramo=${c.tramo_referencia}`}>{t.col.masPaso}</Link></td>
                   </tr>
                 ))}
               </tbody>
@@ -93,8 +93,8 @@ export function Municipio() {
 
       {ref && (
         <section className="bloque acciones">
-          <Link className="boton" to={`/simulador?tramo=${ref.tramo_referencia}&sector=albergue`}>{t.analizarAlbergue(m.nombre)}</Link>
-          <Link className="boton secundario" to={`/simulador?tramo=${ref.tramo_referencia}&sector=bar`}>{t.analizarBar}</Link>
+          <Link className="boton" to={`/analizar?tramo=${ref.tramo_referencia}&sector=albergue`}>{t.analizarAlbergue(m.nombre)}</Link>
+          <Link className="boton secundario" to={`/analizar?tramo=${ref.tramo_referencia}&sector=bar`}>{t.analizarBar}</Link>
           <Link className="boton secundario" to={`/mapa?tramo=${ref.tramo_referencia}`}>{tx.comun.verEnMapa}</Link>
         </section>
       )}

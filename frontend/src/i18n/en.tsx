@@ -13,7 +13,7 @@ export const en: Textos = {
     calculando: "Calculating…",
     cerrar: "Close",
     verEnMapa: "View on the map",
-    abrirSimulador: "Open in the simulator",
+    abrirSimulador: "Analyse this location",
     noSeRecupera: "not recovered",
     puntoDelCamino: "Point on the Way",
     punto: (id: S) => `Point ${id}`,
@@ -39,13 +39,12 @@ export const en: Textos = {
     inicio: "home",
     secciones: "Sections",
     nav: {
-      inicio: "Home", mapa: "Map", perfil: "Route", perfilResto: " profile", simulador: "Simulator", comparar: "Compare",
+      inicio: "Home", mapa: "Map", analizar: "Analyse", analizarResto: " a location",
       fuentes: "Sources", fuentesResto: " and method",
     },
     cargandoMapa: "Loading the map…",
     titulos: {
-      "/": "Where to open on the Way", "/mapa": "Map of the Way", "/perfil": "Route profile", "/simulador": "Viability simulator",
-      "/comparar": "Compare locations", "/fuentes": "Sources and method",
+      "/": "Where to open on the Way", "/mapa": "Map of the Way", "/analizar": "Analyse a location", "/fuentes": "Sources and method",
     },
     tituloMunicipio: "Municipality",
     tituloNoEncontrada: "Page not found",
@@ -142,7 +141,7 @@ export const en: Textos = {
     },
     variante: "Variant",
     popup: (donde: string, n: string) => `${donde}: ${n} pilgrims a year`,
-    aria: "Map of the Camino routes in Galicia. Each point is a segment of about 300 m; choose one to see its details. There is a text alternative in the search box and in Route profile.",
+    aria: "Map of the Camino routes in Galicia. Each point is a segment of about 300 m; choose one to see its details. There is a text alternative in the search box and in Analyse, “On the route” tab.",
   },
 
   explorador: {
@@ -194,6 +193,7 @@ export const en: Textos = {
   },
 
   perfil: {
+    masDatos: "Route figures and stage table",
     h1: "Route profile, stage by stage",
     intro: "The Way is a line: here it reads from the Galician border to Santiago. At the top, how many people pass; below, how many beds there are for them on the busiest day. Where demand grows and beds do not, there is a gap.",
     controles: "Route and resolution",
@@ -230,6 +230,7 @@ export const en: Textos = {
   },
 
   graficoPerfil: {
+    aqui: "Your location",
     santiago: "Santiago",
     km: (n: S) => `km ${n}`,
     compostela: "100 km: from here you earn the Compostela",
@@ -278,10 +279,10 @@ export const en: Textos = {
 
   portada: {
     h1: "Where to open on the Way",
-    entrada: "The municipalities where a new business would do best today, how pilgrim numbers are growing and when they come. For the detail, open any place in the simulator.",
+    entrada: "The municipalities where a new business would do best today, how pilgrim numbers are growing and when they come. For the detail, analyse any place.",
     fuente: "Pilgrim numbers: Pilgrim's Office Compostela certificates by route and month, 2023 to 2025. Ranking: our own model with the starting assumptions.",
     verFuentes: "Sources and method",
-    avisoRangos: "The ranking uses the base scenario with the starting assumptions; the simulator shows the full range and lets you enter your own figures.",
+    avisoRangos: "The ranking uses the base scenario with the starting assumptions; analysing a place shows the full range and lets you enter your own figures.",
     cifras: {
       total: (a: S) => `Compostelas in ${a}`,
       desde: (v: S, a: S) => `${v} since ${a}`,
@@ -327,6 +328,12 @@ export const en: Textos = {
     },
   },
 
+  analizar: {
+    h1: "Analyse a location on the Way",
+    intro: "Pick a place and a type of business: first you see whether it pays; the other tabs show where it sits on its route and how it compares with other places.",
+    vistasAria: "What to see for this location",
+    vistas: { resultado: "Result", ruta: "On the route", comparar: "Compare" },
+  },
   simulador: {
     tipoNegocio: "Type of business",
     sinPunto: {
@@ -338,7 +345,7 @@ export const en: Textos = {
       enMapa: (enlace: N) => <>You can also {enlace}.</>,
       enMapaEnlace: "choose it on the map",
     },
-    h1: (lugar?: string | null) => `Viability simulator${lugar ? `: ${lugar}` : ""}`,
+    h1: (lugar?: string | null) => `Viability${lugar ? `: ${lugar}` : ""}`,
     cambiarPunto: "Change location",
     quitarCambios: "Remove my changes",
     supuestosH2: "Assumptions",
@@ -409,10 +416,12 @@ export const en: Textos = {
   },
 
   comparar: {
+    tuPunto: "your location",
+    otroMas: "Add another location with the search box to compare it with yours.",
     h1: "Compare locations",
     intro: "The same business with the same assumptions in up to four places. From one point to another, the pilgrims passing and the competition change; the other assumptions and the scenarios are shared.",
-    conCambios: " The changes you bring from the simulator are applied.",
-    sinCambios: " The starting values are used: to compare with yours, open it from the simulator.",
+    conCambios: " The assumptions you changed under “Result” are applied.",
+    sinCambios: " The starting values are used; if you change assumptions under “Result”, they apply here too.",
     anadir: "Add a location",
     chipsAria: "Locations being compared",
     quitar: (n: S) => `Remove ${n}`,
