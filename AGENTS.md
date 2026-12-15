@@ -29,9 +29,9 @@ de Santiago. Pipeline Python → PostGIS → API FastAPI → SPA React servida p
 | Ruta | Qué hay |
 |---|---|
 | `pipeline/camino_etl/` | `base_celdas` → `tramos` (paso 1) → `municipios` (2) → `modelo` (3) → `cargar` (4) |
-| `db/migraciones/` | Esquema SQL (lo aplica `cargar`) |
-| `datos/` | Semillas pequeñas y versionadas: INE, Oficina del Peregrino, etapas, `fuentes.json` |
-| `backend/app/dominio/` | Motor de viabilidad y supuestos: Python puro, sin E/S |
+| `db/migraciones/` | Esquema SQL (`001_esquema.sql`, `002_precio_inmueble.sql`, `003_modelo_avanzado.sql`; lo aplica `cargar`) |
+| `datos/` | Semillas pequeñas y versionadas: INE (incluye supervivencia CODEM `82129`), Oficina del Peregrino, etapas, `fuentes.json` |
+| `backend/app/dominio/` | Motor de viabilidad (`viabilidad.py`), supuestos acoplados al ML (`supuestos.py`), Monte Carlo correlacionado (`montecarlo.py`) y optimizador estacional (`optimizador.py`): Python puro, sin E/S |
 | `backend/app/servicios/` | Casos de uso: combinan repositorio y dominio |
 | `backend/app/repositorios/` | SQL contra PostGIS (psycopg 3, pool) |
 | `backend/app/api/` | Rutas `/api/v1/*`; errores con formato `{"error": {"codigo", "mensaje"}}` |

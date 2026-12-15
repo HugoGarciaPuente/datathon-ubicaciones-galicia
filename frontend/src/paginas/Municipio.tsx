@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { useFichaMunicipio } from "../api/cliente";
 import { useT } from "../i18n";
-import { eur, km, num } from "../util/formato";
+import { eur, km, num, variacion } from "../util/formato";
 
 export function Municipio() {
   const { ine } = useParams();
@@ -45,6 +45,27 @@ export function Municipio() {
           <dd>{eur(m.renta_persona_eur)}</dd>
           <dd className="fuente">{t.fuenteRenta}</dd>
         </div>
+        {m.plazas_turisticas != null && (
+          <div>
+            <dt>{t.plazasTuristicas}</dt>
+            <dd>{num(m.plazas_turisticas)}</dd>
+            <dd className="fuente">{t.fuenteVte}</dd>
+          </div>
+        )}
+        {m.crecimiento_neto_emp != null && (
+          <div>
+            <dt>{t.dinamismoEmp}</dt>
+            <dd>{variacion(m.crecimiento_neto_emp / 100)}</dd>
+            <dd className="fuente">{t.fuenteCodem}</dd>
+          </div>
+        )}
+        {m.saldo_migratorio != null && (
+          <div>
+            <dt>{t.saldoMig}</dt>
+            <dd>{m.saldo_migratorio > 0 ? `+${num(m.saldo_migratorio)}` : num(m.saldo_migratorio)}</dd>
+            <dd className="fuente">{t.fuenteEmcr}</dd>
+          </div>
+        )}
       </dl>
 
       {d.camino.length > 0 && (

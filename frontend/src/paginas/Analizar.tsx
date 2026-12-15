@@ -148,6 +148,13 @@ export function Analizar() {
       {a && vista === "resultado" && (
         <div className={consulta.isFetching ? "sim-cuerpo actualizando" : "sim-cuerpo"} aria-busy={consulta.isFetching}>
           <Veredicto a={a} />
+          <Recomendacion a={a} alAplicar={(cambios) => {
+            const q: Record<string, string | null> = {};
+            for (const [k, val] of Object.entries(cambios)) {
+              q[`s.${k}`] = Array.isArray(val) ? val.map((b) => (b ? "1" : "0")).join("") : String(val);
+            }
+            fijar(q);
+          }} />
 
           <div className="sim-columnas">
             <section aria-labelledby="sup-t" className="sim-supuestos">
@@ -175,6 +182,8 @@ export function Analizar() {
                 <ResultadoMensual resultado={a.resultados.base.resultado_mes} ventas={a.resultados.base.ventas_mes}
                   abiertos={(a.supuestos.find((s) => s.clave === "meses_abiertos")?.valor as boolean[]) ?? Array(12).fill(true)} />
               </section>
+              <FactoresLocales a={a} />
+              <LugaresParecidos a={a} search={p} />
               <p className="aviso aviso-legal"><strong>{a.aviso_legal}</strong></p>
               {a.avisos.length > 0 && (
                 <Plegable id="av-t" titulo={t.plegado.avisos(a.avisos.length)}>
@@ -184,6 +193,7 @@ export function Analizar() {
                 </Plegable>
               )}
               <Plegable id="sen-t" titulo={t.plegado.sensibilidad}>
+                <SensibilidadGlobalResumen a={a} />
                 <Tornado sensibilidad={a.sensibilidad} base={a.resultados.base.resultado} ventas={a.resultados.base.ventas} />
               </Plegable>
               <Contexto a={a} />
@@ -244,10 +254,16 @@ function textoBase(r: ResultadoEscenario, v: Textos["simulador"]["veredicto"]): 
 function Veredicto({ a }: { a: Analisis }) {
   const [bajo, alto] = a.rango_resultado;
   const base = a.resultados.base;
-  const signo = bajo >= 0 ? "gana" : alto < 0 ? "pierde" : "mixto";
+  const prob = a.probabilistico;
+  const signo = prob
+    ? (prob.probabilidad_rentable >= 0.7 ? "gana" : prob.probabilidad_rentable <= 0.3 ? "pierde" : "mixto")
+    : (bajo >= 0 ? "gana" : alto < 0 ? "pierde" : "mixto");
   const quien = mayuscula(articuloSector(a.sector));
   const [recA, recB] = a.rango_recuperacion_meses;
   const v = useT().simulador.veredicto;
+  const pr = prob?.percentiles_resultado;
+  const de10 = prob ? Math.round(prob.probabilidad_rentable * 10) : null;
+  const surv = a.supervivencia_sector;
   return (
     <section className={`veredicto ${signo}`} aria-labelledby="ver-t">
       <h2 id="ver-t" className="visualmente-oculto">{v.h2}</h2>
@@ -259,6 +275,29 @@ function Veredicto({ a }: { a: Analisis }) {
       <p className="veredicto-sub">
         {v.sub(textoBase(base, v), eur(base.ventas))}
       </p>
+      {prob && pr && de10 != null && (
+        <div className="veredicto-confianza">
+          <div className="confianza-bloque">
+            <div className="confianza-cabeza">
+              <span className="confianza-titulo">{v.probTitulo}</span>
+              <strong>{pct(prob.probabilidad_rentable)}</strong>
+            </div>
+            <div className="barra-prob" role="img" aria-label={v.probFrase(de10, pct(prob.probabilidad_rentable))}>
+              <span style={{ width: `${Math.round(prob.probabilidad_rentable * 100)}%` }} />
+            </div>
+            <p className="nota">{v.probFrase(de10, pct(prob.probabilidad_rentable))}</p>
+            <p className="nota">{v.bandaHabitual(eur(pr.p10), eur(pr.p50), eur(pr.p90))}</p>
+          </div>
+          <div className="confianza-bloque">
+            <span className="confianza-titulo">{v.colchonTitulo}</span>
+            <p className="colchon-cifra">{prob.colchon_caja_p95 > 0 ? eur(prob.colchon_caja_p95) : v.colchonSin}</p>
+            {prob.colchon_caja_p95 > 0 && <p className="nota">{v.colchonNota}</p>}
+            {surv?.jovenes_3t != null && (
+              <p className="nota">{v.supervivencia(surv.provincia, pct(surv.jovenes_3t), surv.periodo)}</p>
+            )}
+          </div>
+        </div>
+      )}
       <dl className="veredicto-cifras">
         <div>
           <dt>{v.recuperar}</dt>
@@ -280,6 +319,143 @@ function Veredicto({ a }: { a: Analisis }) {
         </div>
       </dl>
     </section>
+  );
+}
+
+/** Tarjeta prescriptiva: propone ajustes realistas de calendario o refuerzo de verano con 1 clic. */
+function Recomendacion({ a, alAplicar }: { a: Analisis; alAplicar: (c: Record<string, number | boolean[]>) => void }) {
+  const rec = a.recomendacion;
+  const t = useT().simulador.recomendacion;
+  if (!rec || !rec.hay_mejora) return null;
+  const cal = t.calendarios[rec.calendario_id] ?? rec.calendario_id;
+  const tieneCambios = Object.keys(rec.cambios_aplicables).length > 0;
+  return (
+    <section className="tarjeta-idea" aria-labelledby="idea-t">
+      <div className="tarjeta-idea-texto">
+        <h2 id="idea-t">{t.h2}</h2>
+        <p>
+          {rec.usa_refuerzo && rec.empleados_temporada_alta != null
+            ? t.textoRefuerzo(cal, num(rec.empleados_base), num(rec.empleados_temporada_alta), eur(rec.mejora_eur))
+            : t.textoSimple(cal, eur(rec.mejora_eur))}
+        </p>
+        <p className="nota">
+          {rec.ahorro_colchon_eur > 0 && <>{t.ahorroColchon(eur(rec.ahorro_colchon_eur))} </>}
+          {rec.probabilidad_recomendada > rec.probabilidad_actual + 0.01 &&
+            t.subeProb(pct(rec.probabilidad_actual), pct(rec.probabilidad_recomendada))}
+        </p>
+      </div>
+      {tieneCambios && (
+        <button type="button" className="boton" onClick={() => alAplicar(rec.cambios_aplicables)}>
+          {t.probar}
+        </button>
+      )}
+    </section>
+  );
+}
+
+/** Traducción llana de los factores locales (TreeSHAP) sin jerga técnica. */
+function FactoresLocales({ a }: { a: Analisis }) {
+  const factores = a.modelo_punto?.factores ?? [];
+  const t = useT().simulador.factores;
+  if (factores.length === 0) return null;
+  const max = Math.max(0.1, ...factores.map((f) => Math.abs(f.impacto)));
+  return (
+    <section className="bloque" aria-labelledby="fac-t">
+      <h2 id="fac-t">{t.h2}</h2>
+      <p className="nota">{t.intro}</p>
+      <ul className="factores-lista">
+        {factores.slice(0, 5).map((f) => {
+          const pos = f.impacto >= 0;
+          const ancho = Math.max(6, Math.round((Math.abs(f.impacto) / max) * 100));
+          const nombre = t.nombres[f.factor] ?? f.factor;
+          return (
+            <li key={f.factor}>
+              <span className="fac-nombre">{nombre}</span>
+              <span className="fac-pista" aria-hidden="true">
+                <span className={pos ? "fac-barra gana" : "fac-barra pierde"} style={{ width: `${ancho}%` }} />
+              </span>
+              <span className={pos ? "fac-signo gana" : "fac-signo pierde"}>{pos ? t.aFavor : t.enContra}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <details className="tabla-datos">
+        <summary>{t.verTabla}</summary>
+        <table>
+          <tbody>
+            {factores.map((f) => (
+              <tr key={f.factor}>
+                <th scope="row">{t.nombres[f.factor] ?? f.factor}</th>
+                <td>{f.impacto >= 0 ? t.aFavor : t.enContra}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </section>
+  );
+}
+
+/** Tramos gemelos en otros municipios con perfil parecido para contrastar con la realidad. */
+function LugaresParecidos({ a, search }: { a: Analisis; search: URLSearchParams }) {
+  const gemelos = a.modelo_punto?.gemelos ?? [];
+  const t = useT().simulador.gemelos;
+  if (gemelos.length === 0) return null;
+  const enlaceComparar = (id: number) => {
+    const q = new URLSearchParams(search);
+    q.set("tramo", String(a.tramo.tramo_id));
+    q.set("t", String(id));
+    q.set("vista", "comparar");
+    return `/analizar?${q}`;
+  };
+  return (
+    <section className="bloque" aria-labelledby="gem-t">
+      <h2 id="gem-t">{t.h2}</h2>
+      <p className="nota">{t.intro}</p>
+      <ul className="gemelos-lista">
+        {gemelos.map((g) => (
+          <li key={g.tramo_id} className="gemelo-tarjeta">
+            <div className="gemelo-cabeza">
+              <strong>{g.lugar || g.municipio}</strong>
+              <span className="nota">{t.parecido(`${Math.round(g.similitud_pct)} %`)}</span>
+            </div>
+            <p className="nota">{g.municipio}</p>
+            <p className="nota">
+              {t.negociosHoy(num(g.negocios_hoy))}
+              {g.hubo_apertura ? ` · ${t.aperturaReciente}` : ""}
+            </p>
+            <div className="gemelo-acciones">
+              <Link to={enlaceComparar(g.tramo_id)}>{t.comparar}</Link>
+              <Link to={`/analizar?tramo=${g.tramo_id}&sector=${a.sector}`}>{t.ver}</Link>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Resumen llano de la sensibilidad global (PRCC) sobre las 2.500 trayectorias. */
+function SensibilidadGlobalResumen({ a }: { a: Analisis }) {
+  const prob = a.probabilistico;
+  const t = useT().simulador.sensGlobal;
+  if (!prob || prob.sensibilidad_global.length === 0) return null;
+  return (
+    <div className="sens-global">
+      <h3 className="sub-plegable">{t.titulo}</h3>
+      <p className="nota">{t.nota}</p>
+      <ul className="sens-global-lista">
+        {prob.sensibilidad_global.slice(0, 4).map((g) => (
+          <li key={g.variable}>
+            <span>{g.etiqueta}</span>
+            <strong>{pct(g.peso_pct)}</strong>
+          </li>
+        ))}
+      </ul>
+      {prob.variables_fijadas.length > 0 && (
+        <p className="nota">{t.fijadas(num(prob.variables_fijadas.length))}</p>
+      )}
+    </div>
   );
 }
 

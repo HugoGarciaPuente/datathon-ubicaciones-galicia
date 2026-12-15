@@ -5,9 +5,8 @@ alimentación en este punto del Camino?** Cubre la parte gallega de nueve rutas.
 
 - la **demanda**: peregrinos que pasan al año y en el día punta;
 - la **competencia**: negocios del mismo tipo a 300 m, 1 km y 5 km;
-- un **índice de oportunidad**: dónde suelen abrirse negocios así, validado con aperturas reales;
-- un **simulador** con tres escenarios, punto de equilibrio, plazo de recuperación y sensibilidad. Cada supuesto
-  lleva su origen y se puede editar.
+- un **índice de oportunidad**: dónde suelen abrirse negocios así, validado con aperturas reales (benchmark de 4 modelos con ganador LightGBM Poisson monotónico, ablación, slices y explicación local por punto);
+- un **simulador probabilístico** con incertidumbre real (Monte Carlo correlacionado de 2.500 trayectorias), probabilidad de beneficio, colchón recomendado de invierno, optimizador estacional y lugares gemelos. Cada supuesto lleva su origen y se puede editar (al editarlo, fija su valor en la simulación).
 
 > **No es asesoramiento financiero.** Los resultados son rangos orientativos a partir de datos públicos y de
 > supuestos que debes revisar con tu propia información.
@@ -41,17 +40,11 @@ Todo el estado va en la URL: un enlace reproduce exactamente lo que se veía, su
 
 ## Ranking, afluencia y estacionalidad
 
-- **Ranking** (`GET /api/v1/ranking?sector=&ruta=&n=`): simula con los supuestos de partida y el escenario base todos
-  los puntos con peregrinos asignados (unos 1.600, en un segundo, con caché por carga de datos) y deja el mejor de cada
-  concello. Es un orden, no una promesa: los primeros puestos tienen márgenes por encima de la media del sector (INE,
-  EEE) porque nadie les hace competencia a 1 km según OpenStreetMap, que en el rural no está completo.
+- **Ranking** (`GET /api/v1/ranking?sector=&ruta=&n=`): simula con el modelo acoplado (cuota gravitatoria de Huff, regularización Empirical Bayes frente al subregistro rural de OSM, demanda local por contrafactual ML y simulación probabilística) todos los puntos con peregrinos asignados y deja el mejor de cada concello, mostrando también la probabilidad de dar beneficio y si es final de etapa.
 - **Afluencia** (`GET /api/v1/afluencia`): compostelas por camino y por mes de 2023 a 2025 (Oficina del Peregrino) y la
   estacionalidad que se deriva (los cuatro meses fuertes, noviembre a febrero, mes pico frente al más flojo).
-- **Estacionalidad en el cálculo**: cada mes usa el reparto oficial de peregrinos; el equipo por defecto se dimensiona
-  para un día abierto medio y la demanda que pasa de lo que puede atender (clientes al día por persona) se pierde, así que
-  los meses de pico topan y los de invierno pueden perder.
-- **Ocupación del albergue**: la media gallega del INE (EOA) se corrige según los peregrinos que pasan por cada plaza
-  de albergue a 5 km, frente a la mediana gallega (unos 330), con la raíz cuadrada y entre 0,5 y 1,6 veces la media.
+- **Estacionalidad, optimización e incertidumbre**: cada mes usa el reparto oficial de peregrinos; el simulador propaga la incertidumbre real de cada fuente (P25–P75 de SERPAVI/MIVAU, volatilidad 2023–2025 por ruta y completitud de OSM) para estimar probabilidad de beneficio, rango P10–P50–P90, colchón de caja de invierno y sugerencia estacional de apertura/refuerzo.
+- **Ocupación del albergue**: la media gallega del INE (EOA) se corrige según los peregrinos por plaza a 5 km frente a la mediana gallega y el efecto de proximidad a final de etapa (`finales_de_etapa.csv`).
 
 ## Costes del local y del sector
 

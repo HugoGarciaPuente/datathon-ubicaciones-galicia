@@ -135,13 +135,16 @@ function ListaRanking({ lugares, sector }: { lugares: LugarRanking[]; sector: Se
           </div>
           <div className="rk-res">
             <span className={l.resultado >= 0 ? "rk-cifra gana" : "rk-cifra pierde"}>{eurResultado(l.resultado, l.ventas)}</span>
-            <span className="nota">{t.alAnio}</span>
+            <span className="nota">
+              {l.probabilidad_rentable != null ? t.probBeneficio(pct(l.probabilidad_rentable)) : t.alAnio}
+            </span>
           </div>
           <div className="rk-meses">
             <MiniMeses l={l} escala={escala} />
             <span className="nota">{t.mesesCubren(l.meses_cubren, l.meses_abiertos.filter(Boolean).length)}</span>
           </div>
           <div className="rk-extra nota">
+            {l.es_fin_etapa && <><strong>{t.finalEtapa}</strong>{" · "}</>}
             {sector === "albergue" ? t.plazas5km(num(l.plazas_albergue_5km)) : t.competidores(num(l.competidores_1km))}
             {", "}{t.peregrinos(num(l.peregrinos))}
             {l.limitado_capacidad && <>{", "}{t.tope}</>}

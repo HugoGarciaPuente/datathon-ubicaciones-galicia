@@ -153,6 +153,130 @@ function Modelo({ d }: { d: TFuentes }) {
       <p>
         <strong>{t.noDice}</strong>{t.noDiceResto}
       </p>
+      {sectores.some(([, m]) => m.benchmark_etapa1) && (
+        <details className="bloque plegable">
+          <summary><h3>{t.tecnico.summary}</h3></summary>
+          {sectores.map(([k, m]) => (
+            <div key={k} className="ml-detalle-sector">
+              <h4>{m.nombre}</h4>
+              {m.benchmark_etapa1 && (
+                <>
+                  <p className="nota"><strong>{t.tecnico.etapa1H3}</strong></p>
+                  <div tabIndex={0} role="region" aria-label={`${m.nombre} ${t.tecnico.etapa1H3}`} className="tabla-scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th scope="col">{t.tecnico.colModelo}</th>
+                          <th scope="col" className="n">{t.tecnico.colDev}</th>
+                          <th scope="col" className="n">{t.tecnico.colMae}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {Object.entries(m.benchmark_etapa1).map(([mod, val]) => (
+                          <tr key={mod} className={mod === m.ganador_etapa1 ? "fila-ganadora" : undefined}>
+                            <th scope="row">{mod}</th>
+                            <td className="n">{dec(val.devianza_poisson, 3)}</td>
+                            <td className="n">{dec(val.mae, 3)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+              {m.benchmark_etapa2 && (
+                <>
+                  <p className="nota"><strong>{t.tecnico.etapa2H3}</strong></p>
+                  <div tabIndex={0} role="region" aria-label={`${m.nombre} ${t.tecnico.etapa2H3}`} className="tabla-scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th scope="col">{t.tecnico.colModelo}</th>
+                          <th scope="col" className="n">{t.col.auc}</th>
+                          <th scope="col" className="n">{t.col.ap}</th>
+                          <th scope="col" className="n">{t.tecnico.colBrier}</th>
+                          <th scope="col" className="n">{t.tecnico.colEce}</th>
+                          <th scope="col" className="n">{t.tecnico.colTop10}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {Object.entries(m.benchmark_etapa2).map(([mod, val]) => (
+                          <tr key={mod} className={mod === m.ganador_etapa2 ? "fila-ganadora" : undefined}>
+                            <th scope="row">{mod}</th>
+                            <td className="n">{dec(val.auc, 3)}</td>
+                            <td className="n">{dec(val.ap, 3)}</td>
+                            <td className="n">{dec(val.brier ?? null, 4)}</td>
+                            <td className="n">{dec(val.ece ?? null, 4)}</td>
+                            <td className="n">{pct(val.top10)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+              {m.ablacion && (
+                <>
+                  <p className="nota"><strong>{t.tecnico.ablacionH3}</strong></p>
+                  <div tabIndex={0} role="region" aria-label={`${m.nombre} ${t.tecnico.ablacionH3}`} className="tabla-scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th scope="col">{t.tecnico.colBloque}</th>
+                          <th scope="col" className="n">{t.tecnico.colDev}</th>
+                          <th scope="col" className="n">{t.col.auc}</th>
+                          <th scope="col" className="n">{t.col.ap}</th>
+                          <th scope="col" className="n">{t.tecnico.colBrier}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {Object.entries(m.ablacion).map(([bl, val]) => (
+                          <tr key={bl}>
+                            <th scope="row">{bl}</th>
+                            <td className="n">{dec(val.devianza_lambda, 3)}</td>
+                            <td className="n">{dec(val.auc, 3)}</td>
+                            <td className="n">{dec(val.ap, 3)}</td>
+                            <td className="n">{dec(val.brier, 4)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+              {m.val_slices && (
+                <>
+                  <p className="nota"><strong>{t.tecnico.slicesH3}</strong></p>
+                  <div tabIndex={0} role="region" aria-label={`${m.nombre} ${t.tecnico.slicesH3}`} className="tabla-scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th scope="col">{t.tecnico.colSlice}</th>
+                          <th scope="col" className="n">{t.col.aperturas}</th>
+                          <th scope="col" className="n">{t.col.auc}</th>
+                          <th scope="col" className="n">{t.col.ap}</th>
+                          <th scope="col" className="n">{t.tecnico.colTop10}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {Object.entries(m.val_slices).map(([sl, val]) => (
+                          <tr key={sl}>
+                            <th scope="row">{t.tecnico.slices[sl] ?? sl}</th>
+                            <td className="n">{num(val.n)}</td>
+                            <td className="n">{dec(val.auc, 3)}</td>
+                            <td className="n">{dec(val.ap, 3)}</td>
+                            <td className="n">{pct(val.top10)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+            </div>
+          ))}
+        </details>
+      )}
     </section>
   );
 }

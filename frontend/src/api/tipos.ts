@@ -182,6 +182,82 @@ export interface Escenario {
   costes: number;
 }
 
+export interface SensibilidadGlobal {
+  variable: string;
+  etiqueta: string;
+  prcc: number;
+  peso_pct: number;
+}
+
+export interface Probabilistico {
+  n_simulaciones: number;
+  probabilidad_rentable: number;
+  probabilidad_recuperacion_5a: number;
+  percentiles_resultado: { p10: number; p25: number; p50: number; p75: number; p90: number };
+  percentiles_ventas: { p10: number; p50: number; p90: number };
+  cvar_5_resultado: number;
+  colchon_caja_p50: number;
+  colchon_caja_p95: number;
+  meses_recuperacion: { p10: number | null; p50: number | null; p90: number | null };
+  resultado_mes_p10: number[];
+  resultado_mes_p50: number[];
+  resultado_mes_p90: number[];
+  sensibilidad_global: SensibilidadGlobal[];
+  variables_fijadas: string[];
+}
+
+export interface RecomendacionOperativa {
+  hay_mejora: boolean;
+  calendario_id: string;
+  meses_abiertos: boolean[];
+  empleados_base: number;
+  empleados_temporada_alta: number | null;
+  usa_refuerzo: boolean;
+  mejora_eur: number;
+  probabilidad_actual: number;
+  probabilidad_recomendada: number;
+  ahorro_colchon_eur: number;
+  cambios_aplicables: Record<string, number | boolean[]>;
+}
+
+export interface FactorExplicacion {
+  factor: "peregrinos" | "etapa" | "mercado_local" | "dinamismo" | "servicios" | "competencia" | string;
+  impacto: number;
+}
+
+export interface TramoGemelo {
+  tramo_id: number;
+  lugar: string;
+  municipio: string;
+  ruta_id: string;
+  similitud_pct: number;
+  negocios_hoy: number;
+  negocios_antes: number;
+  hubo_apertura: boolean;
+  permanencia_pct: number | null;
+}
+
+export interface ModeloPunto {
+  indice: number | null;
+  prob_apertura: number | null;
+  cuota_huff: number | null;
+  comp_efectiva_eb: number | null;
+  demanda_local_est: number | null;
+  factor_etapa: number | null;
+  factores: FactorExplicacion[];
+  gemelos: TramoGemelo[];
+}
+
+export interface SupervivenciaSector {
+  provincia: string;
+  cnae: string;
+  cohorte: string;
+  periodo: string;
+  jovenes_3t: number | null;
+  todas_3t: number | null;
+  fuente_id: string;
+}
+
 export interface Analisis {
   tramo: {
     tramo_id: number;
@@ -193,6 +269,9 @@ export interface Analisis {
     lat: number;
     flujo_asignado: boolean;
     rutas: RutaDeTramo[];
+    es_fin_etapa?: boolean;
+    dist_fin_etapa_km?: number | null;
+    completitud_osm?: number | null;
     peregrinos_dia_pico: number;
   };
   sector: Sector;
@@ -205,6 +284,10 @@ export interface Analisis {
     variacion: number;
     variables: { variable: string; etiqueta: string; resultado_bajo: number; resultado_alto: number; amplitud: number }[];
   };
+  probabilistico?: Probabilistico;
+  recomendacion?: RecomendacionOperativa;
+  modelo_punto?: ModeloPunto;
+  supervivencia_sector?: SupervivenciaSector | null;
   competencia: { a_1km: number; plazas_albergue_1km: number };
   referencia_sector: { cnae: string; margen_ebe: number; personal_pct: number; compras_pct: number; periodo: string } | Record<string, never>;
   avisos: string[];
@@ -229,8 +312,11 @@ export interface Metrica {
   auc: number | null;
   auc_ic95?: [number, number];
   ap: number | null;
+  brier?: number | null;
+  ece?: number | null;
   prevalencia: number | null;
   top10: number | null;
+  top20?: number | null;
   n: number;
 }
 
@@ -242,8 +328,14 @@ export interface Fuentes {
     t0: string;
     t1: string;
     aperturas: number;
+    ganador_etapa1?: string;
+    ganador_etapa2?: string;
+    benchmark_etapa1?: Record<string, { devianza_poisson: number; mae: number }>;
+    benchmark_etapa2?: Record<string, Metrica>;
+    ablacion?: Record<string, { devianza_lambda: number; auc: number | null; ap: number | null; brier: number | null; top10: number | null }>;
+    val_slices?: Record<string, Metrica>;
     val_camino: Record<string, Metrica>;
-    val_tiempo?: Record<string, Metrica | string | number>;
+    val_tiempo?: Record<string, Metrica | string | number | Record<string, Metrica>>;
     importancias: [string, number][];
   }>;
   flujo: { ruta_id: string; lugar: string; compostelas_2025: number; km_santiago: number; tramos: number }[];
@@ -262,6 +354,12 @@ export interface FichaMunicipio {
     empresas_anio: number;
     renta_persona_eur: number | null;
     renta_anio: number;
+    viviendas_turisticas?: number | null;
+    plazas_turisticas?: number | null;
+    crecimiento_neto_emp?: number | null;
+    crecimiento_neto_aut?: number | null;
+    saldo_migratorio?: number | null;
+    saldo_migratorio_rel?: number | null;
   };
   camino: { ruta_id: string; nombre: string; color: string; tramos: number; km_desde: number; km_hasta: number; peregrinos: number; peregrinos_max: number; tramo_referencia: number }[];
   oferta: { clave: string; negocios: number; plazas: number }[];
@@ -290,6 +388,12 @@ export interface LugarRanking {
   plazas_albergue_5km: number;
   indice: number;
   resultado: number;
+  resultado_p50?: number;
+  resultado_p10?: number;
+  resultado_p90?: number;
+  probabilidad_rentable?: number;
+  colchon_caja_p95?: number;
+  es_fin_etapa?: boolean;
   ventas: number;
   meses_recuperacion: number | null;
   resultado_mes: number[];
