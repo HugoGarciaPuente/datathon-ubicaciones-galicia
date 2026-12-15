@@ -15,10 +15,23 @@ def crear_pool(a: Ajustes) -> ConnectionPool:
         a.database_url,
         min_size=a.pool_min,
         max_size=a.pool_max,
-        kwargs={"row_factory": dict_row, "autocommit": True, "options": "-c statement_timeout=15000"},
+        max_waiting=16,
+        timeout=5.0,
+        max_lifetime=1800.0,
+        max_idle=300.0,
+        kwargs={
+            "row_factory": dict_row,
+            "autocommit": True,
+            "connect_timeout": 5,
+            "options": "-c statement_timeout=15000 -c default_transaction_read_only=on",
+        },
         open=False,
         name="camino",
     )
+
+
+def obtener_pool(request: Request) -> ConnectionPool:
+    return request.app.state.pool
 
 
 def conexion(request: Request) -> Iterator[Connection[dict[str, Any]]]:
@@ -28,3 +41,4 @@ def conexion(request: Request) -> Iterator[Connection[dict[str, Any]]]:
 
 
 Con = Annotated[Connection, Depends(conexion)]
+Pool = Annotated[ConnectionPool, Depends(obtener_pool)]

@@ -11,9 +11,10 @@ from dataclasses import asdict
 from typing import Any
 
 from psycopg import Connection
+from psycopg_pool import ConnectionPool
 
 from app.dominio import supuestos as sup
-from app.dominio.montecarlo import Incertidumbre, semilla_estable, sigma_desde_iqr, simular_montecarlo
+from app.dominio.montecarlo import Incertidumbre, generar_muestras, semilla_estable, sigma_desde_iqr, simular_montecarlo
 from app.dominio.optimizador import optimizar_operacion
 from app.dominio.viabilidad import (
     ESCENARIOS_POR_DEFECTO,
@@ -26,9 +27,14 @@ from app.dominio.viabilidad import (
 )
 from app.i18n import cifra, eur, localizar, pct, t
 from app.repositorios import camino as repo
+from app.servicios import cache
 
 
 class NoEncontrado(LookupError):
+    pass
+
+
+class SerieFaltante(LookupError):
     pass
 
 
@@ -59,14 +65,23 @@ def _variacion_ruta(series: dict[str, list[dict[str, Any]]], ruta_id: str | None
     return None
 
 
-def construir_contexto(tr: dict[str, Any], comp: dict[str, dict[str, Any]], series: dict[str, list[dict[str, Any]]],
-                       sector: Sector) -> sup.Contexto:
+def construir_contexto(
+    tr: dict[str, Any],
+    comp: dict[str, dict[str, Any]],
+    series: dict[str, list[dict[str, Any]]],
+    sector: Sector,
+    *,
+    reparto: tuple[float, ...] | None = None,
+    ocup: tuple[float, ...] | None = None,
+) -> sup.Contexto:
     """Contexto del simulador a partir de lo ya leído: tramo, competencia, salidas del ML y series oficiales."""
-    reparto = sup.reparto_desde_conteos([f["valor"] for f in series["compostelas_mes_2025"]])
-    ocup = sup.ocupacion_media_por_mes([(f["periodo"], f["valor"]) for f in series["ocupacion_albergues_galicia"]])
+    reparto_ = reparto if reparto is not None else sup.reparto_desde_conteos([f["valor"] for f in series["compostelas_mes_2025"]])
+    ocup_ = ocup if ocup is not None else sup.ocupacion_media_por_mes(
+        [(f["periodo"], f["valor"]) for f in series["ocupacion_albergues_galicia"]]
+    )
     etcl = series[sup.SERIE_ETCL[sector]][-4:]
     if not etcl:
-        raise LookupError(t("err.serie", serie=sup.SERIE_ETCL[sector]))
+        raise SerieFaltante(t("err.serie", serie=sup.SERIE_ETCL[sector]))
     coste_laboral = sum(f["valor"] for f in etcl) / len(etcl)
     clave = "alojamiento:albergue" if sector is Sector.ALBERGUE else sector.value
     c = comp.get(clave, {})
@@ -77,8 +92,8 @@ def construir_contexto(tr: dict[str, Any], comp: dict[str, dict[str, Any]], seri
     return sup.Contexto(
         sector=sector,
         peregrinos_anuales=float(tr["peregrinos_anuales"]),
-        reparto_mensual=reparto,
-        ocupacion_albergues=ocup,
+        reparto_mensual=reparto_,
+        ocupacion_albergues=ocup_,
         coste_laboral_mes=coste_laboral,
         competidores=int(c.get("a_1km", 0)),
         plazas_albergue_1km=int(albergues.get("plazas_1km", 0)),
@@ -138,7 +153,7 @@ def contexto(con: Connection, tramo_id: int, sector: Sector) -> tuple[sup.Contex
     tr = repo.tramo(con, tramo_id)
     if tr is None:
         raise NoEncontrado(t("err.tramo", id=tramo_id))
-    series = repo.series(con)
+    series = cache.obtener("series", con, repo.series)
     comp = {f["clave"]: f for f in repo.competencia(con, tramo_id)}
     ctx = construir_contexto(tr, comp, series, sector)
     referencia = {}
@@ -154,7 +169,8 @@ def contexto(con: Connection, tramo_id: int, sector: Sector) -> tuple[sup.Contex
     surv = []
     mun_ine = tr.get("municipio_ine")
     if mun_ine and len(mun_ine) >= 2:
-        surv = repo.supervivencia(con, mun_ine[:2], sup.CNAE_GASTOS[sector])
+        prov_cod, cnae_g = mun_ine[:2], sup.CNAE_GASTOS[sector]
+        surv = cache.obtener(f"supervivencia:{prov_cod}:{cnae_g}", con, lambda c: repo.supervivencia(c, prov_cod, cnae_g))
     return ctx, {"tramo": tr, "competencia": comp, "referencia_sector": referencia, "supervivencia": surv}
 
 
@@ -232,9 +248,29 @@ def _serializar_supervivencia(filas: list[dict[str, Any]]) -> dict[str, Any] | N
     }
 
 
-def analizar(con: Connection, tramo_id: int, sector: Sector, cambios: dict[str, Any],
-             escenarios: dict[str, AjusteEscenario] | None = None, variacion: float = 0.2) -> dict[str, Any]:
+def _leer_insumos(con: Connection, tramo_id: int, sector: Sector) -> tuple[sup.Contexto, dict[str, Any], list[dict[str, Any]], set[int]]:
     ctx, extra = contexto(con, tramo_id, sector)
+    rutas = repo.tramo_rutas(con, tramo_id)
+    tr = extra["tramo"]
+    mod_all = tr.get("modelo_tramo") or {}
+    mod = mod_all.get(repo.SECTOR_MODELO[sector.value]) or {}
+    gemelos_ids = [int(g["tramo_id"]) for g in (mod.get("gemelos") or []) if "tramo_id" in g]
+    fin_ids = repo.tramos_fin_etapa(con, gemelos_ids)
+    return ctx, extra, rutas, fin_ids
+
+
+def _calcular_respuesta(
+    ctx: sup.Contexto,
+    extra: dict[str, Any],
+    rutas: list[dict[str, Any]],
+    fin_ids: set[int],
+    tramo_id: int,
+    sector: Sector,
+    cambios: dict[str, Any],
+    escenarios: dict[str, AjusteEscenario] | None,
+    variacion: float,
+    incluir_recomendacion: bool,
+) -> dict[str, Any]:
     supuestos, finales = sup.resolver(ctx, cambios)
     esc = escenarios or ESCENARIOS_POR_DEFECTO
     if set(esc) != {"pesimista", "base", "optimista"}:
@@ -246,15 +282,20 @@ def analizar(con: Connection, tramo_id: int, sector: Sector, cambios: dict[str, 
     # Motor probabilístico (Monte Carlo correlacionado) + optimizador favorable a la inversión personalizado
     inc = construir_incertidumbre(ctx, finales)
     sem = semilla_estable(tramo_id, sector.value, sorted((k, str(v)) for k, v in cambios.items()))
-    mc = simular_montecarlo(supuestos, inc, n=2500, semilla=sem)
-    rec = optimizar_operacion(supuestos, inc, mc, semilla=sem, ctx=ctx, finales=finales, cambios_usuario=cambios)
+    muestras_2500 = generar_muestras(2500, sem)
+    mc = simular_montecarlo(supuestos, inc, n=2500, semilla=sem, muestras=muestras_2500)
+    rec = (
+        optimizar_operacion(
+            supuestos, inc, mc, semilla=sem, ctx=ctx, finales=finales,
+            cambios_usuario=cambios, muestras_final=muestras_2500,
+        )
+        if incluir_recomendacion else None
+    )
 
-    rutas = repo.tramo_rutas(con, tramo_id)
     tr = extra["tramo"]
     mod_all = tr.get("modelo_tramo") or {}
     mod = mod_all.get(repo.SECTOR_MODELO[sector.value]) or {}
     gemelos_raw = localizar(mod.get("gemelos") or [])
-    fin_ids = repo.tramos_fin_etapa(con, [int(g["tramo_id"]) for g in gemelos_raw if "tramo_id" in g])
     gemelos = [{**g, "es_fin_etapa": int(g["tramo_id"]) in fin_ids} for g in gemelos_raw]
 
     return {
@@ -292,7 +333,7 @@ def analizar(con: Connection, tramo_id: int, sector: Sector, cambios: dict[str, 
             "sensibilidad_global": [asdict(g) for g in mc.sensibilidad_global],
             "variables_fijadas": list(mc.variables_fijadas),
         },
-        "recomendacion": {
+        "recomendacion": None if rec is None else {
             "hay_mejora": rec.hay_mejora,
             "calendario_id": rec.calendario_id,
             "meses_abiertos": list(rec.meses_abiertos),
@@ -330,3 +371,19 @@ def analizar(con: Connection, tramo_id: int, sector: Sector, cambios: dict[str, 
         "avisos": avisos(ctx, base, finales),
         "aviso_legal": t("aviso.legal"),
     }
+
+
+def analizar(con: Connection, tramo_id: int, sector: Sector, cambios: dict[str, Any],
+             escenarios: dict[str, AjusteEscenario] | None = None, variacion: float = 0.2,
+             *, incluir_recomendacion: bool = True) -> dict[str, Any]:
+    ctx, extra, rutas, fin_ids = _leer_insumos(con, tramo_id, sector)
+    return _calcular_respuesta(ctx, extra, rutas, fin_ids, tramo_id, sector, cambios, escenarios, variacion, incluir_recomendacion)
+
+
+def analizar_desde_pool(pool: ConnectionPool, tramo_id: int, sector: Sector, cambios: dict[str, Any],
+                        escenarios: dict[str, AjusteEscenario] | None = None, variacion: float = 0.2,
+                        *, incluir_recomendacion: bool = True) -> dict[str, Any]:
+    """Lee de PostGIS y devuelve la conexión al pool antes de ejecutar Monte Carlo y el optimizador."""
+    with pool.connection() as con:
+        ctx, extra, rutas, fin_ids = _leer_insumos(con, tramo_id, sector)
+    return _calcular_respuesta(ctx, extra, rutas, fin_ids, tramo_id, sector, cambios, escenarios, variacion, incluir_recomendacion)

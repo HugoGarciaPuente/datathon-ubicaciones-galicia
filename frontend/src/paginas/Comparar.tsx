@@ -88,13 +88,13 @@ export function VistaComparar({ tramoBase, base }: { tramoBase: number | null; b
       {tramos.length >= 2 && !consulta.data && consulta.isLoading && <p className="cargando">{tx.comun.calculando}</p>}
 
       {puntos.length >= 2 && (
-        <div className={consulta.isFetching ? "actualizando" : undefined}>
+        <div className={consulta.isFetching ? "actualizando" : undefined} aria-busy={consulta.isFetching}>
           <section className="bloque">
             <RangosComparar puntos={puntos} nombres={puntos.map(nombre)} />
           </section>
           <section className="bloque" aria-labelledby="cmp-t">
             <h2 id="cmp-t">{t.puntoAPunto}</h2>
-            <div className="tabla-scroll">
+            <div className="tabla-scroll" tabIndex={0} role="region" aria-label={t.puntoAPunto}>
               <table className="tabla-comparar">
                 <thead>
                   <tr>

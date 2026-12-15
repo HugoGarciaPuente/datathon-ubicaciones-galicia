@@ -9,10 +9,10 @@ export function Municipio() {
   const consulta = useFichaMunicipio(valido ? ine : undefined);
   const tx = useT();
   const t = tx.municipio;
-  if (!valido) return <div className="pagina"><p className="aviso error">{t.invalido}</p></div>;
-  if (consulta.isError) return <div className="pagina"><p className="aviso error">{consulta.error.message}</p></div>;
+  if (!valido) return <div className="pagina"><h1>{t.migas}</h1><p className="aviso error" role="alert">{t.invalido}</p></div>;
+  if (consulta.isError) return <div className="pagina"><h1>{t.migas}</h1><p className="aviso error" role="alert">{consulta.error.message}</p></div>;
   const d = consulta.data;
-  if (!d) return <div className="pagina"><p className="cargando">{t.cargando}</p></div>;
+  if (!d) return <div className="pagina"><h1>{t.migas}</h1><p className="cargando">{t.cargando}</p></div>;
   const m = d.municipio;
   const ref = d.camino[0];
 
@@ -74,9 +74,9 @@ export function Municipio() {
       {d.camino.length > 0 && (
         <section className="bloque" aria-labelledby="mc-t">
           <h2 id="mc-t">{t.caminoH2}</h2>
-          <div className="tabla-scroll">
+          <div className="tabla-scroll" tabIndex={0} role="region" aria-label={t.caminoH2}>
             <table>
-              <thead><tr><th>{t.col.ruta}</th><th className="n">{t.col.kmSantiago}</th><th className="n">{t.col.media}</th><th className="n">{t.col.masPaso}</th><th>{t.col.analizar}</th></tr></thead>
+              <thead><tr><th scope="col">{t.col.ruta}</th><th scope="col" className="n">{t.col.kmSantiago}</th><th scope="col" className="n">{t.col.media}</th><th scope="col" className="n">{t.col.masPaso}</th><th scope="col">{t.col.analizar}</th></tr></thead>
               <tbody>
                 {d.camino.map((c) => (
                   <tr key={c.ruta_id}>
@@ -87,7 +87,7 @@ export function Municipio() {
                     <td className="n">{tx.comun.rango(km(c.km_hasta), km(c.km_desde))}</td>
                     <td className="n">{num(c.peregrinos)}</td>
                     <td className="n">{num(c.peregrinos_max)}</td>
-                    <td><Link to={`/analizar?tramo=${c.tramo_referencia}`}>{t.col.masPaso}</Link></td>
+                    <td><Link to={`/analizar?tramo=${c.tramo_referencia}`} aria-label={`${t.col.analizar} ${c.nombre}`}>{t.col.masPaso}</Link></td>
                   </tr>
                 ))}
               </tbody>
@@ -100,9 +100,9 @@ export function Municipio() {
       <section className="bloque" aria-labelledby="mo-t">
         <h2 id="mo-t">{t.ofertaH2}</h2>
         {d.oferta.length === 0 ? <p>{t.sinOferta}</p> : (
-          <div className="tabla-scroll">
+          <div className="tabla-scroll" tabIndex={0} role="region" aria-label={t.ofertaH2}>
             <table>
-              <thead><tr><th>{t.colOferta.tipo}</th><th className="n">{t.colOferta.negocios}</th><th className="n">{t.colOferta.plazas}</th></tr></thead>
+              <thead><tr><th scope="col">{t.colOferta.tipo}</th><th scope="col" className="n">{t.colOferta.negocios}</th><th scope="col" className="n">{t.colOferta.plazas}</th></tr></thead>
               <tbody>
                 {d.oferta.map((o) => (
                   <tr key={o.clave}>

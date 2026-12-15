@@ -9,7 +9,7 @@ export function NoEncontrada() {
         <h1>{t.h1}</h1>
         <p>{t.texto}</p>
       </header>
-      <Link className="boton" to="/">{t.ir}</Link>
+      <Link className="boton" to="/mapa">{t.ir}</Link>
     </div>
   );
 }

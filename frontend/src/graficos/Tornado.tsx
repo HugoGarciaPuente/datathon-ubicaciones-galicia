@@ -5,7 +5,7 @@ import type { Analisis } from "../api/tipos";
 import { useT } from "../i18n";
 import { eur, eurCompacto, eurResultado, pct } from "../util/formato";
 import { useAncho } from "../util/useAncho";
-import { barraH, TablaDatos, useTooltip } from "./comun";
+import { barraH, TablaDatos, truncarEtq, useTooltip } from "./comun";
 
 export function Tornado({ sensibilidad, base, ventas }: { sensibilidad: Analisis["sensibilidad"]; base: number; ventas: number }) {
   const [ref, ancho] = useAncho<HTMLDivElement>();
@@ -43,13 +43,13 @@ export function Tornado({ sensibilidad, base, ventas }: { sensibilidad: Analisis
           const alto_ = Math.max(v.resultado_bajo, v.resultado_alto);
           return (
             <g key={v.variable}
-              onMouseMove={() => mostrar({
+              onMouseEnter={() => mostrar({
                 x: x((bajo + alto_) / 2),
                 y: y0,
                 contenido: <>{g.tooltip(v.etiqueta, eur(v.resultado_bajo), p, eur(v.resultado_alto))}</>,
               })}
               onMouseLeave={ocultar}>
-              <text x={m.l - 8} y={y0 + h / 2} dy="0.32em" textAnchor="end" className="etiqueta-svg">{v.etiqueta}</text>
+              <text x={m.l - 8} y={y0 + h / 2} dy="0.32em" textAnchor="end" className="etiqueta-svg">{truncarEtq(v.etiqueta, m.l)}</text>
               {bajo < base && <path d={barraH(x(base), x(bajo), y0, h)} fill="var(--dato-pierde)" />}
               {alto_ > base && <path d={barraH(x(base), x(alto_), y0, h)} fill="var(--dato-gana)" />}
               <rect x={m.l} y={y(v.variable)} width={ancho - m.l - m.r} height={y.bandwidth()} fill="transparent" />
@@ -66,7 +66,7 @@ export function Tornado({ sensibilidad, base, ventas }: { sensibilidad: Analisis
       <TablaDatos resumen={g.verTabla}>
         <table>
           <thead>
-            <tr><th>{g.supuesto}</th><th className="n">−{p}</th><th className="n">+{p}</th><th className="n">{g.amplitud}</th></tr>
+            <tr><th scope="col">{g.supuesto}</th><th scope="col" className="n">−{p}</th><th scope="col" className="n">+{p}</th><th scope="col" className="n">{g.amplitud}</th></tr>
           </thead>
           <tbody>
             {sensibilidad.variables.map((v) => (

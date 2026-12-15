@@ -5,7 +5,7 @@ import type { Analisis } from "../api/tipos";
 import { useT } from "../i18n";
 import { eur, eurCompacto } from "../util/formato";
 import { useAncho } from "../util/useAncho";
-import { useTooltip } from "./comun";
+import { truncarEtq, useTooltip } from "./comun";
 
 export function RangosComparar({ puntos, nombres }: { puntos: Analisis[]; nombres: string[] }) {
   const [ref, ancho] = useAncho<HTMLDivElement>();
@@ -38,9 +38,9 @@ export function RangosComparar({ puntos, nombres }: { puntos: Analisis[]; nombre
           const base = p.resultados.base.resultado;
           return (
             <g key={p.tramo.tramo_id}
-              onMouseMove={() => mostrar({ x: x(base), y: cy - 8, contenido: <>{g.tooltip(nombres[i] ?? "", eur(a), eur(b), eur(base))}</> })}
+              onMouseEnter={() => mostrar({ x: x(base), y: cy - 8, contenido: <>{g.tooltip(nombres[i] ?? "", eur(a), eur(b), eur(base))}</> })}
               onMouseLeave={ocultar}>
-              <text x={m.l - 10} y={cy} dy="0.32em" textAnchor="end" className="etiqueta-svg">{nombres[i]}</text>
+              <text x={m.l - 10} y={cy} dy="0.32em" textAnchor="end" className="etiqueta-svg">{truncarEtq(nombres[i] ?? "", m.l)}</text>
               <line x1={x(a)} x2={x(b)} y1={cy} y2={cy} stroke="var(--tinta-3)" strokeWidth={2} />
               <circle cx={x(a)} cy={cy} r={4.5} fill="var(--superficie)" stroke="var(--tinta)" strokeWidth={1.5} />
               <circle cx={x(b)} cy={cy} r={4.5} fill="var(--superficie)" stroke="var(--tinta)" strokeWidth={1.5} />

@@ -697,4 +697,9 @@ TEXTOS: dict[str, T] = {
     "xlsx.f.atribucion": {"es": "Atribución", "gl": "Atribución", "en": "Attribution"},
     "xlsx.f.metodo": {"es": "Método", "gl": "Método", "en": "Method"},
     "xlsx.f.limitaciones": {"es": "Limitaciones", "gl": "Limitacións", "en": "Limitations"},
+    "err.limite": {
+        "es": "Demasiadas peticiones seguidas. Espera unos segundos e inténtalo de nuevo.",
+        "gl": "Demasiadas peticións seguidas. Agarda uns segundos e téntao de novo.",
+        "en": "Too many requests in a short time. Please wait a few seconds and try again.",
+    },
 }

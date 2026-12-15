@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import type { Textos } from "./es";
 import { esIdioma, fijarIdioma, idiomaNavegador, textos, type Idioma } from "./estado";
@@ -60,15 +60,21 @@ export function IdiomaProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = efectivo;
   }, [efectivo]);
 
+  const locRef = useRef({ pathname, search, hash });
+  useEffect(() => {
+    locRef.current = { pathname, search, hash };
+  }, [pathname, search, hash]);
+
   const cambiar = useCallback(
     (i: Idioma) => {
       // la URL manda: el estado se pone al día en el efecto de arriba cuando cambia ?lang=
       guardar(i);
-      const p = new URLSearchParams(search);
+      const { pathname: pth, search: src, hash: hsh } = locRef.current;
+      const p = new URLSearchParams(src);
       p.set("lang", i);
-      navigate({ pathname, search: `?${p}`, hash }, { replace: true, preventScrollReset: true });
+      navigate({ pathname: pth, search: `?${p}`, hash: hsh }, { replace: true, preventScrollReset: true });
     },
-    [pathname, search, hash, navigate],
+    [navigate],
   );
 
   const valor = useMemo(() => ({ idioma: efectivo, t: textos(efectivo), cambiar }), [efectivo, cambiar]);

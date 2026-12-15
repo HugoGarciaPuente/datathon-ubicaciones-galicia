@@ -5,4 +5,6 @@
   try { guardado = localStorage.getItem("camino.tema"); } catch (e) { /* almacenamiento bloqueado */ }
   var oscuro = guardado ? guardado === "oscuro" : window.matchMedia("(prefers-color-scheme: dark)").matches;
   document.documentElement.dataset.tema = oscuro ? "oscuro" : "claro";
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", oscuro ? "#0b0e12" : "#1c2430");
 })();

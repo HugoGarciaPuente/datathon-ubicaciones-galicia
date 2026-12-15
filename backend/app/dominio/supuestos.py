@@ -347,7 +347,7 @@ def resolver(ctx: Contexto, cambios: dict[str, Any]) -> tuple[Supuestos, list[Su
     base = {x.clave: x for x in por_defecto(ctx)}
     for k in cambios:
         if k not in base:
-            raise ValueError(t("err.supuesto_desconocido", clave=k))
+            raise ValueError(t("err.supuesto_desconocido", clave=str(k)[:64]))
         if k == "compra_local":
             raise ValueError(t("err.calculado", etiqueta=base[k].etiqueta))
         if not base[k].editable:
@@ -367,7 +367,7 @@ def resolver(ctx: Contexto, cambios: dict[str, Any]) -> tuple[Supuestos, list[Su
                                                                     min=cifra(x.minimo)))
             if clave in ("plazas", "local_en_propiedad") and v != int(v):
                 raise ValueError(t("err.entero", etiqueta=x.etiqueta))
-            if clave == "meses_abiertos" and (len(v) != 12 or not all(isinstance(b, bool) for b in v)):
+            if clave == "meses_abiertos" and (not isinstance(v, list) or len(v) != 12 or not all(isinstance(b, bool) for b in v)):
                 raise ValueError(t("err.meses_12", etiqueta=x.etiqueta))
             finales.append(Supuesto(x.clave, x.etiqueta, v, x.unidad, "usuario", None, x.nota, x.editable,
                                     x.minimo, x.maximo, x.referencias))

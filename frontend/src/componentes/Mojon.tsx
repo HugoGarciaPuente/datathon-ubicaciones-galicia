@@ -8,7 +8,7 @@ export function Vieira({ tam = 28 }: { tam?: number }) {
   const radios = [-58, -38, -19, 0, 19, 38, 58];
   return (
     <svg width={tam} height={tam} viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="3" fill="var(--cobalto)" />
+      <rect width="32" height="32" rx="3" fill="var(--azulejo)" />
       {radios.map((a) => {
         const r = (a * Math.PI) / 180;
         return (
@@ -34,7 +34,7 @@ export function Mojon({ kmSantiago, ruta, lugar, compacto }: Props) {
     <figure className={compacto ? "mojon compacto" : "mojon"} aria-label={etiqueta}>
       <div className="mojon-azulejo"><Vieira tam={compacto ? 30 : 46} /></div>
       <div className="mojon-placa" aria-hidden="true">
-        <span className="mojon-k">K.</span>
+        <span className="mojon-k" translate="no">K.</span>
         <span className="mojon-cifra">{kmSantiago == null ? "—" : km(kmSantiago)}</span>
       </div>
       {!compacto && (ruta || lugar) && (

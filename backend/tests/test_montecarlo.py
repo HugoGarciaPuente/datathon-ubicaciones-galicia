@@ -155,3 +155,13 @@ def test_optimizador_personalizado_devuelve_palancas_y_mejora_inversion():
     actual_rec = simular_montecarlo(s_rec, inc, n=1000, semilla=77)
     rec2 = optimizar_operacion(s_rec, inc, actual_rec, semilla=77, ctx=ctx, finales=fin_rec, cambios_usuario=rec.cambios_aplicables)
     assert not rec2.hay_mejora
+
+
+def test_xlsx_neutraliza_prefijos_de_formula():
+    from app.informes.xlsx import _sanear_celda
+
+    assert _sanear_celda("=CMD|' /C calc'!A0") == "'=CMD|' /C calc'!A0"
+    assert _sanear_celda("+1+1") == "'+1+1"
+    assert _sanear_celda("@SUM(A1)") == "'@SUM(A1)"
+    assert _sanear_celda("Bar O Camiño") == "Bar O Camiño"
+    assert _sanear_celda(42.5) == 42.5

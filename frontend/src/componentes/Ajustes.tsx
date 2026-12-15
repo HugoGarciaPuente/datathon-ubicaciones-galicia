@@ -14,6 +14,7 @@ export function Ajustes() {
             key={i}
             type="button"
             lang={i}
+            translate="no"
             aria-pressed={i === idioma}
             aria-label={NOMBRE_IDIOMA[i]}
             title={NOMBRE_IDIOMA[i]}

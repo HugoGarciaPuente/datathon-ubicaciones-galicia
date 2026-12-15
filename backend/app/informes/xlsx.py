@@ -29,9 +29,22 @@ PCT = "0.0%"
 NUM = "#,##0;-#,##0;-"
 
 
+_PREFIJOS_FORMULA = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _sanear_celda(v: Any) -> Any:
+    """Elimina caracteres ilegales XML y neutraliza prefijos de fórmula en texto procedente de fuentes externas."""
+    if not isinstance(v, str):
+        return v
+    limpio = ILLEGAL_CHARACTERS_RE.sub("", v)
+    if limpio and limpio[0] in _PREFIJOS_FORMULA:
+        return "'" + limpio
+    return limpio
+
+
 def _fila(ws, fila: int, valores: list[Any], fuente: Font = NEGRO, formatos: dict[int, str] | None = None) -> None:
     for i, v in enumerate(valores, 1):
-        c = ws.cell(fila, i, v)
+        c = ws.cell(fila, i, _sanear_celda(v))
         c.font = fuente
         if formatos and i in formatos:
             c.number_format = formatos[i]

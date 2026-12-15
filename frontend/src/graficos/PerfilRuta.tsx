@@ -84,7 +84,7 @@ function FilaKm({ titulo, descripcion, tramos, valor, formato, x, ancho, color, 
         {tramos.map((t) => (
           <rect key={`h${t.km_desde}`} x={Math.min(x(t.km_desde), x(t.km_hasta))} y={M.t}
             width={Math.abs(x(t.km_desde) - x(t.km_hasta))} height={alto - M.t - M.b} fill="transparent"
-            onMouseMove={() => {
+            onMouseEnter={() => {
               const v = valor(t);
               mostrar({
                 x: x((t.km_desde + t.km_hasta) / 2),

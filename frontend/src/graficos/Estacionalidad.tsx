@@ -77,7 +77,14 @@ export function Estacionalidad({ meses, anios }: Props) {
         ))}
       </svg>
       {foco != null && (
-        <div className="tooltip" style={{ left: x(foco), top: y(Math.max(...orden.map((a) => meses[a]?.[foco] ?? 0))) }} aria-hidden="true">
+        <div
+          className="tooltip"
+          style={{
+            left: `clamp(72px, ${Math.round(x(foco) ?? 0)}px, calc(100% - 72px))`,
+            top: Math.round(y(Math.max(...orden.map((a) => meses[a]?.[foco] ?? 0)))),
+          }}
+          aria-hidden="true"
+        >
           <strong>{MESES[foco]}</strong>
           {orden.map((a) => <div key={a}>{a}: {num(meses[a]?.[foco])}</div>)}
         </div>
@@ -85,7 +92,7 @@ export function Estacionalidad({ meses, anios }: Props) {
       <TablaDatos resumen={g.verTabla}>
         <table>
           <thead>
-            <tr><th>{g.mes}</th>{anios.map((a) => <th key={a} className="n">{a}</th>)}</tr>
+            <tr><th scope="col">{g.mes}</th>{anios.map((a) => <th key={a} scope="col" className="n">{a}</th>)}</tr>
           </thead>
           <tbody>
             {MESES.map((n, i) => (

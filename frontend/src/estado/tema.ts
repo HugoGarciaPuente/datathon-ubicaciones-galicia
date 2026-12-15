@@ -21,7 +21,9 @@ const delSistema = (): Tema => (consulta().matches ? "oscuro" : "claro");
 export const temaActual = (): Tema => guardado() ?? delSistema();
 
 function aplicar() {
-  document.documentElement.dataset.tema = temaActual();
+  const t = temaActual();
+  document.documentElement.dataset.tema = t;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t === "oscuro" ? "#0b0e12" : "#1c2430");
   oyentes.forEach((f) => f());
 }
 

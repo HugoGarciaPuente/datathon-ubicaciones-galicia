@@ -59,7 +59,7 @@ export function ResultadoMensual({ resultado, ventas, abiertos }: Props) {
                 width={x.bandwidth()}
                 height={alto - m.t - m.b}
                 fill="transparent"
-                onMouseMove={() => mostrar({
+                onMouseEnter={() => mostrar({
                   x: x(i)! + x.bandwidth() / 2,
                   y: y(Math.max(v, 0)),
                   contenido: <>{MESES[i]}: {abiertos[i] ? g.tooltip(eur(v), eur(ventas[i])) : g.cerradoFijos}</>,
@@ -74,7 +74,7 @@ export function ResultadoMensual({ resultado, ventas, abiertos }: Props) {
       <TablaDatos resumen={g.verTabla}>
         <table>
           <thead>
-            <tr><th>{g.mes}</th><th className="n">{g.ventas}</th><th className="n">{g.resultado}</th></tr>
+            <tr><th scope="col">{g.mes}</th><th scope="col" className="n">{g.ventas}</th><th scope="col" className="n">{g.resultado}</th></tr>
           </thead>
           <tbody>
             {resultado.map((v, i) => (

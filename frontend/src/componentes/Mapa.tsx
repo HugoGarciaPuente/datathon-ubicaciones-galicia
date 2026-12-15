@@ -5,7 +5,7 @@ import { GeolocateControl, Map as MLMap, NavigationControl, Popup, setWorkerUrl,
 // MapLibre 6 carga su worker como módulo aparte: Vite lo empaqueta y le da una URL con hash
 import urlWorker from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import type { TramosMapa } from "../api/tipos";
 import type { Tema } from "../estado/tema";
 import { textos } from "../i18n/estado";
@@ -14,7 +14,7 @@ import type { DefCapa } from "./capas";
 
 setWorkerUrl(urlWorker);
 
-// Colores propios sobre cada mapa base. El mapa se vuelve a crear al cambiar de tema o de idioma (key en el padre).
+// Colores propios sobre cada mapa base. El mapa se vuelve a crear solo al cambiar de tema (key={tema} en el padre).
 const TEMA_MAPA: Record<Tema, { estilo: string; trazado: string; fondo: string; seleccion: string; texto: string; halo: string; sinDato: string }> = {
   claro: {
     estilo: "https://tiles.openfreemap.org/styles/positron",
@@ -28,10 +28,10 @@ const TEMA_MAPA: Record<Tema, { estilo: string; trazado: string; fondo: string; 
 const GALICIA: [number, number, number, number] = [-9.35, 41.95, -6.75, 43.8];
 
 interface Props {
-  tramos: TramosMapa;
+  tramos: TramosMapa | undefined;
   trazados: GeoJSON.FeatureCollection | undefined;
   finales: GeoJSON.FeatureCollection | undefined;
-  def: DefCapa;
+  def: DefCapa | null;
   seleccionado: number | null;
   alElegir: (tramoId: number) => void;
   tema: Tema;
@@ -61,34 +61,49 @@ function puntos(d: TramosMapa, def: DefCapa, sinDato: string): GeoJSON.FeatureCo
   return { type: "FeatureCollection", features };
 }
 
-export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir, tema }: Props) {
+export const Mapa = memo(function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir, tema }: Props) {
   const col = TEMA_MAPA[tema];
   const div = useRef<HTMLDivElement>(null);
   const mapa = useRef<MLMap | null>(null);
   const listo = useRef(false);
   const pendientes = useRef<(() => void)[]>([]);
+  const [falloWebgl, setFalloWebgl] = useState(false);
   const cuandoListo = (f: () => void) => (listo.current ? f() : pendientes.current.push(f));
   const elegir = useRef(alElegir);
   useEffect(() => {
     elegir.current = alElegir;
   }, [alElegir]);
 
-  // Crear el mapa una sola vez
+  const indicePorTramo = useMemo(() => {
+    const idx = new Map<number, number>();
+    if (tramos) {
+      const ids = tramos.campos.tramo_id;
+      for (let i = 0; i < ids.length; i++) idx.set(ids[i]!, i);
+    }
+    return idx;
+  }, [tramos]);
+
+  // Crear el mapa una sola vez (independiente de la carga de datos para evitar cascada)
   useEffect(() => {
     if (!div.current) return;
-    const t = textos();
-    const m = new MLMap({
-      container: div.current,
-      style: col.estilo,
-      bounds: GALICIA,
-      // en escritorio la leyenda ocupa la esquina superior izquierda: se deja sitio para que no tape Santiago
-      fitBoundsOptions: { padding: window.matchMedia("(min-width: 861px)").matches ? { top: 20, bottom: 20, right: 20, left: 300 } : 16 },
-      attributionControl: { compact: true },
-      dragRotate: false,
-      locale: t.mapa.locale,
-      pitchWithRotate: false,
-      cooperativeGestures: window.matchMedia("(pointer: coarse)").matches,
-    });
+    let m: MLMap;
+    try {
+      m = new MLMap({
+        container: div.current,
+        style: col.estilo,
+        bounds: GALICIA,
+        // en escritorio la leyenda ocupa la esquina superior izquierda: se deja sitio para que no tape Santiago
+        fitBoundsOptions: { padding: window.matchMedia("(min-width: 861px)").matches ? { top: 20, bottom: 20, right: 20, left: 300 } : 16 },
+        attributionControl: { compact: true },
+        dragRotate: false,
+        locale: textos().mapa.locale,
+        pitchWithRotate: false,
+        cooperativeGestures: window.matchMedia("(pointer: coarse)").matches,
+      });
+    } catch {
+      setFalloWebgl(true);
+      return;
+    }
     m.touchZoomRotate.disableRotation();
     m.addControl(new NavigationControl({ showCompass: false }), "top-right");
     m.addControl(new GeolocateControl({ trackUserLocation: false }), "top-right");
@@ -156,17 +171,23 @@ export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir, t
       });
 
       const popup = new Popup({ closeButton: false, closeOnClick: false, offset: 10, className: "popup-mapa" });
+      let ultimoHover = "";
       m.on("mousemove", "puntos", (e) => {
         const f = e.features?.[0];
         if (!f) return;
         m.getCanvas().style.cursor = "pointer";
-        const p = f.properties as { km: number | null; peregrinos: number; es_fin_etapa?: number };
-        const base = t.mapa.popup(p.km == null ? t.mapa.variante : `km ${km(p.km)}`, num(p.peregrinos));
-        popup.setLngLat(e.lngLat)
-          .setText(p.es_fin_etapa ? `${base} · ${t.mapa.finEtapa}` : base)
-          .addTo(m);
+        const p = f.properties as { id: number; km: number | null; peregrinos: number; es_fin_etapa?: number };
+        const clave = `p:${p.id}`;
+        if (ultimoHover !== clave) {
+          ultimoHover = clave;
+          const tx = textos();
+          const base = tx.mapa.popup(p.km == null ? tx.mapa.variante : `km ${km(p.km)}`, num(p.peregrinos));
+          popup.setText(p.es_fin_etapa ? `${base} · ${tx.mapa.finEtapa}` : base);
+        }
+        popup.setLngLat(e.lngLat).addTo(m);
       });
       m.on("mouseleave", "puntos", () => {
+        ultimoHover = "";
         m.getCanvas().style.cursor = "";
         popup.remove();
       });
@@ -178,12 +199,16 @@ export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir, t
         const f = e.features?.[0];
         if (!f) return;
         m.getCanvas().style.cursor = "pointer";
-        const p = f.properties as { lugar: string; km: number };
-        popup.setLngLat(e.lngLat)
-          .setText(`${p.lugar} (km ${km(p.km)}) · ${t.mapa.finEtapa}`)
-          .addTo(m);
+        const p = f.properties as { lugar: string; km: number; orden?: number };
+        const clave = `f:${p.lugar}:${p.km}`;
+        if (ultimoHover !== clave) {
+          ultimoHover = clave;
+          popup.setText(`${p.lugar} (km ${km(p.km)}) · ${textos().mapa.finEtapa}`);
+        }
+        popup.setLngLat(e.lngLat).addTo(m);
       });
       m.on("mouseleave", "finales-marca", () => {
+        ultimoHover = "";
         m.getCanvas().style.cursor = "";
         popup.remove();
       });
@@ -201,20 +226,33 @@ export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir, t
       m.remove();
       mapa.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- el mapa se crea una vez; el tema y el idioma lo recrean con key
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- el mapa se crea una vez; el tema lo recrea con key
   }, []);
 
-  // Datos y capa elegida
+  // Capas separadas para que cambiar de capa/sector no re-envíe trazados ni finales al worker WebGL
   useEffect(() => {
     const m = mapa.current;
-    if (!m) return;
-    const aplicar = () => {
+    if (!m || !tramos || !def) return;
+    cuandoListo(() => {
       (m.getSource("puntos") as GeoJSONSource | undefined)?.setData(puntos(tramos, def, col.sinDato));
-      if (trazados) (m.getSource("trazados") as GeoJSONSource | undefined)?.setData(trazados);
-      if (finales) (m.getSource("finales") as GeoJSONSource | undefined)?.setData(finales);
-    };
-    cuandoListo(aplicar);
-  }, [tramos, trazados, finales, def, col.sinDato]);
+    });
+  }, [tramos, def, col.sinDato]);
+
+  useEffect(() => {
+    const m = mapa.current;
+    if (!m || !trazados) return;
+    cuandoListo(() => {
+      (m.getSource("trazados") as GeoJSONSource | undefined)?.setData(trazados);
+    });
+  }, [trazados]);
+
+  useEffect(() => {
+    const m = mapa.current;
+    if (!m || !finales) return;
+    cuandoListo(() => {
+      (m.getSource("finales") as GeoJSONSource | undefined)?.setData(finales);
+    });
+  }, [finales]);
 
   // Selección
   useEffect(() => {
@@ -224,18 +262,22 @@ export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir, t
       const f: FilterSpecification = ["==", ["get", "id"], seleccionado ?? -1];
       m.setFilter("seleccion", f);
       m.setFilter("seleccion-flecha", f);
-      if (seleccionado != null) {
-        const i = tramos.campos.tramo_id.indexOf(seleccionado);
-        if (i >= 0) {
+      if (seleccionado != null && tramos) {
+        const i = indicePorTramo.get(seleccionado);
+        if (i != null) {
           const ll: [number, number] = [tramos.campos.lon[i]!, tramos.campos.lat[i]!];
           if (!m.getBounds().contains(ll) || m.getZoom() < 9) m.easeTo({ center: ll, zoom: Math.max(m.getZoom(), 11), duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 600 });
         }
       }
     };
     cuandoListo(aplicar);
-  }, [seleccionado, tramos]);
+  }, [seleccionado, tramos, indicePorTramo]);
+
+  if (falloWebgl) {
+    return <div className="mapa mapa-cargando" role="alert">{textos().explorador.errorDatos}</div>;
+  }
 
   return (
     <div className="mapa" ref={div} role="region" aria-label={textos().mapa.aria} />
   );
-}
+});

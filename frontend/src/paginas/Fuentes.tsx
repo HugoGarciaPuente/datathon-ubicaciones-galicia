@@ -12,7 +12,8 @@ const fecha = (iso: string) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? fechaLarga(new
 export function Fuentes() {
   const consulta = useFuentes();
   const { hash } = useLocation();
-  const t = useT().fuentes;
+  const tx = useT();
+  const t = tx.fuentes;
   const d = consulta.data;
   useEffect(() => {
     if (d && hash) document.getElementById(hash.slice(1))?.scrollIntoView();
@@ -30,7 +31,8 @@ export function Fuentes() {
         <LeyendaOrigen />
       </section>
 
-      {consulta.isError && <p className="aviso error">{consulta.error.message}</p>}
+      {consulta.isError && <p className="aviso error" role="alert">{consulta.error.message}</p>}
+      {!d && consulta.isLoading && <p className="cargando">{tx.comun.calculando}</p>}
       {d && (
         <>
           <section className="bloque" aria-labelledby="f-t">
@@ -91,10 +93,10 @@ function Flujo({ d }: { d: TFuentes }) {
       <h2 id="flujo-t">{t.h2}</h2>
       <p>{t.p}</p>
       <p className="nota">{t.nota}</p>
-      <div className="tabla-scroll">
+      <div className="tabla-scroll" tabIndex={0} role="region" aria-label={t.caption}>
         <table>
           <caption className="visualmente-oculto">{t.caption}</caption>
-          <thead><tr><th>{t.col.lugar}</th><th>{t.col.ruta}</th><th className="n">{t.col.compostelas}</th><th className="n">{t.col.km}</th></tr></thead>
+          <thead><tr><th scope="col">{t.col.lugar}</th><th scope="col">{t.col.ruta}</th><th scope="col" className="n">{t.col.compostelas}</th><th scope="col" className="n">{t.col.km}</th></tr></thead>
           <tbody>
             {filas.map((f) => (
               <tr key={`${f.ruta_id}-${f.lugar}`}>
@@ -113,17 +115,17 @@ function Modelo({ d }: { d: TFuentes }) {
   const t = tx.fuentes.modelo;
   const sectores = Object.entries(d.modelo);
   return (
-    <section className="bloque" aria-labelledby="modelo" id="modelo">
-      <h2>{t.h2}</h2>
+    <section className="bloque" aria-labelledby="modelo-t" id="modelo">
+      <h2 id="modelo-t">{t.h2}</h2>
       <p>{t.p}</p>
-      <div className="tabla-scroll">
+      <div className="tabla-scroll" tabIndex={0} role="region" aria-label={t.caption}>
         <table>
           <caption className="visualmente-oculto">{t.caption}</caption>
           <thead>
             <tr>
-              <th>{t.col.tipo}</th><th className="n">{t.col.aperturas}</th><th className="n">{t.col.auc}</th><th className="n">{t.col.ap}</th>
-              <th className="n">{t.col.azar}</th><th className="n">{t.col.peregrinos}</th><th className="n">{t.col.poblacion}</th>
-              <th className="n">{t.col.tiempo}</th>
+              <th scope="col">{t.col.tipo}</th><th scope="col" className="n">{t.col.aperturas}</th><th scope="col" className="n">{t.col.auc}</th><th scope="col" className="n">{t.col.ap}</th>
+              <th scope="col" className="n">{t.col.azar}</th><th scope="col" className="n">{t.col.peregrinos}</th><th scope="col" className="n">{t.col.poblacion}</th>
+              <th scope="col" className="n">{t.col.tiempo}</th>
             </tr>
           </thead>
           <tbody>
@@ -174,7 +176,10 @@ function Modelo({ d }: { d: TFuentes }) {
                       <tbody>
                         {Object.entries(m.benchmark_etapa1).map(([mod, val]) => (
                           <tr key={mod} className={mod === m.ganador_etapa1 ? "fila-ganadora" : undefined}>
-                            <th scope="row">{mod}</th>
+                            <th scope="row" translate="no">
+                              {mod}
+                              {mod === m.ganador_etapa1 && <span className="visualmente-oculto"> ★</span>}
+                            </th>
                             <td className="n">{dec(val.devianza_poisson, 3)}</td>
                             <td className="n">{dec(val.mae, 3)}</td>
                           </tr>
@@ -202,7 +207,10 @@ function Modelo({ d }: { d: TFuentes }) {
                       <tbody>
                         {Object.entries(m.benchmark_etapa2).map(([mod, val]) => (
                           <tr key={mod} className={mod === m.ganador_etapa2 ? "fila-ganadora" : undefined}>
-                            <th scope="row">{mod}</th>
+                            <th scope="row" translate="no">
+                              {mod}
+                              {mod === m.ganador_etapa2 && <span className="visualmente-oculto"> ★</span>}
+                            </th>
                             <td className="n">{dec(val.auc, 3)}</td>
                             <td className="n">{dec(val.ap, 3)}</td>
                             <td className="n">{dec(val.brier ?? null, 4)}</td>

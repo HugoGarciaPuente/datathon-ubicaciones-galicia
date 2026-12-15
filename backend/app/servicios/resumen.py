@@ -12,18 +12,20 @@ import threading
 from typing import Any
 
 from psycopg import Connection
+from psycopg_pool import ConnectionPool
 
 from app.dominio import supuestos as sup
 from app.dominio.montecarlo import semilla_estable, simular_montecarlo
 from app.dominio.viabilidad import Sector, simular
 from app.repositorios import camino as repo
+from app.servicios import cache
 from app.servicios.analisis import _r, construir_contexto, construir_incertidumbre
 
 ANIOS = ("2023", "2024", "2025")
 MESES_TEMPORADA = 4      # los meses de más paso que forman la «temporada alta»
 
 _cache: dict[tuple[str, str], list[dict[str, Any]]] = {}
-_cerrojo = threading.Lock()
+_cerrojos: dict[str, threading.Lock] = {s.value: threading.Lock() for s in Sector}
 
 
 def _variacion(series: dict[str, list[dict[str, Any]]], ruta_id: str) -> float | None:
@@ -33,18 +35,24 @@ def _variacion(series: dict[str, list[dict[str, Any]]], ruta_id: str) -> float |
     return None
 
 
-def _calcular(con: Connection, sector: Sector) -> list[dict[str, Any]]:
-    series = repo.series(con)
-    comp: dict[int, dict[str, dict[str, Any]]] = {}
-    for f in repo.competencia_todos(con):
-        comp.setdefault(f["tramo_id"], {})[f["clave"]] = f
+def _calcular_desde_insumos(
+    series: dict[str, list[dict[str, Any]]],
+    comp: dict[int, dict[str, dict[str, Any]]],
+    tramos: list[dict[str, Any]],
+    sector: Sector,
+) -> list[dict[str, Any]]:
+    reparto = sup.reparto_desde_conteos([f["valor"] for f in series["compostelas_mes_2025"]])
+    ocup = sup.ocupacion_media_por_mes([(f["periodo"], f["valor"]) for f in series["ocupacion_albergues_galicia"]])
     mejores: dict[tuple[str, str], dict[str, Any]] = {}
-    for tr in repo.tramos_con_flujo(con):
-        ctx = construir_contexto(tr, comp.get(tr["tramo_id"], {}), series, sector)
+    for tr in tramos:
+        ctx = construir_contexto(tr, comp.get(tr["tramo_id"], {}), series, sector, reparto=reparto, ocup=ocup)
         s, finales = sup.resolver(ctx, {})
         r = simular(s)
         inc = construir_incertidumbre(ctx, finales)
-        mc = simular_montecarlo(s, inc, n=400, semilla=semilla_estable(tr["tramo_id"], sector.value))
+        mc = simular_montecarlo(
+            s, inc, n=400, semilla=semilla_estable(tr["tramo_id"], sector.value),
+            solo_metricas=True, calcular_recuperacion=False,
+        )
         lugar = tr["lugar"] or tr["municipio"] or ""
         clave = (tr["municipio"] or lugar, tr["ruta_principal"])
         indice = float((tr["indice"] or {}).get(repo.SECTOR_MODELO[sector.value], 0) or 0)
@@ -83,19 +91,54 @@ def _calcular(con: Connection, sector: Sector) -> list[dict[str, Any]]:
     return filas
 
 
+def _leer_insumos_ranking(
+    con: Connection,
+) -> tuple[dict[str, list[dict[str, Any]]], dict[int, dict[str, dict[str, Any]]], list[dict[str, Any]]]:
+    series = cache.obtener("series", con, repo.series)
+
+    def _comp_map(c: Connection) -> dict[int, dict[str, dict[str, Any]]]:
+        out: dict[int, dict[str, dict[str, Any]]] = {}
+        for f in repo.competencia_todos(c):
+            out.setdefault(f["tramo_id"], {})[f["clave"]] = f
+        return out
+
+    comp = cache.obtener("competencia_todos", con, _comp_map)
+    tramos = cache.obtener("tramos_con_flujo", con, repo.tramos_con_flujo)
+    return series, comp, tramos
+
+
 def ranking(con: Connection, sector: Sector) -> list[dict[str, Any]]:
-    clave = (sector.value, repo.fecha_carga(con))
-    with _cerrojo:
+    fecha = cache.fecha_carga_cached(con)
+    clave = (sector.value, fecha)
+    if clave in _cache:
+        return _cache[clave]
+    with _cerrojos[sector.value]:
         if clave not in _cache:
-            _cache[clave] = _calcular(con, sector)
+            series, comp, tramos = _leer_insumos_ranking(con)
+            _cache[clave] = _calcular_desde_insumos(series, comp, tramos, sector)
         return _cache[clave]
 
 
-def afluencia(con: Connection) -> dict[str, Any]:
+def ranking_desde_pool(pool: ConnectionPool, sector: Sector) -> list[dict[str, Any]]:
+    """Libera la conexión del pool antes de esperar en el cerrojo o ejecutar las ~2.500 simulaciones."""
+    with pool.connection() as con:
+        fecha = cache.fecha_carga_cached(con)
+    clave = (sector.value, fecha)
+    if clave in _cache:
+        return _cache[clave]
+    with _cerrojos[sector.value]:
+        if clave not in _cache:
+            with pool.connection() as con:
+                series, comp, tramos = _leer_insumos_ranking(con)
+            _cache[clave] = _calcular_desde_insumos(series, comp, tramos, sector)
+        return _cache[clave]
+
+
+def _afluencia_raw(con: Connection) -> dict[str, Any]:
     """Compostelas por camino y año, total por mes de cada año y lo que eso dice de la temporada."""
-    series = repo.series(con)
+    series = cache.obtener("series", con, repo.series)
     rutas = []
-    for r in repo.rutas(con):
+    for r in cache.obtener("rutas", con, repo.rutas):
         s = {f["periodo"]: f["valor"] for f in series.get(f"compostelas_ruta_{r['ruta_id']}", [])}
         if not s:
             continue
@@ -122,3 +165,7 @@ def afluencia(con: Connection) -> dict[str, Any]:
         },
         "fuente_id": "oficina-peregrino",
     }
+
+
+def afluencia(con: Connection) -> dict[str, Any]:
+    return cache.obtener("afluencia", con, _afluencia_raw)

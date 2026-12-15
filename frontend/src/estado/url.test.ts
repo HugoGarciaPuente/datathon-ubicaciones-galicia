@@ -21,7 +21,7 @@ describe("supuestos en la URL", () => {
   });
 
   it("ignora valores manipulados en vez de mandarlos a la API", () => {
-    const p = new URLSearchParams("s.ticket_medio=abc&s.meses_abiertos=10&s.__proto__=1&s.alquiler_mes=");
+    const p = new URLSearchParams("s.ticket_medio=abc&s.meses_abiertos=10&s.__proto__=1&s.constructor=1&s.prototype=1&s.alquiler_mes=");
     expect(leerSupuestos(p)).toEqual({});
   });
 });

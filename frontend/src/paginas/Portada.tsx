@@ -27,6 +27,7 @@ export function Portada() {
       </header>
 
       {af.isError && <p className="aviso error" role="alert">{af.error.message}</p>}
+      {!af.data && af.isLoading && <p className="cargando">{tx.comun.calculando}</p>}
       {af.data && <Cifras a={af.data} />}
 
       <section aria-labelledby="rk-t" className="bloque ranking">
@@ -112,7 +113,7 @@ function FiltroRuta({ ruta, alCambiar }: { ruta: string | null; alCambiar: (r: s
   return (
     <label className="campo campo-linea">
       {t.camino}
-      <select value={ruta ?? ""} onChange={(e) => alCambiar(e.target.value || null)}>
+      <select name="ruta" value={ruta ?? ""} onChange={(e) => alCambiar(e.target.value || null)}>
         <option value="">{t.todos}</option>
         {(rutas.data ?? []).map((r) => <option key={r.ruta_id} value={r.ruta_id}>{r.nombre}</option>)}
       </select>
@@ -190,7 +191,7 @@ function TablaRutas({ a }: { a: Afluencia }) {
   const [primero, ultimo] = [a.anios[0]!, a.anios.at(-1)!];
   const max = Math.max(...a.rutas.map((r) => r.anios[ultimo] ?? 0));
   return (
-    <div className="tabla-scroll">
+    <div className="tabla-scroll" tabIndex={0} role="region" aria-label={t.caption(primero, ultimo)}>
       <table className="tabla-rutas-af">
         <caption className="visualmente-oculto">{t.caption(primero, ultimo)}</caption>
         <thead>

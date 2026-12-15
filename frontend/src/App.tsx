@@ -1,28 +1,35 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
-import { Buscador } from "./componentes/Buscador";
-import { Pie } from "./componentes/Pie";
-import { Vieira } from "./componentes/Mojon";
-import { Analizar } from "./paginas/Analizar";
-import { Fuentes } from "./paginas/Fuentes";
-import { Municipio } from "./paginas/Municipio";
-import { NoEncontrada } from "./paginas/NoEncontrada";
-import { Portada } from "./paginas/Portada";
 import { Ajustes } from "./componentes/Ajustes";
+import { Buscador } from "./componentes/Buscador";
+import { LimiteError } from "./componentes/LimiteError";
+import { Vieira } from "./componentes/Mojon";
+import { Pie } from "./componentes/Pie";
 import { useT } from "./i18n";
+import { Portada } from "./paginas/Portada";
 
-// El mapa (MapLibre) es lo más pesado: se carga aparte para que el resto de pantallas abra rápido.
-const Explorador = lazy(() => import("./paginas/Explorador"));
+// La portada se carga al inicio para un LCP inmediato; las demás pantallas se dividen en fragmentos bajo demanda.
+const cargarMapa = () => import("./paginas/Explorador");
+const cargarAnalizar = () => import("./paginas/Analizar").then((m) => ({ default: m.Analizar }));
+const cargarFuentes = () => import("./paginas/Fuentes").then((m) => ({ default: m.Fuentes }));
+const cargarMunicipio = () => import("./paginas/Municipio").then((m) => ({ default: m.Municipio }));
+const cargarNoEncontrada = () => import("./paginas/NoEncontrada").then((m) => ({ default: m.NoEncontrada }));
+
+const Explorador = lazy(cargarMapa);
+const Analizar = lazy(cargarAnalizar);
+const Fuentes = lazy(cargarFuentes);
+const Municipio = lazy(cargarMunicipio);
+const NoEncontrada = lazy(cargarNoEncontrada);
 
 function useTituloYFoco() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const tx = useT();
   const primera = useRef(true);
   useEffect(() => {
-    // al cambiar de pantalla, el foco va al contenido para que el lector de pantalla no se quede en el menú
+    // al cambiar de pantalla, el foco va al contenido (sin anular el desplazamiento si hay #ancla)
     if (primera.current) primera.current = false;
-    else document.getElementById("contenido")?.focus({ preventScroll: false });
-  }, [pathname]);
+    else document.getElementById("contenido")?.focus({ preventScroll: Boolean(hash) });
+  }, [pathname, hash]);
   useEffect(() => {
     const a = tx.app;
     const t = a.titulos[pathname] ?? (pathname.startsWith("/municipio") ? a.tituloMunicipio : a.tituloNoEncontrada);
@@ -60,27 +67,33 @@ export function App() {
         </Link>
         <nav className="nav" aria-label={t.app.secciones}>
           <NavLink to="/" end>{n.inicio}</NavLink>
-          <NavLink to="/mapa">{n.mapa}</NavLink>
-          <NavLink to="/analizar">{n.analizar}<span className="nav-larga">{n.analizarResto}</span></NavLink>
-          <NavLink to="/fuentes">{n.fuentes}<span className="nav-larga">{n.fuentesResto}</span></NavLink>
+          <NavLink to="/mapa" onMouseEnter={cargarMapa} onFocus={cargarMapa}>{n.mapa}</NavLink>
+          <NavLink to="/analizar" onMouseEnter={cargarAnalizar} onFocus={cargarAnalizar}>
+            {n.analizar}<span className="nav-larga">{n.analizarResto}</span>
+          </NavLink>
+          <NavLink to="/fuentes" onMouseEnter={cargarFuentes} onFocus={cargarFuentes}>
+            {n.fuentes}<span className="nav-larga">{n.fuentesResto}</span>
+          </NavLink>
         </nav>
         <Buscador />
         <Ajustes />
       </header>
       <main id="contenido" tabIndex={-1} className={esMapa ? "main-mapa" : undefined}>
-        <Suspense fallback={<p className="cargando pagina">{t.app.cargandoMapa}</p>}>
-          <Routes>
-            <Route path="/" element={<Portada />} />
-            <Route path="/mapa" element={<Explorador />} />
-            <Route path="/analizar" element={<Analizar />} />
-            <Route path="/simulador" element={<Antigua />} />
-            <Route path="/perfil" element={<Antigua vista="ruta" />} />
-            <Route path="/comparar" element={<Antigua vista="comparar" />} />
-            <Route path="/municipio/:ine" element={<Municipio />} />
-            <Route path="/fuentes" element={<Fuentes />} />
-            <Route path="*" element={<NoEncontrada />} />
-          </Routes>
-        </Suspense>
+        <LimiteError reiniciarCon={pathname}>
+          <Suspense fallback={<p className="cargando pagina">{esMapa ? t.app.cargandoMapa : t.comun.calculando}</p>}>
+            <Routes>
+              <Route path="/" element={<Portada />} />
+              <Route path="/mapa" element={<Explorador />} />
+              <Route path="/analizar" element={<Analizar />} />
+              <Route path="/simulador" element={<Antigua />} />
+              <Route path="/perfil" element={<Antigua vista="ruta" />} />
+              <Route path="/comparar" element={<Antigua vista="comparar" />} />
+              <Route path="/municipio/:ine" element={<Municipio />} />
+              <Route path="/fuentes" element={<Fuentes />} />
+              <Route path="*" element={<NoEncontrada />} />
+            </Routes>
+          </Suspense>
+        </LimiteError>
       </main>
       {!esMapa && <Pie />}
     </>

@@ -1,6 +1,6 @@
 // Tabla de supuestos editables. Cada fila dice de dónde sale su valor (oficial, estimación, supuesto o tuyo).
 // Los porcentajes se editan en % aunque la API trabaje en proporción.
-import { useEffect, useId, useState } from "react";
+import { memo, useEffect, useId, useState } from "react";
 import type { Supuesto } from "../api/tipos";
 import { useT } from "../i18n";
 import { mesesCortos, num, pct } from "../util/formato";
@@ -25,47 +25,47 @@ interface FilaProps {
   alCambiar: (clave: string, valor: number | boolean[] | null) => void;
 }
 
-function CampoNumero({ s, alCambiar }: FilaProps) {
-  const id = useId();
+function CampoNumero({ s, inputId, alCambiar }: FilaProps & { inputId: string }) {
   const tx = useT().supuestos;
   const factor = esProporcion(s) ? 100 : 1;
   const externo = String(Math.round((s.valor as number) * factor * 1000) / 1000);
   const [texto, setTexto] = useState(externo);
   const [error, setError] = useState<string | null>(null);
-  // si el valor cambia desde fuera (otro escenario, «volver al valor de partida»), el campo lo sigue
+  // si el valor cambia desde fuera (otro escenario, «volver al valor de partida»), el campo lo sigue y limpia errores
   const [previo, setPrevio] = useState(externo);
   if (externo !== previo) {
     setPrevio(externo);
     setTexto(externo);
+    if (error) setError(null);
   }
 
+  const { clave, minimo, maximo } = s;
   useEffect(() => {
     if (texto === externo) return;
     const t = setTimeout(() => {
       const v = Number(texto.replace(",", "."));
-      const min = s.minimo == null ? -Infinity : s.minimo * factor;
-      const max = s.maximo == null ? Infinity : s.maximo * factor;
+      const min = minimo == null ? -Infinity : minimo * factor;
+      const max = maximo == null ? Infinity : maximo * factor;
       if (texto.trim() === "" || !Number.isFinite(v)) return setError(tx.escribeNumero);
       if (v < min || v > max) return setError(max === Infinity ? tx.minimo(num(min)) : tx.entre(num(min), num(max)));
       setError(null);
-      alCambiar(s.clave, v / factor);
+      alCambiar(clave, v / factor);
     }, 500);
     return () => clearTimeout(t);
-  }, [texto, externo, factor, s, alCambiar, tx]);
+  }, [texto, externo, factor, clave, minimo, maximo, alCambiar, tx]);
 
   return (
     <>
       <div className="campo-num">
-        <input id={id} type="number" inputMode="decimal" value={texto} step="any"
-          min={s.minimo == null ? undefined : s.minimo * factor} max={s.maximo == null ? undefined : s.maximo * factor}
-          name={s.clave} autoComplete="off"
+        <input id={inputId} type="number" inputMode="decimal" value={texto} step="any"
+          min={minimo == null ? undefined : minimo * factor} max={maximo == null ? undefined : maximo * factor}
+          name={clave} autoComplete="off"
           aria-invalid={error ? true : undefined}
-          aria-describedby={[s.nota ? `${s.clave}-nota` : "", error ? `${id}-e` : ""].filter(Boolean).join(" ") || undefined}
+          aria-describedby={[s.nota ? `${clave}-nota` : "", error ? `${inputId}-e` : ""].filter(Boolean).join(" ") || undefined}
           onChange={(e) => setTexto(e.target.value)} />
         <span aria-hidden="true">{esProporcion(s) ? "%" : unidad(s)}</span>
       </div>
-      <label htmlFor={id} className="visualmente-oculto">{s.etiqueta} ({esProporcion(s) ? "%" : unidad(s)})</label>
-      {error && <span id={`${id}-e`} className="campo-error" role="alert">{error}</span>}
+      {error && <span id={`${inputId}-e`} className="campo-error" role="alert">{error}</span>}
     </>
   );
 }
@@ -108,19 +108,27 @@ const ESENCIALES = new Set([
 
 function Fila({ s, alCambiar }: FilaProps) {
   const tx = useT().supuestos;
+  const inputId = useId();
   const meses = s.clave === "meses_abiertos";
   const regimen = s.clave === "local_en_propiedad";
   const editable = s.editable && !Array.isArray(s.valor);
+  const esNumero = !meses && !regimen && editable;
   return (
     <li className={s.origen === "usuario" ? "es-usuario" : undefined}>
       <div className="sup-cabeza">
-        <span className="sup-etiqueta" id={`sup-${s.clave}`}>{s.etiqueta}</span>
+        {esNumero ? (
+          <label htmlFor={inputId} className="sup-etiqueta" id={`sup-${s.clave}`}>
+            {s.etiqueta}<span className="visualmente-oculto"> ({esProporcion(s) ? "%" : unidad(s)})</span>
+          </label>
+        ) : (
+          <span className="sup-etiqueta" id={`sup-${s.clave}`}>{s.etiqueta}</span>
+        )}
         <Origen origen={s.origen} />
       </div>
       <div className="sup-valor">
         {meses ? <CampoMeses s={s} alCambiar={alCambiar} />
           : regimen ? <CampoRegimen s={s} alCambiar={alCambiar} />
-          : editable ? <CampoNumero s={s} alCambiar={alCambiar} />
+          : editable ? <CampoNumero s={s} inputId={inputId} alCambiar={alCambiar} />
           : <span className="sup-fijo">{mostrarValor(s)}</span>}
         {s.origen === "usuario" && (
           <button type="button" className="boton-texto" onClick={() => alCambiar(s.clave, null)}>
@@ -133,7 +141,7 @@ function Fila({ s, alCambiar }: FilaProps) {
   );
 }
 
-export function TablaSupuestos({ supuestos, alCambiar }: { supuestos: Supuesto[]; alCambiar: FilaProps["alCambiar"] }) {
+export const TablaSupuestos = memo(function TablaSupuestos({ supuestos, alCambiar }: { supuestos: Supuesto[]; alCambiar: FilaProps["alCambiar"] }) {
   const tx = useT().supuestos;
   const visible = (s: Supuesto) => ESENCIALES.has(s.clave) || s.origen === "usuario";
   const resto = supuestos.filter((s) => !visible(s));
@@ -153,4 +161,4 @@ export function TablaSupuestos({ supuestos, alCambiar }: { supuestos: Supuesto[]
       )}
     </>
   );
-}
+});

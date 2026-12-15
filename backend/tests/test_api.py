@@ -253,3 +253,33 @@ def test_finales_de_etapa_y_recomendacion_inversion_en_toda_la_api(cliente, tram
             "tramo_id": tramo_sarria, "sector": "bar", "supuestos": rec["cambios_aplicables"],
         }).json()
         assert v2["probabilistico"]["percentiles_resultado"]["p50"] >= v["probabilistico"]["percentiles_resultado"]["p50"] - 1500
+
+
+def test_endurecimiento_seguridad_y_limites_entrada(cliente, tramo_sarria):
+    # M-1: entero > 32 bits rechazado con 422 en el borde, nunca 500 de PostgreSQL
+    assert cliente.get("/api/v1/tramos/9999999999").status_code == 422
+    assert cliente.post("/api/v1/viabilidad", json={"tramo_id": 9_999_999_999, "sector": "bar"}).status_code == 422
+    # M-2: claves extra en escenarios rechazadas en Pydantic con 422
+    esc_mal = {"pesimista": {}, "base": {}, "optimista": {}, "extra": {}}
+    assert cliente.post("/api/v1/viabilidad", json={"tramo_id": tramo_sarria, "sector": "bar", "escenarios": esc_mal}).status_code == 422
+    # L-1: meses_abiertos con tipo incorrecto devuelve 422 localizado, no TypeError crudo
+    r_mes = cliente.post("/api/v1/viabilidad", json={"tramo_id": tramo_sarria, "sector": "bar", "supuestos": {"meses_abiertos": 123}})
+    assert r_mes.status_code == 422
+    assert "has no len" not in r_mes.text
+    # L-2: comodines o espacios en /buscar devuelven [] sin barrido general
+    assert cliente.get("/api/v1/buscar", params={"q": "  "}).json() == []
+    assert cliente.get("/api/v1/buscar", params={"q": "%%"}).json() == []
+    # L-3: ruta_id con caracteres no permitidos rechazado con 422
+    assert cliente.get("/api/v1/rutas/frances$bad/perfil").status_code == 422
+    # M-4: cabeceras de seguridad endurecidas (COOP, CORP, object-src 'none')
+    r_ok = cliente.get("/api/v1/rutas")
+    assert r_ok.headers["cross-origin-opener-policy"] == "same-origin"
+    assert r_ok.headers["cross-origin-resource-policy"] in ("same-origin", "same-site")
+    assert "object-src 'none'" in r_ok.headers["content-security-policy"]
+    # Comparar sin recomendacion omite el optimizador manteniendo el contrato
+    otro = cliente.get("/api/v1/situar", params={"lat": 42.9268, "lon": -8.1636}).json()["tramo_id"]
+    r_cmp = cliente.post("/api/v1/comparar", json={
+        "tramos": [tramo_sarria, otro], "sector": "bar", "incluir_recomendacion": False,
+    })
+    assert r_cmp.status_code == 200
+    assert all(p["recomendacion"] is None for p in r_cmp.json()["puntos"])

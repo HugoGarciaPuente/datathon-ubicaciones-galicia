@@ -19,6 +19,7 @@ import type { Textos } from "../i18n/es";
 import { articuloSector, dec, eur, eurResultado, km, mayuscula, meses, num, pct, rangoMeses } from "../util/formato";
 
 const ESCENARIOS: NombreEscenario[] = ["pesimista", "base", "optimista"];
+const TODOS_ABIERTOS: boolean[] = Array(12).fill(true);
 
 
 const SUGERENCIAS: { nombre: string; lat: number; lon: number }[] = [
@@ -129,7 +130,7 @@ export function Analizar() {
     <div className="pagina simulador">
       <h1 className="visualmente-oculto">{t.h1(a?.tramo.lugar)}</h1>
       <header className="sim-cabecera">
-        {a ? <Punto a={a} /> : <div className="mojon-hueco" />}
+        {a ? <Punto a={a} /> : <div className="mojon-hueco" aria-hidden="true" />}
         <div className="sim-controles">
           <SelectorSector sector={sector} alCambiar={cambiarSector} />
           <Buscador soloLugares etiqueta={t.cambiarPunto} />
@@ -182,7 +183,7 @@ export function Analizar() {
               <section aria-labelledby="mes-t" className="bloque">
                 <h2 id="mes-t">{t.anioTipoH2}</h2>
                 <ResultadoMensual resultado={a.resultados.base.resultado_mes} ventas={a.resultados.base.ventas_mes}
-                  abiertos={(a.supuestos.find((s) => s.clave === "meses_abiertos")?.valor as boolean[]) ?? Array(12).fill(true)} />
+                  abiertos={(a.supuestos.find((s) => s.clave === "meses_abiertos")?.valor as boolean[]) ?? TODOS_ABIERTOS} />
               </section>
               <FactoresLocales a={a} />
               <LugaresParecidos a={a} search={p} />
@@ -213,12 +214,18 @@ export function Analizar() {
   );
 }
 
-/** Sección plegada: el título queda a la vista y el contenido a un clic. */
+/** Sección plegada: el título queda a la vista y el contenido se monta al abrir por primera vez. */
 function Plegable({ id, titulo, clase, children }: { id: string; titulo: string; clase?: string; children: ReactNode }) {
+  const [montado, setMontado] = useState(false);
   return (
-    <details className={`bloque plegable${clase ? ` ${clase}` : ""}`}>
+    <details
+      className={`bloque plegable${clase ? ` ${clase}` : ""}`}
+      onToggle={(e) => {
+        if (e.currentTarget.open && !montado) setMontado(true);
+      }}
+    >
       <summary><h2 id={id}>{titulo}</h2></summary>
-      {children}
+      {montado && children}
     </details>
   );
 }
@@ -505,8 +512,8 @@ function LugaresParecidos({ a, search }: { a: Analisis; search: URLSearchParams 
               {g.hubo_apertura ? ` · ${t.aperturaReciente}` : ""}
             </p>
             <div className="gemelo-acciones">
-              <Link to={enlaceComparar(g.tramo_id)}>{t.comparar}</Link>
-              <Link to={`/analizar?tramo=${g.tramo_id}&sector=${a.sector}`}>{t.ver}</Link>
+              <Link to={enlaceComparar(g.tramo_id)} aria-label={`${t.comparar}: ${g.lugar || g.municipio}`}>{t.comparar}</Link>
+              <Link to={`/analizar?tramo=${g.tramo_id}&sector=${a.sector}`} aria-label={`${t.ver}: ${g.lugar || g.municipio}`}>{t.ver}</Link>
             </div>
           </li>
         ))}
@@ -554,7 +561,7 @@ function TablaEscenarios({ a }: { a: Analisis }) {
   const tx = useT();
   const t = tx.simulador.tabla;
   return (
-    <div className="tabla-scroll">
+    <div className="tabla-scroll" tabIndex={0} role="region" aria-label={t.caption}>
       <table className="tabla-esc">
         <caption className="visualmente-oculto">{t.caption}</caption>
         <thead>
@@ -586,22 +593,45 @@ function TablaEscenarios({ a }: { a: Analisis }) {
 function EditorEscenarios({ actuales, alCambiar }: { actuales: Analisis["escenarios"]; alCambiar: (n: NombreEscenario, e: Escenario) => void }) {
   const tx = useT();
   const t = tx.simulador.editor;
+  const [error, setError] = useState<string | null>(null);
+  const aplicar = (n: NombreEscenario, k: keyof Escenario, bruto: string) => {
+    const v = Number(bruto.replace(",", "."));
+    if (!Number.isFinite(v) || v < 0.1 || v > 5) {
+      setError(t.nota);
+      return;
+    }
+    setError(null);
+    if (v !== actuales[n][k]) alCambiar(n, { ...actuales[n], [k]: v });
+  };
   return (
     <details className="editor-esc">
       <summary>{t.summary}</summary>
       <p className="nota">{t.nota}</p>
+      {error && <p className="campo-error" role="alert">{error}</p>}
       <div className="editor-esc-rejilla">
         {(["pesimista", "optimista"] as NombreEscenario[]).map((n) => (
           <fieldset key={n}>
             <legend>{tx.escenarios[n]}</legend>
             {(["demanda", "ticket", "costes"] as (keyof Escenario)[]).map((k) => (
-              <label key={k} className="campo">
+              <label key={`${n}-${k}-${actuales[n][k]}`} className="campo">
                 {k === "ticket" ? t.precio : k === "demanda" ? t.demanda : t.costes} (×)
-                <input type="number" step="0.05" min="0.1" max="5" defaultValue={actuales[n][k]}
-                  onBlur={(ev) => {
-                    const v = Number(ev.target.value);
-                    if (Number.isFinite(v) && v >= 0.1 && v <= 5 && v !== actuales[n][k]) alCambiar(n, { ...actuales[n], [k]: v });
-                  }} />
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  name={`${n}_${k}`}
+                  autoComplete="off"
+                  step="0.05"
+                  min="0.1"
+                  max="5"
+                  defaultValue={actuales[n][k]}
+                  onBlur={(ev) => aplicar(n, k, ev.target.value)}
+                  onKeyDown={(ev) => {
+                    if (ev.key === "Enter") {
+                      ev.preventDefault();
+                      aplicar(n, k, ev.currentTarget.value);
+                    }
+                  }}
+                />
               </label>
             ))}
           </fieldset>
@@ -632,25 +662,33 @@ function Contexto({ a }: { a: Analisis }) {
 
 function Descargas({ peticion }: { peticion: PeticionViabilidad }) {
   const [estado, setEstado] = useState<string | null>(null);
+  const [esError, setEsError] = useState(false);
+  const [cargando, setCargando] = useState<"pdf" | "xlsx" | null>(null);
   const t = useT().simulador.descargas;
   const tp = useT().simulador.plegado;
   const bajar = async (tipo: "pdf" | "xlsx") => {
+    if (cargando) return;
+    setCargando(tipo);
+    setEsError(false);
     setEstado(t.preparando(tipo.toUpperCase()));
     try {
       await descargarInforme(tipo, peticion);
       setEstado(t.descargado(tipo.toUpperCase()));
     } catch (e) {
+      setEsError(true);
       setEstado(e instanceof Error ? e.message : t.error);
+    } finally {
+      setCargando(null);
     }
   };
   return (
     <Plegable id="desc-t" titulo={tp.descargas} clase="descargas">
       <p>{t.texto}</p>
       <div className="acciones">
-        <button type="button" className="boton" onClick={() => bajar("pdf")}>{t.pdf}</button>
-        <button type="button" className="boton secundario" onClick={() => bajar("xlsx")}>{t.xlsx}</button>
+        <button type="button" className="boton" disabled={cargando != null} onClick={() => bajar("pdf")}>{t.pdf}</button>
+        <button type="button" className="boton secundario" disabled={cargando != null} onClick={() => bajar("xlsx")}>{t.xlsx}</button>
       </div>
-      <p className="nota" role="status" aria-live="polite">{estado}</p>
+      <p className={esError ? "aviso error" : "nota"} role={esError ? "alert" : "status"} aria-live="polite">{estado}</p>
       <p className="nota">{t.nota}</p>
     </Plegable>
   );

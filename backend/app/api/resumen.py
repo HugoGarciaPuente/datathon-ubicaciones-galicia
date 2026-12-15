@@ -3,7 +3,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Query, Response
 
-from app.db import Con
+from app.db import Con, Pool
 from app.dominio.viabilidad import Sector
 from app.i18n import localizar
 from app.servicios import resumen
@@ -13,12 +13,12 @@ CACHE = "public, max-age=600"   # el modelo puede cambiar con cada versión, no 
 
 
 @router.get("/ranking")
-def ranking(con: Con, response: Response, sector: Sector = Sector.BAR,
+def ranking(pool: Pool, response: Response, sector: Sector = Sector.BAR,
             ruta: Annotated[str | None, Query(pattern=r"^[a-z0-9-]+$")] = None,
             n: Annotated[int, Query(ge=1, le=50)] = 10) -> dict[str, Any]:
     """Los lugares con mejor resultado anual estimado (supuestos de partida, escenario base)."""
     response.headers["Cache-Control"] = CACHE
-    filas = resumen.ranking(con, sector)
+    filas = resumen.ranking_desde_pool(pool, sector)
     if ruta:
         filas = [f for f in filas if f["ruta_id"] == ruta]
     else:                                   # un concello por el que pasan dos caminos sale una vez, con el mejor

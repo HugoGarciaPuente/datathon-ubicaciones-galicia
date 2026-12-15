@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useFichaTramo, useFinalesEtapa, useRutas, useTramosMapa, useTrazados, useViabilidad } from "../api/cliente";
 import type { FichaTramo, Sector } from "../api/tipos";
@@ -29,15 +29,17 @@ export default function Explorador() {
     [capa, sector, tramos.data, tema, idioma],
   );
 
+  const elegirTramo = useCallback((id: number) => fijar({ tramo: id }), [fijar]);
+
   return (
     <div className="explorador">
       <h1 className="visualmente-oculto">{t.h1}</h1>
       <div className="explorador-mapa">
-        {tramos.data && def ? (
-          <Mapa key={`${tema}-${idioma}`} tema={tema} tramos={tramos.data} trazados={trazados.data} finales={finales.data} def={def} seleccionado={tramo}
-            alElegir={(id) => fijar({ tramo: id })} />
+        {tramos.isError ? (
+          <div className="mapa mapa-cargando" role="alert">{t.errorDatos}</div>
         ) : (
-          <div className="mapa mapa-cargando">{tramos.isError ? t.errorDatos : t.cargando}</div>
+          <Mapa key={tema} tema={tema} tramos={tramos.data} trazados={trazados.data} finales={finales.data} def={def} seleccionado={tramo}
+            alElegir={elegirTramo} />
         )}
         <div className="mapa-controles">
           <div className="segmentado" role="group" aria-label={t.quePinta}>
@@ -50,24 +52,24 @@ export default function Explorador() {
           {def && <Leyenda def={def} />}
         </div>
       </div>
-      <aside className="panel" aria-label={tramo == null ? t.asideRutas : t.asideFicha}>
+      <section className="panel" aria-label={tramo == null ? t.asideRutas : t.asideFicha}>
         <div className="panel-sector">
           <span className="nota" id="sector-etq">{t.tipoNegocio}</span>
           <SelectorSector sector={sector} alCambiar={(s) => fijar({ sector: s }, { reemplazar: true })} />
         </div>
         {tramo == null ? <SinSeleccion /> : <FichaPunto tramo={tramo} sector={sector} alCerrar={() => fijar({ tramo: null })} />}
         <div className="panel-pie"><Pie /></div>
-      </aside>
+      </section>
     </div>
   );
 }
 
 function Leyenda({ def }: { def: DefCapa }) {
   // abierta en pantallas anchas; en el móvil se pliega para no tapar el mapa
-  const [abierta] = useState(() => window.matchMedia("(min-width: 861px)").matches);
+  const [abierta, setAbierta] = useState(() => window.matchMedia("(min-width: 861px)").matches);
   const finEtapa = useT().mapa.finEtapa;
   return (
-    <details className="leyenda" open={abierta}>
+    <details className="leyenda" open={abierta} onToggle={(e) => setAbierta(e.currentTarget.open)}>
       <summary className="leyenda-titulo">{def.titulo}</summary>
       <ul>
         {def.clases.map((c) => (
@@ -88,26 +90,30 @@ function Leyenda({ def }: { def: DefCapa }) {
 
 function SinSeleccion() {
   const rutas = useRutas();
-  const t = useT().explorador.sinSel;
+  const tx = useT().explorador;
+  const t = tx.sinSel;
   return (
     <div className="panel-cuerpo">
       <h2 className="panel-titulo">{t.titulo}</h2>
       <p>{t.texto}</p>
       <h2 className="panel-sub">{t.rutas}</h2>
-      <table className="tabla-rutas">
-        <thead>
-          <tr><th>{t.ruta}</th><th className="n">{t.km}</th><th className="n">{t.compostelas}</th></tr>
-        </thead>
-        <tbody>
-          {(rutas.data ?? []).map((r) => (
-            <tr key={r.ruta_id}>
-              <td><Link to={`/analizar?vista=ruta&ruta=${r.ruta_id}`}>{r.nombre}</Link></td>
-              <td className="n">{km(r.longitud_km)}</td>
-              <td className="n">{num(r.compostelas)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {rutas.isError && <p className="aviso error" role="alert">{rutas.error.message}</p>}
+      {rutas.isLoading ? <p className="cargando">{tx.cargando}</p> : (
+        <table className="tabla-rutas">
+          <thead>
+            <tr><th scope="col">{t.ruta}</th><th scope="col" className="n">{t.km}</th><th scope="col" className="n">{t.compostelas}</th></tr>
+          </thead>
+          <tbody>
+            {(rutas.data ?? []).map((r) => (
+              <tr key={r.ruta_id}>
+                <td><Link to={`/analizar?vista=ruta&ruta=${r.ruta_id}`}>{r.nombre}</Link></td>
+                <td className="n">{km(r.longitud_km)}</td>
+                <td className="n">{num(r.compostelas)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       <p className="nota">{t.nota}</p>
     </div>
   );
@@ -120,7 +126,7 @@ function FichaPunto({ tramo, sector, alCerrar }: { tramo: number; sector: Sector
   const tx = useT();
   const fx = tx.explorador.ficha;
   const f = ficha.data;
-  if (ficha.isError) return <div className="panel-cuerpo"><p className="aviso error">{ficha.error.message}</p></div>;
+  if (ficha.isError) return <div className="panel-cuerpo"><p className="aviso error" role="alert">{ficha.error.message}</p></div>;
   if (!f) return <div className="panel-cuerpo"><p className="cargando">{fx.cargando}</p></div>;
   const r = f.rutas[0];
   const t = f.tramo;
@@ -180,7 +186,7 @@ function FichaPunto({ tramo, sector, alCerrar }: { tramo: number; sector: Sector
               </p>
             )}
           </>
-        ) : v.isError ? <p className="aviso error">{v.error.message}</p> : <p className="cargando">{tx.comun.calculando}</p>}
+        ) : v.isError ? <p className="aviso error" role="alert">{v.error.message}</p> : <p className="cargando">{tx.comun.calculando}</p>}
         <div className="acciones">
           <Link className="boton" to={`/analizar?tramo=${tramo}&sector=${sector}`}>{fx.ajustar}</Link>
           <Link className="boton secundario" to={`/analizar?vista=comparar&tramo=${tramo}&sector=${sector}`}>{fx.comparar}</Link>
@@ -201,7 +207,7 @@ function Competencia({ f, sector }: { f: FichaTramo; sector: Sector }) {
       <h2 id="comp-t" className="panel-sub">{t.titulo}</h2>
       {c ? (
         <table className="tabla-comp">
-          <thead><tr><th>{t.distancia}</th><th className="n">{sector === "albergue" ? t.albergues : nombreSector(sector)}</th>{sector === "albergue" && <th className="n">{t.plazas}</th>}</tr></thead>
+          <thead><tr><th scope="col">{t.distancia}</th><th scope="col" className="n">{sector === "albergue" ? t.albergues : nombreSector(sector)}</th>{sector === "albergue" && <th scope="col" className="n">{t.plazas}</th>}</tr></thead>
           <tbody>
             <tr><td>300 m</td><td className="n">{c.a_300m}</td>{sector === "albergue" && <td className="n">—</td>}</tr>
             <tr><td>1 km</td><td className="n">{c.a_1km}</td>{sector === "albergue" && <td className="n">{num(c.plazas_1km)}</td>}</tr>

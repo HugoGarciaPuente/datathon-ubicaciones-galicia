@@ -1,8 +1,8 @@
-import "@fontsource/barlow/400.css";
-import "@fontsource/barlow/500.css";
-import "@fontsource/barlow/600.css";
-import "@fontsource/barlow-condensed/600.css";
-import "@fontsource/barlow-condensed/700.css";
+import "@fontsource/barlow/latin-400.css";
+import "@fontsource/barlow/latin-500.css";
+import "@fontsource/barlow/latin-600.css";
+import "@fontsource/barlow-condensed/latin-600.css";
+import "@fontsource/barlow-condensed/latin-700.css";
 import "./estilos/base.css";
 import "./estilos/mojon.css";
 import "./estilos/paginas.css";
@@ -14,7 +14,10 @@ import { BrowserRouter } from "react-router-dom";
 import { App } from "./App";
 import { IdiomaProvider } from "./i18n";
 
-const cliente = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false } } });
+const UNA_HORA = 60 * 60 * 1000;
+const cliente = new QueryClient({
+  defaultOptions: { queries: { refetchOnWindowFocus: false, staleTime: UNA_HORA, gcTime: UNA_HORA } },
+});
 
 createRoot(document.getElementById("raiz")!).render(
   <StrictMode>

@@ -12,9 +12,9 @@ const PASOS = [5, 10] as const;
 
 /** La ruta km a km dentro de «Analizar»: la del punto (marcado en el gráfico) o la que se elija. */
 export function VistaRuta({ rutaPunto, etapaPunto, kmPunto }: { rutaPunto?: string; etapaPunto?: number | null; kmPunto?: number | null }) {
-  const { p, fijar } = useEstadoUrl();
+  const { p, ruta: rutaUrl, fijar } = useEstadoUrl();
   const rutas = useRutas();
-  const ruta = p.get("ruta") ?? rutaPunto ?? "frances";
+  const ruta = rutaUrl ?? rutaPunto ?? "frances";
   const paso = Number(p.get("paso")) === 10 ? 10 : 5;
   const etapaTxt = p.get("etapa");
   const deRuta = ruta === rutaPunto;
@@ -33,7 +33,7 @@ export function VistaRuta({ rutaPunto, etapaPunto, kmPunto }: { rutaPunto?: stri
       <div className="controles" role="group" aria-label={t.controles}>
         <label className="campo">
           {t.ruta}
-          <select value={ruta} onChange={(e) => fijar({ ruta: e.target.value, etapa: null }, { reemplazar: true })}>
+          <select name="ruta" value={ruta} onChange={(e) => fijar({ ruta: e.target.value, etapa: null }, { reemplazar: true })}>
             {(rutas.data ?? []).map((r) => (
               <option key={r.ruta_id} value={r.ruta_id}>{t.opcionRuta(r.nombre, km(r.longitud_km))}</option>
             ))}
@@ -51,7 +51,7 @@ export function VistaRuta({ rutaPunto, etapaPunto, kmPunto }: { rutaPunto?: stri
         </div>
       </div>
 
-      {perfil.isError && <p className="aviso error">{t.error(perfil.error.message)}</p>}
+      {perfil.isError && <p className="aviso error" role="alert">{t.error(perfil.error.message)}</p>}
       {!d && perfil.isLoading && <p className="cargando">{t.cargando}</p>}
       {d && (
         <>
@@ -65,20 +65,20 @@ export function VistaRuta({ rutaPunto, etapaPunto, kmPunto }: { rutaPunto?: stri
             <Resumen d={d} />
             <h4 className="sub-plegable">{t.etapasH2}</h4>
             <p className="nota">{t.etapasNota}</p>
-            <div className="tabla-scroll">
+            <div className="tabla-scroll" tabIndex={0} role="region" aria-label={t.etapasH2}>
               <table className="tabla-etapas">
                 <thead>
                   <tr>
-                    <th>{c.etapa}</th><th className="n">{c.km}</th><th className="n">{c.peregrinosAnio}</th>
-                    <th className="n">{c.bares}</th><th className="n">{c.restaurantes}</th><th className="n">{c.tiendas}</th>
-                    <th className="n">{c.plazasFinal}</th>
+                    <th scope="col">{c.etapa}</th><th scope="col" className="n">{c.km}</th><th scope="col" className="n">{c.peregrinosAnio}</th>
+                    <th scope="col" className="n">{c.bares}</th><th scope="col" className="n">{c.restaurantes}</th><th scope="col" className="n">{c.tiendas}</th>
+                    <th scope="col" className="n">{c.plazasFinal}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {d.etapas.map((e) => (
                     <tr key={e.orden} aria-current={e.orden === etapaSel ? "true" : undefined}>
                       <td>
-                        <button type="button" className="boton-texto" onClick={() => fijar({ etapa: e.orden }, { reemplazar: true })}>
+                        <button type="button" className="boton-texto" aria-pressed={e.orden === etapaSel} onClick={() => fijar({ etapa: e.orden }, { reemplazar: true })}>
                           {t.filaEtapa(e.orden, e.inicio, e.fin)}
                         </button>{" "}
                         <span className="etiqueta-etapa">{e.fin}</span>
@@ -96,9 +96,9 @@ export function VistaRuta({ rutaPunto, etapaPunto, kmPunto }: { rutaPunto?: stri
               <table>
                 <thead>
                   <tr>
-                    <th>{c.kmSantiago}</th><th className="n">{c.peregrinosAnio}</th><th className="n">{c.diaPunta}</th>
-                    <th className="n">{c.bares}</th><th className="n">{c.restaurantes}</th><th className="n">{c.tiendas}</th>
-                    <th className="n">{c.plazasAlbergue}</th><th className="n">{c.plazasPor100}</th>
+                    <th scope="col">{c.kmSantiago}</th><th scope="col" className="n">{c.peregrinosAnio}</th><th scope="col" className="n">{c.diaPunta}</th>
+                    <th scope="col" className="n">{c.bares}</th><th scope="col" className="n">{c.restaurantes}</th><th scope="col" className="n">{c.tiendas}</th>
+                    <th scope="col" className="n">{c.plazasAlbergue}</th><th scope="col" className="n">{c.plazasPor100}</th>
                   </tr>
                 </thead>
                 <tbody>

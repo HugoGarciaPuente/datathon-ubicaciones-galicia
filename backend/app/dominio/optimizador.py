@@ -17,7 +17,7 @@ import math
 from dataclasses import dataclass, replace
 from typing import Any
 
-from app.dominio.montecarlo import Incertidumbre, ResultadoProbabilistico, simular_montecarlo
+from app.dominio.montecarlo import Incertidumbre, ResultadoProbabilistico, generar_muestras, simular_montecarlo
 from app.dominio.supuestos import (
     COMPRA,
     DEFECTOS,
@@ -122,10 +122,15 @@ def _evaluar_con_cambios(
     n: int,
     semilla: int,
     emp_mes: tuple[float, ...] | None = None,
+    muestras: tuple | None = None,
 ) -> tuple[Supuestos, ResultadoProbabilistico]:
     if ctx is not None:
         combinados = {**cambios_usuario, **cambios_extra}
         s_cand, _ = resolver(ctx, combinados)
+        inc_cand = replace(
+            inc,
+            local_en_propiedad=int(combinados.get("local_en_propiedad", 1 if inc.local_en_propiedad else 0)) == COMPRA,
+        )
     else:
         kw = {}
         for k in ("meses_abiertos", "empleados", "ticket_medio", "inversion_inicial", "alquiler_mes", "plazas"):
@@ -133,7 +138,11 @@ def _evaluar_con_cambios(
                 v = cambios_extra[k]
                 kw[k] = tuple(bool(b) for b in v) if k == "meses_abiertos" else v
         s_cand = replace(s_base, **kw)
-    return s_cand, simular_montecarlo(s_cand, inc, n=n, semilla=semilla, empleados_mes=emp_mes)
+        inc_cand = inc
+    return s_cand, simular_montecarlo(
+        s_cand, inc_cand, n=n, semilla=semilla, empleados_mes=emp_mes,
+        solo_metricas=True, muestras=muestras,
+    )
 
 
 def optimizar_operacion(
@@ -144,6 +153,7 @@ def optimizar_operacion(
     ctx: Contexto | None = None,
     finales: list[Supuesto] | None = None,
     cambios_usuario: dict[str, Any] | None = None,
+    muestras_final: tuple | None = None,
 ) -> RecomendacionOperativa:
     """Genera un supuesto más favorable a la inversión personalizado para este punto y sector."""
     cambios_u = dict(cambios_usuario or {})
@@ -254,6 +264,7 @@ def optimizar_operacion(
 
     mejor_u = u_actual
     mejor: dict[str, Any] | None = None
+    muestras_450 = generar_muestras(450, semilla)
     for cal_id, c_extra, pals, emp_alta, emp_mes in candidatos:
         # Eliminar cambios redundantes que ya coinciden con el valor actual
         limpios: dict[str, Any] = {}
@@ -281,7 +292,9 @@ def optimizar_operacion(
         if not limpios and emp_mes is None:
             continue
         try:
-            s_cand, r_cand = _evaluar_con_cambios(ctx, s, cambios_u, limpios, inc, n=450, semilla=semilla, emp_mes=emp_mes)
+            s_cand, r_cand = _evaluar_con_cambios(
+                ctx, s, cambios_u, limpios, inc, n=450, semilla=semilla, emp_mes=emp_mes, muestras=muestras_450,
+            )
         except ValueError:
             continue
         u_cand = _utilidad_inversion(r_cand, s_cand.inversion_inicial)
@@ -296,6 +309,7 @@ def optimizar_operacion(
         s_best, r_best = _evaluar_con_cambios(
             ctx, s, cambios_u, mejor["cambios"], inc,
             n=actual.n_simulaciones, semilla=semilla, emp_mes=mejor["emp_mes"],
+            muestras=muestras_final,
         )
         mejora_eur = r_best.percentiles_resultado["p50"] - actual.percentiles_resultado["p50"]
         mejora_prob = r_best.probabilidad_rentable - actual.probabilidad_rentable

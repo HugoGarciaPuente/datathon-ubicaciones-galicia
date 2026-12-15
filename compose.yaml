@@ -21,6 +21,10 @@ services:
       timeout: 3s
       retries: 5
       start_period: 15s
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 1g
 
   api:
     build:
@@ -31,9 +35,8 @@ services:
     environment:
       DATABASE_URL: postgresql://camino:${POSTGRES_PASSWORD}@db:5432/camino
       ENTORNO: produccion
-      # el puerto solo se publica en 127.0.0.1: el único que puede reenviar es el proxy del propio servidor,
-      # que llega por la red de Docker; así uvicorn acepta sus X-Forwarded-*
-      FORWARDED_ALLOW_IPS: "*"
+      # el puerto solo se publica en 127.0.0.1: solo acepta X-Forwarded-* del proxy local o red privada Docker
+      FORWARDED_ALLOW_IPS: "${FORWARDED_ALLOW_IPS:-127.0.0.1,172.16.0.0/12}"
     ports:
       - "127.0.0.1:${PUERTO_WEB:-8090}:8000"
     depends_on:
@@ -41,9 +44,13 @@ services:
         condition: service_healthy
     read_only: true
     tmpfs:
-      - /tmp
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
     security_opt:
       - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 1g
 
   carga:
     profiles: ["carga"]

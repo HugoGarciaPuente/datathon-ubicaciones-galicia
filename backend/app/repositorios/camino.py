@@ -122,8 +122,18 @@ def etapas(con: Connection, ruta_id: str) -> list[Fila]:
             FROM e JOIN tramo_ruta tr ON tr.ruta_id = e.ruta_id AND tr.km_santiago >= e.km_a AND tr.km_santiago < e.km_b
                    AND tr.en_eje
             JOIN tramo t USING (tramo_id)
-        ), n AS (
-            SELECT tr.orden, n.sector, n.subtipo, n.plazas FROM tr JOIN negocio n USING (tramo_id)
+        ), tr_agg AS (
+            SELECT tr.orden, round(avg(tr.peregrinos_anuales))::int AS peregrinos,
+                   array_agg(DISTINCT m.nombre) FILTER (WHERE m.nombre IS NOT NULL) AS municipios
+            FROM tr LEFT JOIN municipio m USING (municipio_ine)
+            GROUP BY tr.orden
+        ), n_agg AS (
+            SELECT tr.orden,
+                   count(*) FILTER (WHERE n.sector = 'bar') AS bar,
+                   count(*) FILTER (WHERE n.sector = 'restaurante') AS restaurante,
+                   count(*) FILTER (WHERE n.sector = 'tienda') AS tienda
+            FROM tr JOIN negocio n USING (tramo_id)
+            GROUP BY tr.orden
         ), fin AS (  -- plazas de albergue a ≤ 2 km del final de etapa: donde se duerme
             SELECT e.orden, coalesce(sum(n.plazas), 0)::int AS plazas, count(n.*) AS albergues
             FROM etapa e LEFT JOIN negocio n ON n.sector = 'alojamiento' AND n.subtipo = 'albergue'
@@ -138,13 +148,13 @@ def etapas(con: Connection, ruta_id: str) -> list[Fila]:
         )
         SELECT e.orden, tf.tramo_id AS tramo_fin, e.inicio, e.fin, round(e.km_inicio::numeric, 1)::float AS km_inicio,
                round(e.km_fin::numeric, 1)::float AS km_fin, round(abs(e.km_inicio - e.km_fin)::numeric, 1)::float AS longitud_km,
-               (SELECT round(avg(peregrinos_anuales))::int FROM tr WHERE tr.orden = e.orden) AS peregrinos,
-               (SELECT array_agg(DISTINCT m.nombre) FROM tr JOIN municipio m USING (municipio_ine) WHERE tr.orden = e.orden) AS municipios,
-               (SELECT count(*) FROM n WHERE n.orden = e.orden AND n.sector = 'bar') AS bar,
-               (SELECT count(*) FROM n WHERE n.orden = e.orden AND n.sector = 'restaurante') AS restaurante,
-               (SELECT count(*) FROM n WHERE n.orden = e.orden AND n.sector = 'tienda') AS tienda,
+               tr_agg.peregrinos, tr_agg.municipios,
+               coalesce(n_agg.bar, 0) AS bar, coalesce(n_agg.restaurante, 0) AS restaurante,
+               coalesce(n_agg.tienda, 0) AS tienda,
                fin.albergues AS albergues_fin, fin.plazas AS plazas_albergue_fin
-        FROM e JOIN fin USING (orden) LEFT JOIN tf USING (orden) ORDER BY e.orden""", {"r": ruta_id}).fetchall()
+        FROM e JOIN fin USING (orden) LEFT JOIN tf USING (orden)
+             LEFT JOIN tr_agg USING (orden) LEFT JOIN n_agg USING (orden)
+        ORDER BY e.orden""", {"r": ruta_id}).fetchall()
 
 
 def situar(con: Connection, lon: float, lat: float) -> Fila | None:
@@ -154,7 +164,7 @@ def situar(con: Connection, lon: float, lat: float) -> Fila | None:
                        (lon, lat)).fetchone()
 
 
-def tramo(con: Connection, tramo_id: int) -> Fila | None:
+def tramo(con: Connection, tramo_id: int, *, incluir_modelo: bool = True) -> Fila | None:
     return con.execute("""
         SELECT t.tramo_id, t.lon, t.lat, t.lugar, t.peregrinos_anuales, t.flujo_asignado, t.ruta_principal,
                t.poblacion_2km, t.poblacion_5km, t.renta_persona_eur, t.edificios_300m, t.dist_pueblo_km,
@@ -167,14 +177,14 @@ def tramo(con: Connection, tramo_id: int) -> Fila | None:
                    'alquiler_m2', pi.alquiler_m2, 'alquiler_p25', pi.alquiler_p25, 'alquiler_p75', pi.alquiler_p75,
                    'sustituto', pi.sustituto, 'relacion_local', pi.relacion_local, 'compra_m2', pi.compra_m2,
                    'compra_p25', pi.compra_p25, 'compra_p75', pi.compra_p75, 'contratos', pi.contratos) END AS precio_inmueble,
-               (SELECT jsonb_object_agg(p.sector, jsonb_build_object(
+               CASE WHEN %s THEN (SELECT jsonb_object_agg(p.sector, jsonb_build_object(
                    'indice', round(p.indice)::int, 'oferta_esperada', p.oferta_esperada,
                    'prob_apertura', p.prob_apertura, 'cuota_huff', p.cuota_huff,
                    'comp_efectiva_eb', p.comp_efectiva_eb, 'demanda_local_est', p.demanda_local_est,
                    'factor_etapa', p.factor_etapa, 'factores', p.factores, 'gemelos', p.gemelos))
-                FROM puntuacion p WHERE p.tramo_id = t.tramo_id) AS modelo_tramo
+                   FROM puntuacion p WHERE p.tramo_id = t.tramo_id) END AS modelo_tramo
         FROM tramo t LEFT JOIN municipio m USING (municipio_ine) LEFT JOIN precio_inmueble pi USING (municipio_ine)
-        WHERE t.tramo_id = %s""", (tramo_id,)).fetchone()
+        WHERE t.tramo_id = %s""", (incluir_modelo, tramo_id)).fetchone()
 
 
 def tramo_rutas(con: Connection, tramo_id: int) -> list[Fila]:
@@ -210,7 +220,7 @@ def negocios_cerca(con: Connection, tramo_id: int, radio_m: int) -> list[Fila]:
                round(n.lat::numeric, 5)::float AS lat, round(ST_Distance(n.geom, t.geom))::int AS distancia_m,
                n.fuente_id, n.es_apertura_reciente
         FROM negocio n, tramo t WHERE t.tramo_id = %s AND ST_DWithin(n.geom, t.geom, %s)
-        ORDER BY ST_Distance(n.geom, t.geom) LIMIT 400""", (tramo_id, radio_m)).fetchall()
+        ORDER BY n.geom <-> t.geom LIMIT 400""", (tramo_id, radio_m)).fetchall()
 
 
 def puntuaciones(con: Connection, tramo_id: int) -> list[Fila]:
@@ -268,17 +278,25 @@ def tramos_fin_etapa(con: Connection, ids: list[int]) -> set[int]:
 
 def buscar(con: Connection, texto: str, limite: int = 8) -> list[Fila]:
     """Lugares del Camino (tramos con nombre de lugar) y municipios, por prefijo sin distinguir mayúsculas."""
-    patron = texto.strip().replace("%", "").replace("_", "") + "%"
+    limpio = texto.strip()
+    if len(limpio) < 2:
+        return []
+    patron = limpio.lower().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
     return con.execute("""
+        WITH mun_camino AS (
+            SELECT municipio_ine, bool_or(es_fin_etapa) AS es_fin_etapa
+            FROM tramo WHERE municipio_ine IS NOT NULL GROUP BY municipio_ine
+        )
         (SELECT DISTINCT ON (t.lugar) 'lugar' AS tipo, t.lugar AS nombre, m.nombre AS municipio, t.tramo_id, NULL AS municipio_ine,
                 t.es_fin_etapa, t.peregrinos_anuales AS orden
          FROM tramo t LEFT JOIN municipio m USING (municipio_ine)
-         WHERE t.lugar ILIKE %(p)s ORDER BY t.lugar, t.es_fin_etapa DESC, t.peregrinos_anuales DESC, t.edificios_300m DESC)
+         WHERE t.lugar IS NOT NULL AND lower(t.lugar) LIKE %(p)s ESCAPE '\\'
+         ORDER BY t.lugar, t.es_fin_etapa DESC, t.peregrinos_anuales DESC, t.edificios_300m DESC)
         UNION ALL
         (SELECT 'municipio', m.nombre, m.provincia, NULL, m.municipio_ine,
-                EXISTS (SELECT 1 FROM tramo t WHERE t.municipio_ine = m.municipio_ine AND t.es_fin_etapa) AS es_fin_etapa,
-                m.poblacion
-         FROM municipio m WHERE m.nombre ILIKE %(p)s AND EXISTS (SELECT 1 FROM tramo t WHERE t.municipio_ine = m.municipio_ine))
+                mc.es_fin_etapa, m.poblacion
+         FROM municipio m JOIN mun_camino mc USING (municipio_ine)
+         WHERE lower(m.nombre) LIKE %(p)s ESCAPE '\\')
         ORDER BY orden DESC NULLS LAST LIMIT %(l)s""", {"p": patron, "l": limite}).fetchall()
 
 
@@ -310,6 +328,15 @@ def series(con: Connection) -> dict[str, list[Fila]]:
 def tramos_con_flujo(con: Connection) -> list[Fila]:
     """Todos los puntos con peregrinos asignados, con lo mismo que `tramo` más su ruta principal, km y salidas del ML."""
     return con.execute("""
+        WITH p AS (
+            SELECT tramo_id,
+                   jsonb_object_agg(sector, indice) AS indice,
+                   jsonb_object_agg(sector, jsonb_build_object(
+                       'indice', indice, 'prob_apertura', prob_apertura, 'cuota_huff', cuota_huff,
+                       'comp_efectiva_eb', comp_efectiva_eb, 'demanda_local_est', demanda_local_est,
+                       'factor_etapa', factor_etapa)) AS modelo_tramo
+            FROM puntuacion GROUP BY tramo_id
+        )
         SELECT t.tramo_id, t.lon, t.lat, t.lugar, t.peregrinos_anuales, t.flujo_asignado, t.ruta_principal,
                t.dist_fin_etapa_km, t.es_fin_etapa, t.completitud_osm,
                m.municipio_ine, m.nombre AS municipio, m.provincia,
@@ -318,15 +345,11 @@ def tramos_con_flujo(con: Connection) -> list[Fila]:
                    'alquiler_m2', pi.alquiler_m2, 'alquiler_p25', pi.alquiler_p25, 'alquiler_p75', pi.alquiler_p75,
                    'sustituto', pi.sustituto, 'relacion_local', pi.relacion_local, 'compra_m2', pi.compra_m2,
                    'compra_p25', pi.compra_p25, 'compra_p75', pi.compra_p75, 'contratos', pi.contratos) END AS precio_inmueble,
-               (SELECT jsonb_object_agg(p.sector, p.indice) FROM puntuacion p WHERE p.tramo_id = t.tramo_id) AS indice,
-               (SELECT jsonb_object_agg(p.sector, jsonb_build_object(
-                   'indice', p.indice, 'prob_apertura', p.prob_apertura, 'cuota_huff', p.cuota_huff,
-                   'comp_efectiva_eb', p.comp_efectiva_eb, 'demanda_local_est', p.demanda_local_est,
-                   'factor_etapa', p.factor_etapa))
-                FROM puntuacion p WHERE p.tramo_id = t.tramo_id) AS modelo_tramo
+               p.indice, p.modelo_tramo
         FROM tramo t LEFT JOIN municipio m USING (municipio_ine) LEFT JOIN precio_inmueble pi USING (municipio_ine)
              LEFT JOIN ruta r ON r.ruta_id = t.ruta_principal
              LEFT JOIN tramo_ruta tr ON tr.tramo_id = t.tramo_id AND tr.ruta_id = t.ruta_principal
+             LEFT JOIN p ON p.tramo_id = t.tramo_id
         WHERE t.flujo_asignado AND t.peregrinos_anuales > 0
         ORDER BY t.tramo_id""").fetchall()
 

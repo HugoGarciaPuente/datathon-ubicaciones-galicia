@@ -109,19 +109,51 @@ def _lognormal(z: np.ndarray, media: float, sigma: float) -> np.ndarray:
     return media * np.exp(sigma * z)
 
 
+def generar_muestras(n: int, semilla: int) -> tuple[np.ndarray, ...]:
+    """Genera las 8 normales correlacionadas de Monte Carlo una sola vez para reutilizarlas entre candidatos."""
+    rng = np.random.default_rng(semilla)
+    Z = rng.standard_normal((n, 6)) @ _CHOL.T
+    z_dem, z_cap, z_tick, z_cvar, z_alq, z_pers = (Z[:, i] for i in range(6))
+    z_loc = 0.35 * z_dem + math.sqrt(1 - 0.35**2) * rng.standard_normal(n)
+    z_ofi = 0.25 * z_alq + math.sqrt(1 - 0.25**2) * rng.standard_normal(n)
+    return z_dem, z_cap, z_tick, z_cvar, z_alq, z_pers, z_loc, z_ofi
+
+
 def _meses_recuperacion_vec(inversion: np.ndarray, res_mes: np.ndarray, meses_abiertos: tuple[bool, ...]) -> np.ndarray:
-    """Vectoriza `meses_hasta_recuperar` para N trayectorias. Devuelve -1 si no se recupera en HORIZONTE_MESES."""
+    """Vectoriza `meses_hasta_recuperar` en O(12·N) sin alojar matrices (N, 120). Devuelve -1 si supera HORIZONTE_MESES."""
     inicio = meses_abiertos.index(True)
-    # Ordenar los 12 meses empezando en el primer mes abierto
     orden = [(inicio + k) % 12 for k in range(12)]
     flujos = res_mes[:, orden]                                 # (N, 12)
-    ciclos = np.tile(flujos, (1, HORIZONTE_MESES // 12))       # (N, 120)
-    acum = np.cumsum(ciclos, axis=1) - inversion[:, None]      # (N, 120)
-    alcanza = acum >= 0.0
-    tiene = np.any(alcanza, axis=1)
-    primero = np.argmax(alcanza, axis=1) + 1
-    out = np.where(tiene, primero, -1)
-    out = np.where(inversion <= 0.0, 0, out)
+    cum12 = np.cumsum(flujos, axis=1)                          # (N, 12)
+    anual = cum12[:, 11]                                       # (N,)
+    pico12 = np.max(cum12, axis=1)                             # (N,)
+    max_anios = HORIZONTE_MESES // 12
+
+    n = len(inversion)
+    out = np.full(n, -1, dtype=np.int32)
+    cero = inversion <= 0.0
+    out[cero] = 0
+
+    en_anio0 = (~cero) & (pico12 >= inversion)
+    if np.any(en_anio0):
+        alcanza0 = cum12[en_anio0] >= inversion[en_anio0, None]
+        out[en_anio0] = np.argmax(alcanza0, axis=1) + 1
+
+    post = (~cero) & (~en_anio0) & (anual > 0.0)
+    if np.any(post):
+        inv_p = inversion[post]
+        anual_p = anual[post]
+        pico_p = pico12[post]
+        y = np.ceil((inv_p - pico_p) / anual_p).astype(np.int64)
+        # Ajuste defensivo por redondeo en coma flotante
+        y = np.where(y * anual_p + pico_p < inv_p, y + 1, y)
+        valido = (y >= 1) & (y < max_anios)
+        res_post = np.full(len(inv_p), -1, dtype=np.int32)
+        if np.any(valido):
+            yv = y[valido]
+            alcanza_y = (yv * anual_p[valido])[:, None] + cum12[post][valido] >= inv_p[valido, None]
+            res_post[valido] = (yv * 12 + np.argmax(alcanza_y, axis=1) + 1).astype(np.int32)
+        out[post] = res_post
     return out
 
 
@@ -172,11 +204,15 @@ def _prcc(X_cols: list[tuple[str, str, np.ndarray]], y: np.ndarray) -> tuple[Sen
     return tuple(out)
 
 
-def _percentil_meses(meses: np.ndarray, q: float) -> int | None:
-    """Percentil q de meses de recuperación tratando -1 (no recupera) como infinito."""
+def _percentiles_meses_triple(meses: np.ndarray) -> tuple[int | None, int | None, int | None]:
+    """Calcula P10, P50 y P90 de meses de recuperación ordenando una sola vez."""
     orden = np.sort(np.where(meses < 0, float("inf"), meses.astype(float)))
-    v = float(orden[min(len(orden) - 1, int(round(q * (len(orden) - 1))))])
-    return None if not math.isfinite(v) else int(round(v))
+    ultimo = len(orden) - 1
+    out: list[int | None] = []
+    for q in (0.10, 0.50, 0.90):
+        v = float(orden[min(ultimo, int(round(q * ultimo)))])
+        out.append(None if not math.isfinite(v) else int(round(v)))
+    return out[0], out[1], out[2]
 
 
 def simular_montecarlo(
@@ -185,14 +221,16 @@ def simular_montecarlo(
     n: int = 2500,
     semilla: int = 42,
     empleados_mes: tuple[float, ...] | None = None,
+    *,
+    solo_metricas: bool = False,
+    calcular_recuperacion: bool = True,
+    muestras: tuple[np.ndarray, ...] | None = None,
 ) -> ResultadoProbabilistico:
     """Ejecuta N trayectorias mensuales correlacionadas y devuelve distribución, riesgo y sensibilidad PRCC."""
-    rng = np.random.default_rng(semilla)
-    Z = rng.standard_normal((n, 6)) @ _CHOL.T
-    z_dem, z_cap, z_tick, z_cvar, z_alq, z_pers = (Z[:, i] for i in range(6))
-    # Ruido independiente para clientes locales y otros fijos
-    z_loc = 0.35 * z_dem + math.sqrt(1 - 0.35**2) * rng.standard_normal(n)
-    z_ofi = 0.25 * z_alq + math.sqrt(1 - 0.25**2) * rng.standard_normal(n)
+    if muestras is not None:
+        z_dem, z_cap, z_tick, z_cvar, z_alq, z_pers, z_loc, z_ofi = muestras
+    else:
+        z_dem, z_cap, z_tick, z_cvar, z_alq, z_pers, z_loc, z_ofi = generar_muestras(n, semilla)
 
     fijas = inc.claves_usuario
     # Cualquier parámetro editado por el usuario fija su valor (σ = 0)
@@ -254,16 +292,48 @@ def simular_montecarlo(
     fijos_mes = (alquiler + otros_fijos)[:, None]
     res_mes = ventas_mes - var_mes - pers_mes - fijos_mes
 
-    ventas_anual = ventas_mes.sum(axis=1)
     res_anual = res_mes.sum(axis=1)
-    meses_rec = _meses_recuperacion_vec(inversion, res_mes, s.meses_abiertos)
     colchon = _peor_racha_caja(res_mes)
+    col_p50, col_p95 = np.percentile(colchon, [50, 95])
 
-    p10, p25, p50, p75, p90 = np.percentile(res_anual, [10, 25, 50, 75, 90])
+    if calcular_recuperacion:
+        meses_rec = _meses_recuperacion_vec(inversion, res_mes, s.meses_abiertos)
+        prob_rec_5a = round(float(np.mean((meses_rec >= 0) & (meses_rec <= 60))), 3)
+        rec_p10, rec_p50, rec_p90 = _percentiles_meses_triple(meses_rec)
+    else:
+        prob_rec_5a = 0.0
+        rec_p10 = rec_p50 = rec_p90 = None
+
+    if solo_metricas:
+        p10, p25, p50, p75, p90 = np.percentile(res_anual, [10, 25, 50, 75, 90])
+        ceros12 = (0.0,) * 12
+        return ResultadoProbabilistico(
+            n_simulaciones=n,
+            probabilidad_rentable=round(float(np.mean(res_anual > 0.0)), 3),
+            probabilidad_recuperacion_5a=prob_rec_5a,
+            percentiles_resultado={"p10": float(p10), "p25": float(p25), "p50": float(p50), "p75": float(p75), "p90": float(p90)},
+            media_resultado=0.0,
+            desviacion_resultado=0.0,
+            cvar_5_resultado=0.0,
+            percentiles_ventas={"p10": 0.0, "p50": 0.0, "p90": 0.0},
+            percentiles_mes_p10=ceros12,
+            percentiles_mes_p50=ceros12,
+            percentiles_mes_p90=ceros12,
+            colchon_caja_p50=float(col_p50),
+            colchon_caja_p95=float(col_p95),
+            meses_recuperacion_p10=rec_p10,
+            meses_recuperacion_p50=rec_p50,
+            meses_recuperacion_p90=rec_p90,
+            sensibilidad_global=(),
+            variables_fijadas=tuple(sorted(fijas)),
+        )
+
+    ventas_anual = ventas_mes.sum(axis=1)
+    umbral_5, p10, p25, p50, p75, p90 = np.percentile(res_anual, [5, 10, 25, 50, 75, 90])
     vp10, vp50, vp90 = np.percentile(ventas_anual, [10, 50, 90])
-    umbral_5 = float(np.percentile(res_anual, 5))
     cola = res_anual[res_anual <= umbral_5]
-    cvar_5 = float(np.mean(cola)) if len(cola) else umbral_5
+    cvar_5 = float(np.mean(cola)) if len(cola) else float(umbral_5)
+    mes_p10, mes_p50, mes_p90 = np.percentile(res_mes, [10, 50, 90], axis=0)
 
     # PRCC sobre las fuentes de incertidumbre relevantes
     cols_prcc: list[tuple[str, str, np.ndarray]] = [
@@ -281,20 +351,20 @@ def simular_montecarlo(
     return ResultadoProbabilistico(
         n_simulaciones=n,
         probabilidad_rentable=round(float(np.mean(res_anual > 0.0)), 3),
-        probabilidad_recuperacion_5a=round(float(np.mean((meses_rec >= 0) & (meses_rec <= 60))), 3),
+        probabilidad_recuperacion_5a=prob_rec_5a,
         percentiles_resultado={"p10": float(p10), "p25": float(p25), "p50": float(p50), "p75": float(p75), "p90": float(p90)},
         media_resultado=float(np.mean(res_anual)),
         desviacion_resultado=float(np.std(res_anual)),
         cvar_5_resultado=cvar_5,
         percentiles_ventas={"p10": float(vp10), "p50": float(vp50), "p90": float(vp90)},
-        percentiles_mes_p10=tuple(float(x) for x in np.percentile(res_mes, 10, axis=0)),
-        percentiles_mes_p50=tuple(float(x) for x in np.percentile(res_mes, 50, axis=0)),
-        percentiles_mes_p90=tuple(float(x) for x in np.percentile(res_mes, 90, axis=0)),
-        colchon_caja_p50=float(np.percentile(colchon, 50)),
-        colchon_caja_p95=float(np.percentile(colchon, 95)),
-        meses_recuperacion_p10=_percentil_meses(meses_rec, 0.10),
-        meses_recuperacion_p50=_percentil_meses(meses_rec, 0.50),
-        meses_recuperacion_p90=_percentil_meses(meses_rec, 0.90),
+        percentiles_mes_p10=tuple(float(x) for x in mes_p10),
+        percentiles_mes_p50=tuple(float(x) for x in mes_p50),
+        percentiles_mes_p90=tuple(float(x) for x in mes_p90),
+        colchon_caja_p50=float(col_p50),
+        colchon_caja_p95=float(col_p95),
+        meses_recuperacion_p10=rec_p10,
+        meses_recuperacion_p50=rec_p50,
+        meses_recuperacion_p90=rec_p90,
         sensibilidad_global=_prcc(cols_prcc, res_anual),
         variables_fijadas=tuple(sorted(fijas)),
     )
