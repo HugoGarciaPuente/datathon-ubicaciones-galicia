@@ -67,7 +67,8 @@ No hay backend, base de datos, API, tests, CI, Docker ni control de dependencias
 ## 5. Qué sobra
 
 - El proyecto de gasolineras y cargadores (`src/`, `ejecutar.ps1`, `docs/gasolineras/`, salidas en `output/`): se
-  mueve a `legacy/`. `src/base.py` se reaprovecha en el pipeline.
+  mueve a `legacy/`. `src/base.py` se reaprovecha en el pipeline. *(Después, `legacy/`, `docs/gasolineras/` y el
+  `requirements.txt` de la versión 1 se quitaron del repositorio; siguen en el historial, hasta el commit `682e86b`.)*
 - La página monolítica con 1,1 MB de JSON incrustado: se sustituye por API + frontend.
 - Datos crudos de gasolineras en `data/raw/` (DGT, MITECO, electrolineras, movilidad, Natura 2000: ~1,6 GB) no los
   usa el Camino. Están fuera de git (`.gitignore`); no se borran.
