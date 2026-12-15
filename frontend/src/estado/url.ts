@@ -11,7 +11,7 @@ export const CAPAS = ["demanda", "competencia", "saturacion", "indice"] as const
 export type Capa = (typeof CAPAS)[number];
 
 /** Supuestos que dependen del punto: no se llevan de un punto a otro (igual que en la API). */
-export const SUPUESTOS_DEL_PUNTO = ["peregrinos_anuales", "captura_pct"];
+export const SUPUESTOS_DEL_PUNTO = ["peregrinos_anuales", "captura_pct", "precio_alquiler_m2", "precio_compra_m2"];
 
 /** Los cambios del usuario (`s.*` y `e.*`) que valen para cualquier punto, para llevarlos a otra pantalla. */
 export function cambiosComunes(p: URLSearchParams): URLSearchParams {

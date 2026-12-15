@@ -1,0 +1,156 @@
+{
+  "fuente": [
+    {
+      "operation": {
+        "id": "130",
+        "name": "Estadística Estructural de Empresas: Sector Servicios"
+      },
+      "table": {
+        "id": "36179",
+        "name": "Principales magnitudes según actividad principal (CNAE-2009 a 1, 2, 3 y 4 dígitos)",
+        "url": "https://www.ine.es/jaxiT3/Tabla.htm?t=36179"
+      },
+      "applied_filters": [
+        "88:9627",
+        "88:9628",
+        "88:310487",
+        "88:9632",
+        "88:310486",
+        "88:284422",
+        "92:9817",
+        "387:17585",
+        "387:17586"
+      ]
+    },
+    {
+      "operation": {
+        "id": "130",
+        "name": "Estadística Estructural de Empresas: Sector Servicios"
+      },
+      "table": {
+        "id": "36187",
+        "name": "Desglose de los gastos en servicios exteriores según actividad principal (CNAE-2009 a 1 y 2 dígitos)",
+        "url": "https://www.ine.es/jaxiT3/Tabla.htm?t=36187"
+      },
+      "applied_filters": [
+        "88:9644",
+        "88:9664",
+        "88:9682",
+        "88:9665",
+        "88:310877",
+        "88:9684",
+        "88:9685",
+        "88:9667",
+        "88:22315",
+        "387:17585",
+        "387:17586"
+      ]
+    },
+    {
+      "operation": {
+        "id": "256",
+        "name": "Estadística Estructural de Empresas: Sector Comercio"
+      },
+      "table": {
+        "id": "36194",
+        "name": "Principales magnitudes según actividad principal (CNAE-2009 a 1, 2, 3 y 4 dígitos)",
+        "url": "https://www.ine.es/jaxiT3/Tabla.htm?t=36194"
+      },
+      "applied_filters": [
+        "88:9627",
+        "88:9628",
+        "88:310487",
+        "88:9632",
+        "88:310486",
+        "88:284422",
+        "92:9817",
+        "387:17579"
+      ]
+    },
+    {
+      "operation": {
+        "id": "256",
+        "name": "Estadística Estructural de Empresas: Sector Comercio"
+      },
+      "table": {
+        "id": "36202",
+        "name": "Desglose de los gastos en servicios exteriores según actividad principal (CNAE-2009 a 1 y 2 dígitos)",
+        "url": "https://www.ine.es/jaxiT3/Tabla.htm?t=36202"
+      },
+      "applied_filters": [
+        "88:9644",
+        "88:9664",
+        "88:9682",
+        "88:9665",
+        "88:310877",
+        "88:9684",
+        "88:9685",
+        "88:9667",
+        "88:22315",
+        "387:17579"
+      ]
+    }
+  ],
+  "consultado": "2026-12-15",
+  "via": "Conector MCP del INE (API JSON wstempus)",
+  "nota": "Total nacional, año 2024 (dato definitivo). Importes en miles de euros. 'Total de compras de bienes y servicios' incluye los servicios exteriores; consumos = compras - servicios exteriores.",
+  "magnitudes": {
+    "55": {
+      "actividad": "Servicios de alojamiento",
+      "empresas": 33348,
+      "cifra_negocios_keur": 41467328,
+      "compras_bienes_servicios_keur": 19955883,
+      "gastos_personal_keur": 12128446,
+      "excedente_bruto_explotacion_keur": 10231208,
+      "inversion_activos_materiales_keur": 3719898,
+      "personal_ocupado": 393424,
+      "servicios_exteriores_keur": 13467581,
+      "arrendamientos_keur": 3232471,
+      "reparaciones_keur": 1603545,
+      "profesionales_keur": 2370193,
+      "seguros_keur": 198532,
+      "bancarios_keur": 265950,
+      "publicidad_keur": 771975,
+      "suministros_keur": 1659690,
+      "otros_servicios_keur": 3315858
+    },
+    "56": {
+      "actividad": "Servicios de comidas y bebidas",
+      "empresas": 263975,
+      "cifra_negocios_keur": 75973106,
+      "compras_bienes_servicios_keur": 44844115,
+      "gastos_personal_keur": 24358985,
+      "excedente_bruto_explotacion_keur": 7798252,
+      "inversion_activos_materiales_keur": 1673437,
+      "personal_ocupado": 1354713,
+      "servicios_exteriores_keur": 13021959,
+      "arrendamientos_keur": 4854936,
+      "reparaciones_keur": 898373,
+      "profesionales_keur": 1565674,
+      "seguros_keur": 258281,
+      "bancarios_keur": 268293,
+      "publicidad_keur": 644305,
+      "suministros_keur": 1882398,
+      "otros_servicios_keur": 2475394
+    },
+    "47": {
+      "actividad": "Comercio al por menor, excepto de vehículos de motor y motocicletas",
+      "empresas": 417518,
+      "cifra_negocios_keur": 327353956,
+      "compras_bienes_servicios_keur": 266828381,
+      "gastos_personal_keur": 40280816,
+      "excedente_bruto_explotacion_keur": 24210080,
+      "inversion_activos_materiales_keur": 7125057,
+      "personal_ocupado": 1767412,
+      "servicios_exteriores_keur": 33120184,
+      "arrendamientos_keur": 10212795,
+      "reparaciones_keur": 2299061,
+      "profesionales_keur": 4541671,
+      "seguros_keur": 599525,
+      "bancarios_keur": 920012,
+      "publicidad_keur": 2349270,
+      "suministros_keur": 3019913,
+      "otros_servicios_keur": 6440512
+    }
+  }
+}

@@ -11,7 +11,7 @@ Dominio puro: recibe el contexto ya leído de la base de datos.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 
 from app.dominio.viabilidad import DIAS_MES, Sector, Supuestos
@@ -19,7 +19,25 @@ from app.i18n import cifra, pct, t
 
 Origen = Literal["oficial", "modelo", "supuesto", "usuario"]
 # Supuestos que dependen del punto: no se copian de un punto a otro (comparador, cambio de punto)
-SUPUESTOS_DEL_PUNTO = frozenset({"peregrinos_anuales", "captura_pct"})
+SUPUESTOS_DEL_PUNTO = frozenset({"peregrinos_anuales", "captura_pct", "precio_alquiler_m2", "precio_compra_m2"})
+# Superficie de un albergue por plaza: dormitorios, baños, cocina y zonas comunes
+M2_POR_PLAZA = 8
+ALQUILER, COMPRA = 0, 1   # valores de «local_en_propiedad»
+
+
+@dataclass(frozen=True)
+class Inmueble:
+    """Precio del inmueble en el municipio del punto (tabla precio_inmueble, ver pipeline/camino_etl/costes.py)."""
+
+    municipio: str
+    alquiler_m2: float          # €/m²/mes de vivienda en contrato nuevo, con P25 y P75
+    alquiler_p25: float
+    alquiler_p75: float
+    sustituto: bool             # sin contratos suficientes: mediana de su provincia y tamaño
+    relacion_local: float       # valor catastral del m² de local / el de vivienda colectiva, mismo municipio
+    compra_m2: float            # €/m² de vivienda libre, con P25 y P75
+    compra_p25: float
+    compra_p75: float
 
 
 @dataclass(frozen=True)
@@ -33,6 +51,9 @@ class Contexto:
     coste_laboral_mes: float                    # INE ETCL del sector, media de cuatro trimestres
     competidores_300m: int                      # negocios del mismo sector a ≤ 300 m
     plazas_albergue_1km: int = 0
+    inmueble: Inmueble | None = None
+    # INE EEE 2024 de la actividad (CNAE a 2 dígitos): consumos_pct, arrendamientos_pct, serv_ext_sin_alquiler_pct
+    gastos_sector: dict[str, float] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -66,6 +87,7 @@ class Defectos:
     otros_fijos: float
     inversion: float
     meses_abiertos: tuple[bool, ...]
+    superficie: float = 0.0         # m² (el albergue va por plazas)
     captura_sector: float = 0.0     # parte de los peregrinos que pasan que compra en algún negocio del sector
     locales_dia: float = 0.0
     plazas: int = 0
@@ -81,14 +103,14 @@ DEFECTOS: dict[Sector, Defectos] = {
         meses_abiertos=MARZO_OCTUBRE, plazas=30),
     Sector.BAR: Defectos(
         ticket=6, ticket_refs=("ref-gasto-usc",), coste_variable=0.32, empleados=2, alquiler=900, otros_fijos=500,
-        inversion=60_000, meses_abiertos=TODO_EL_ANIO, captura_sector=0.25, locales_dia=30),
+        inversion=60_000, superficie=80, meses_abiertos=TODO_EL_ANIO, captura_sector=0.25, locales_dia=30),
     Sector.RESTAURANTE: Defectos(
         ticket=15, ticket_refs=("ref-gasto-usc",),
-        coste_variable=0.35, empleados=3, alquiler=1200, otros_fijos=700, inversion=120_000,
+        coste_variable=0.35, empleados=3, alquiler=1200, otros_fijos=700, inversion=120_000, superficie=150,
         meses_abiertos=TODO_EL_ANIO, captura_sector=0.12, locales_dia=15),
     Sector.TIENDA: Defectos(
         ticket=9, ticket_refs=("ref-gasto-usc",),
-        coste_variable=0.72, empleados=1.5, alquiler=700, otros_fijos=400, inversion=50_000,
+        coste_variable=0.72, empleados=1.5, alquiler=700, otros_fijos=400, inversion=50_000, superficie=60,
         meses_abiertos=TODO_EL_ANIO, captura_sector=0.12, locales_dia=40),
 }
 
@@ -96,6 +118,53 @@ DEFECTOS: dict[Sector, Defectos] = {
 CNAE_REFERENCIA = {Sector.ALBERGUE: "5520", Sector.BAR: "5630", Sector.RESTAURANTE: "5610", Sector.TIENDA: None}
 SERIE_ETCL = {Sector.ALBERGUE: "coste_laboral_etcl629", Sector.BAR: "coste_laboral_etcl622",
               Sector.RESTAURANTE: "coste_laboral_etcl622", Sector.TIENDA: "coste_laboral_etcl671"}
+# Actividad a 2 dígitos con desglose de gastos en la EEE (servicios exteriores, arrendamientos)
+CNAE_GASTOS = {Sector.ALBERGUE: "55", Sector.BAR: "56", Sector.RESTAURANTE: "56", Sector.TIENDA: "47"}
+
+
+def _e(x: float, dec: int = 2) -> str:
+    return cifra(round(x, dec))
+
+
+def _supuestos_local(ctx: Contexto, d: Defectos) -> list[Supuesto]:
+    """Superficie, alquiler y compra del local con el precio del municipio; sin él, el alquiler fijo de antes."""
+    s, im = ctx.sector, ctx.inmueble
+    if im is None:
+        return [Supuesto("alquiler_mes", t("sup.alquiler_mes"), d.alquiler, "€/mes", "supuesto", "supuesto",
+                         minimo=0, maximo=50_000)]
+    albergue = s is Sector.ALBERGUE
+    sup_m2 = M2_POR_PLAZA * d.plazas if albergue else d.superficie
+    rel = 1.0 if albergue else im.relacion_local
+    alq, compra = im.alquiler_m2 * rel, im.compra_m2 * rel
+    datos = {"municipio": im.municipio, "base": _e(im.alquiler_m2), "rel": _e(rel), "p25": _e(im.alquiler_p25 * rel),
+             "p75": _e(im.alquiler_p75 * rel), "c25": cifra(round(im.compra_p25 * rel, -1)),
+             "c75": cifra(round(im.compra_p75 * rel, -1))}
+    sustituto = t("sup.inmueble.sustituto", municipio=im.municipio) if im.sustituto else ""
+    nota_alq = " ".join(x for x in (t(f"sup.precio_alquiler_m2.nota.{'vivienda' if albergue else 'local'}", **datos),
+                                    sustituto) if x)
+    nota_compra = " ".join(x for x in (t(f"sup.precio_compra_m2.nota.{'vivienda' if albergue else 'local'}", **datos),
+                                       sustituto) if x)
+    g = ctx.gastos_sector
+    nota_mes = t("sup.alquiler_mes.nota")
+    if "arrendamientos_pct" in g:
+        nota_mes += " " + t("sup.alquiler_mes.nota.ine", ambito=t(f"gasto.ambito.{CNAE_GASTOS[s]}"),
+                            pct=pct(g["arrendamientos_pct"], 1))
+    return [
+        Supuesto("superficie_m2", t("sup.superficie_m2"), sup_m2, "m²", "supuesto", "supuesto",
+                 t("sup.superficie_m2.nota.albergue" if albergue else "sup.superficie_m2.nota", m2=M2_POR_PLAZA),
+                 minimo=5, maximo=10_000),
+        Supuesto("local_en_propiedad", t("sup.local_en_propiedad"), ALQUILER, "régimen", "supuesto", "supuesto",
+                 t("sup.local_en_propiedad.nota"), minimo=0, maximo=1),
+        Supuesto("precio_alquiler_m2", t("sup.precio_alquiler_m2"), round(alq, 2), "€/m²/mes", "modelo",
+                 "mivau-serpavi", nota_alq, minimo=0, maximo=200, referencias=("xunta-fianzas", "catastro-estadistica")),
+        Supuesto("alquiler_mes", t("sup.alquiler_mes"), round(sup_m2 * alq, -1), "€/mes", "modelo", "mivau-serpavi",
+                 nota_mes, minimo=0, maximo=50_000, referencias=("ine-eee",)),
+        Supuesto("precio_compra_m2", t("sup.precio_compra_m2"), round(compra, -1), "€/m²", "modelo",
+                 "mivau-valor-tasado", nota_compra, minimo=0, maximo=20_000,
+                 referencias=("mivau-serpavi", "catastro-estadistica")),
+        Supuesto("compra_local", t("sup.compra_local"), 0, "€", "modelo", "mivau-valor-tasado",
+                 t("sup.compra_local.nota.alquiler"), editable=False),
+    ]
 
 
 def captura_repartida(captura_sector: float, competidores: int) -> float:
@@ -106,6 +175,20 @@ def captura_repartida(captura_sector: float, competidores: int) -> float:
 def por_defecto(ctx: Contexto) -> list[Supuesto]:
     d = DEFECTOS[ctx.sector]
     s = ctx.sector
+    g = ctx.gastos_sector
+    ambito = t(f"gasto.ambito.{CNAE_GASTOS[s]}")
+    if "consumos_pct" in g:
+        # media nacional de la actividad: compras de mercancía y materias primas (sin servicios exteriores) / ventas
+        coste_variable = Supuesto("coste_variable_pct", t("sup.coste_variable_pct"), round(g["consumos_pct"], 2),
+                                  "proporción de las ventas", "modelo", "ine-eee",
+                                  t("sup.coste_variable_pct.nota.ine", ambito=ambito), minimo=0, maximo=1)
+    else:
+        coste_variable = Supuesto("coste_variable_pct", t("sup.coste_variable_pct"), d.coste_variable,
+                                  "proporción de las ventas", "supuesto", "supuesto", t("sup.coste_variable_pct.nota"),
+                                  minimo=0, maximo=1)
+    nota_fijos = t("sup.otros_fijos_mes.nota")
+    if "serv_ext_sin_alquiler_pct" in g:
+        nota_fijos += " " + t("sup.otros_fijos_mes.nota.ine", ambito=ambito, pct=pct(g["serv_ext_sin_alquiler_pct"], 0))
     out = [
         Supuesto("peregrinos_anuales", t("sup.peregrinos_anuales"), round(ctx.peregrinos_anuales), "peregrinos",
                  "modelo", "modelo-flujo", t("sup.peregrinos_anuales.nota"), minimo=0, maximo=2_000_000),
@@ -137,15 +220,13 @@ def por_defecto(ctx: Contexto) -> list[Supuesto]:
                  referencias=d.ticket_refs),
         Supuesto("meses_abiertos", t("sup.meses_abiertos"), list(d.meses_abiertos), "mes", "supuesto", "supuesto",
                  t("sup.meses_abiertos.nota.albergue") if s is Sector.ALBERGUE else ""),
-        Supuesto("coste_variable_pct", t("sup.coste_variable_pct"), d.coste_variable, "proporción de las ventas",
-                 "supuesto", "supuesto", t("sup.coste_variable_pct.nota"), minimo=0, maximo=1),
+        coste_variable,
         Supuesto("empleados", t("sup.empleados"), d.empleados, "personas", "supuesto", "supuesto", minimo=0, maximo=50),
         Supuesto("coste_empleado_mes", t("sup.coste_empleado_mes"), round(ctx.coste_laboral_mes), "€/mes", "oficial",
                  "ine-etcl", t("sup.coste_empleado_mes.nota"), minimo=0, maximo=20_000),
-        Supuesto("alquiler_mes", t("sup.alquiler_mes"), d.alquiler, "€/mes", "supuesto", "supuesto", minimo=0,
-                 maximo=50_000),
+        *_supuestos_local(ctx, d),
         Supuesto("otros_fijos_mes", t("sup.otros_fijos_mes"), d.otros_fijos, "€/mes", "supuesto", "supuesto",
-                 t("sup.otros_fijos_mes.nota"), minimo=0, maximo=50_000),
+                 nota_fijos, minimo=0, maximo=50_000, referencias=("ine-eee",) if g else ()),
         Supuesto("inversion_inicial", t("sup.inversion_inicial"), d.inversion, "€", "supuesto", "supuesto",
                  t("sup.inversion_inicial.nota"), minimo=0, maximo=10_000_000),
     ]
@@ -161,6 +242,8 @@ def resolver(ctx: Contexto, cambios: dict[str, Any]) -> tuple[Supuestos, list[Su
     for k in cambios:
         if k not in base:
             raise ValueError(t("err.supuesto_desconocido", clave=k))
+        if k == "compra_local":
+            raise ValueError(t("err.calculado", etiqueta=base[k].etiqueta))
         if not base[k].editable:
             raise ValueError(t("err.dato_oficial", etiqueta=base[k].etiqueta))
     finales = []
@@ -176,7 +259,7 @@ def resolver(ctx: Contexto, cambios: dict[str, Any]) -> tuple[Supuestos, list[Su
                     raise ValueError(t("err.entre", etiqueta=x.etiqueta, min=cifra(x.minimo), max=cifra(x.maximo))
                                      if x.maximo is not None else t("err.minimo", etiqueta=x.etiqueta,
                                                                     min=cifra(x.minimo)))
-            if clave == "plazas" and v != int(v):
+            if clave in ("plazas", "local_en_propiedad") and v != int(v):
                 raise ValueError(t("err.entero", etiqueta=x.etiqueta))
             if clave == "meses_abiertos" and (len(v) != 12 or not all(isinstance(b, bool) for b in v)):
                 raise ValueError(t("err.meses_12", etiqueta=x.etiqueta))
@@ -184,7 +267,9 @@ def resolver(ctx: Contexto, cambios: dict[str, Any]) -> tuple[Supuestos, list[Su
                                     x.minimo, x.maximo, x.referencias))
         else:
             finales.append(x)
+    finales = _local_derivado(ctx, cambios, finales)
     v = {x.clave: x.valor for x in finales}
+    inversion = float(v["inversion_inicial"]) + float(v.get("compra_local", 0))
     sup = Supuestos(
         sector=ctx.sector,
         peregrinos_anuales=float(v["peregrinos_anuales"]),
@@ -196,7 +281,7 @@ def resolver(ctx: Contexto, cambios: dict[str, Any]) -> tuple[Supuestos, list[Su
         coste_empleado_mes=float(v["coste_empleado_mes"]),
         alquiler_mes=float(v["alquiler_mes"]),
         otros_fijos_mes=float(v["otros_fijos_mes"]),
-        inversion_inicial=float(v["inversion_inicial"]),
+        inversion_inicial=inversion,
         captura_pct=float(v.get("captura_pct", 0.0)),
         clientes_locales_dia=float(v.get("clientes_locales_dia", 0.0)),
         plazas=int(v.get("plazas", 0)),
@@ -204,6 +289,26 @@ def resolver(ctx: Contexto, cambios: dict[str, Any]) -> tuple[Supuestos, list[Su
         factor_ocupacion=float(v.get("factor_ocupacion", 1.0)),
     )
     return sup, finales
+
+
+def _local_derivado(ctx: Contexto, cambios: dict[str, Any], finales: list[Supuesto]) -> list[Supuesto]:
+    """Recalcula lo que sale de otros supuestos: superficie del albergue (por plazas), alquiler y compra del local."""
+    if ctx.inmueble is None:
+        return finales
+    v = {x.clave: x.valor for x in finales}
+    nuevos: dict[str, dict[str, Any]] = {}
+    superficie = float(v["superficie_m2"])
+    if ctx.sector is Sector.ALBERGUE and "superficie_m2" not in cambios:
+        superficie = M2_POR_PLAZA * int(v["plazas"])
+        nuevos["superficie_m2"] = {"valor": superficie}
+    compra = int(v["local_en_propiedad"]) == COMPRA
+    if compra:
+        nuevos["alquiler_mes"] = {"valor": 0, "nota": t("sup.alquiler_mes.nota.compra"), "editable": False}
+        nuevos["compra_local"] = {"valor": round(superficie * float(v["precio_compra_m2"]), -2),
+                                  "nota": t("sup.compra_local.nota.compra")}
+    elif "alquiler_mes" not in cambios:
+        nuevos["alquiler_mes"] = {"valor": round(superficie * float(v["precio_alquiler_m2"]), -1)}
+    return [replace(x, **nuevos[x.clave]) if x.clave in nuevos else x for x in finales]
 
 
 def reparto_desde_conteos(conteos: list[float]) -> tuple[float, ...]:

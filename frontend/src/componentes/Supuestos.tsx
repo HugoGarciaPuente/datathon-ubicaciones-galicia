@@ -70,6 +70,21 @@ function CampoNumero({ s, alCambiar }: FilaProps) {
   );
 }
 
+// Alquilar (0) o comprar (1) el local: dos botones en lugar de un número
+function CampoRegimen({ s, alCambiar }: FilaProps) {
+  const tx = useT().supuestos;
+  const valor = s.valor as number;
+  return (
+    <div className="meses regimen" role="group" aria-label={tx.regimen}>
+      {[tx.alquilar, tx.comprar].map((etq, i) => (
+        <button key={etq} type="button" aria-pressed={valor === i} onClick={() => valor !== i && alCambiar(s.clave, i)}>
+          {etq}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function CampoMeses({ s, alCambiar }: FilaProps) {
   const valor = s.valor as boolean[];
   const t = useT();
@@ -91,6 +106,7 @@ export function TablaSupuestos({ supuestos, alCambiar }: { supuestos: Supuesto[]
     <ul className="supuestos">
       {supuestos.map((s) => {
         const meses = s.clave === "meses_abiertos";
+        const regimen = s.clave === "local_en_propiedad";
         const editable = s.editable && !Array.isArray(s.valor);
         return (
           <li key={s.clave} className={s.origen === "usuario" ? "es-usuario" : undefined}>
@@ -100,6 +116,7 @@ export function TablaSupuestos({ supuestos, alCambiar }: { supuestos: Supuesto[]
             </div>
             <div className="sup-valor">
               {meses ? <CampoMeses s={s} alCambiar={alCambiar} />
+                : regimen ? <CampoRegimen s={s} alCambiar={alCambiar} />
                 : editable ? <CampoNumero s={s} alCambiar={alCambiar} />
                 : <span className="sup-fijo">{mostrarValor(s)}</span>}
               {s.origen === "usuario" && (

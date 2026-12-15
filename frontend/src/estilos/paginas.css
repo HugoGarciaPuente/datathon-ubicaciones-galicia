@@ -128,6 +128,7 @@
 .campo-error { color: var(--oxido); font-size: var(--t-0); font-weight: 600; width: 100%; }
 .meses { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; width: 100%; }
 .meses button { min-height: 36px; border: 1px solid var(--linea-fuerte); background: var(--superficie); border-radius: var(--r-1); cursor: pointer; font-size: var(--t-0); color: var(--tinta-2); }
+.regimen { grid-template-columns: repeat(2, 1fr); }
 .meses button[aria-pressed="true"] { background: var(--invertido); border-color: var(--invertido); color: var(--sobre-invertido); }
 .tabla-esc th[scope="row"] { font-size: var(--t-1); color: var(--tinta); font-weight: 500; }
 .tabla-esc .fila-total, .tabla-comparar .fila-total { font-weight: 700; }

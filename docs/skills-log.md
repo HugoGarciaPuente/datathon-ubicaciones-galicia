@@ -17,6 +17,7 @@ salvo que se indique).
 | 2026-12-14 | Idiomas (es/gl/en) | búsquedas de internacionalización | **`daymade/claude-code-skills@i18n-expert`** (2,9K inst.). Revisada: guía de configuración y auditoría de claves, sin scripts | — |
 | 2026-12-14 | Modo oscuro | búsquedas de paletas de color | **`jezweb/claude-skills@color-palette`** (3,8K inst.). Revisada: guía de escalas, tokens semánticos y contraste, sin scripts | — |
 | 2026-12-14 | Accesibilidad | `web accessibility wcag` | **`addyosmani/web-quality-skills@accessibility`** (81,1K inst., Addy Osmani). Revisada: guía WCAG 2.2, sin scripts | `bkjain655/…` (14), `vaquarkhan/…` (8), `mindrally/skills@accessibility-a11y` (2,9K; autor sin reputación contrastada). Ya disponible: `web-design-guidelines` (979K) |
+| 2026-12-15 | Precios de inmuebles y costes | `real estate prices`, `open data statistics` | — (nada con ≥ 1K inst. ni fuente reconocida; se sigue con `python-testing-patterns`, `postgresql-table-design`, `anthropic-skills:xlsx` y `anthropic-skills:pdf`) | `kaneliu120/opendata-best-mcp@opendata-best` (1), `scrape-badger/agent-skills@scrapebadger` (1), `hologrow/…@apify-ecommerce` (1) |
 
 ## Skills propias usadas por fase
 

@@ -73,6 +73,14 @@ def generar(a: dict[str, Any], fuentes: list[dict[str, Any]]) -> bytes:
             ws.cell(fila, 2).fill = AMARILLO
         ref[k] = f"'{hoja_sup}'!$B${fila}"
         fila += 1
+    if "compra_local" in ref:
+        # el alquiler y la compra del local siguen a la superficie, los precios por m² y el régimen
+        celda = {k: ref[k].split("!")[1] for k in ref}
+        regimen, superficie = celda["local_en_propiedad"], celda["superficie_m2"]
+        alquiler = sup["alquiler_mes"]
+        base = alquiler["valor"] if alquiler["origen"] == "usuario" else f"ROUND({superficie}*{celda['precio_alquiler_m2']},-1)"
+        ws[celda["alquiler_mes"].replace("$", "")] = f"=IF({regimen}=1,0,{base})"
+        ws[celda["compra_local"].replace("$", "")] = f"=IF({regimen}=1,ROUND({superficie}*{celda['precio_compra_m2']},-2),0)"
     for col, ancho in zip("ABCDEF", (38, 14, 22, 24, 22, 70), strict=True):
         ws.column_dimensions[col].width = ancho
     ws.freeze_panes = "A6"
@@ -121,6 +129,7 @@ def generar(a: dict[str, Any], fuentes: list[dict[str, Any]]) -> bytes:
         an[f"{col}{tot}"] = f"=SUM({col}5:{col}16)"
         an[f"{col}{tot}"].font = NEGRITA
         an[f"{col}{tot}"].number_format = NUM if col in (c_["pasan"], u) else EUR
+    inversion = ref["inversion_inicial"] + (f"+{ref['compra_local']}" if "compra_local" in ref else "")
     re = c_["resultado"]
     v = c_["ventas"]
     pe = c_["personal"]
@@ -133,7 +142,7 @@ def generar(a: dict[str, Any], fuentes: list[dict[str, Any]]) -> bytes:
          f"=IF({ref['ticket_medio']}*(1-{ref['coste_variable_pct']})*B20>0,({pe}{tot}+{fi}{tot})/"
          f"({ref['ticket_medio']}*(1-{ref['coste_variable_pct']})*B20),0)", "#,##0.0"),
         (t("xlsx.recuperar"),
-         f'=IF({re}{tot}>0,{ref["inversion_inicial"]}/({re}{tot}/12),"{t("xlsx.no_recupera")}")', "#,##0"),
+         f'=IF({re}{tot}>0,({inversion})/({re}{tot}/12),"{t("xlsx.no_recupera")}")', "#,##0"),
     ]
     for i, (etq, f, fmt) in enumerate(filas):
         an.cell(19 + i, 1, etq).font = NEGRO

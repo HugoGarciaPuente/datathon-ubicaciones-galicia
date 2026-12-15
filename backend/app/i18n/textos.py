@@ -167,15 +167,104 @@ TEXTOS: dict[str, T] = {
               "trimestres. Inclúe contratos a tempo parcial.",
         "en": "Average labour cost for the sector in Spain (wages and social security), mean of the last four "
               "quarters. Includes part-time contracts."},
-    "sup.alquiler_mes": {"es": "Alquiler", "gl": "Aluguer", "en": "Rent"},
     "sup.otros_fijos_mes": {"es": "Otros costes fijos", "gl": "Outros custos fixos", "en": "Other fixed costs"},
     "sup.otros_fijos_mes.nota": {"es": "Suministros, seguros, gestoría, licencias, mantenimiento.",
                                  "gl": "Subministracións, seguros, xestoría, licenzas, mantemento.",
                                  "en": "Utilities, insurance, accountant, licences, maintenance."},
     "sup.inversion_inicial": {"es": "Inversión inicial", "gl": "Investimento inicial", "en": "Initial investment"},
-    "sup.inversion_inicial.nota": {"es": "Obra, equipamiento, licencias y fondo de maniobra.",
-                                   "gl": "Obra, equipamento, licenzas e fondo de manobra.",
-                                   "en": "Building work, equipment, licences and working capital."},
+    "sup.inversion_inicial.nota": {"es": "Obra, equipamiento, licencias y fondo de maniobra (sin la compra del local).",
+                                   "gl": "Obra, equipamento, licenzas e fondo de manobra (sen a compra do local).",
+                                   "en": "Building work, equipment, licences and working capital (not buying the premises)."},
+    "sup.coste_variable_pct.nota.ine": {
+        "es": "Media en España (INE, 2024): compras de mercancía y materias primas sobre las ventas, {ambito}.",
+        "gl": "Media en España (INE, 2024): compras de mercadoría e materias primas sobre as vendas, {ambito}.",
+        "en": "Average in Spain (INE, 2024): purchases of stock and raw materials over sales, {ambito}."},
+    "sup.otros_fijos_mes.nota.ine": {
+        "es": "Como referencia, {ambito} estos gastos suponen de media el {pct} de las ventas (INE, 2024).",
+        "gl": "Como referencia, {ambito} estes gastos supoñen de media o {pct} das vendas (INE, 2024).",
+        "en": "For reference, {ambito} these costs average {pct} of sales (INE, 2024)."},
+    "gasto.ambito.55": {"es": "en los alojamientos turísticos", "gl": "nos aloxamentos turísticos",
+                        "en": "in tourist accommodation"},
+    "gasto.ambito.56": {"es": "en bares y restaurantes", "gl": "en bares e restaurantes", "en": "in bars and restaurants"},
+    "gasto.ambito.47": {"es": "en el comercio minorista", "gl": "no comercio miñorista", "en": "in retail"},
+    "sup.superficie_m2": {"es": "Superficie del local", "gl": "Superficie do local", "en": "Floor area"},
+    "sup.superficie_m2.nota": {"es": "Superficie habitual de un local así: pon la del local que estés mirando.",
+                               "gl": "Superficie habitual dun local así: pon a do local que esteas a mirar.",
+                               "en": "A typical size for this kind of premises: enter the one you are looking at."},
+    "sup.superficie_m2.nota.albergue": {
+        "es": "{m2} m² por plaza: dormitorios, baños, cocina y zonas comunes. Cambia con las plazas.",
+        "gl": "{m2} m² por praza: dormitorios, baños, cociña e zonas comúns. Cambia coas prazas.",
+        "en": "{m2} m² per bed: dormitories, bathrooms, kitchen and common areas. Follows the number of beds."},
+    "sup.local_en_propiedad": {"es": "Local en alquiler o comprado", "gl": "Local alugado ou mercado",
+                               "en": "Premises rented or bought"},
+    "regimen.0": {"es": "Alquiler", "gl": "Aluguer", "en": "Rent"},
+    "regimen.1": {"es": "Compra", "gl": "Compra", "en": "Buy"},
+    "sup.local_en_propiedad.nota": {
+        "es": "Si lo compras, no pagas alquiler y el precio de compra se suma a la inversión inicial.",
+        "gl": "Se o mercas, non pagas aluguer e o prezo de compra súmase ao investimento inicial.",
+        "en": "If you buy, there is no rent and the purchase price is added to the initial investment."},
+    "sup.precio_alquiler_m2": {"es": "Alquiler por m²", "gl": "Aluguer por m²", "en": "Rent per m²"},
+    "sup.precio_alquiler_m2.nota.local": {
+        "es": "{municipio}: {base} €/m² al mes por una vivienda con contrato nuevo (SERPAVI 2024 ajustado con las "
+              "fianzas de la Xunta), por {rel} porque un local vale más o menos que un piso del mismo municipio "
+              "(Catastro). Según el inmueble, de {p25} a {p75} €/m².",
+        "gl": "{municipio}: {base} €/m² ao mes por unha vivenda con contrato novo (SERPAVI 2024 axustado coas "
+              "fianzas da Xunta), por {rel} porque un local vale máis ou menos ca un piso do mesmo concello "
+              "(Catastro). Segundo o inmoble, de {p25} a {p75} €/m².",
+        "en": "{municipio}: €{base}/m² a month for a home on a new lease (SERPAVI 2024 adjusted with Xunta deposit "
+              "records), times {rel} because premises are worth more or less than a flat in the same municipality "
+              "(Cadastre). Depending on the property, €{p25} to €{p75}/m²."},
+    "sup.precio_alquiler_m2.nota.vivienda": {
+        "es": "{municipio}: alquiler de vivienda con contrato nuevo (SERPAVI 2024 ajustado con las fianzas de la "
+              "Xunta). Según el inmueble, de {p25} a {p75} €/m². Un contrato para uso turístico suele costar más.",
+        "gl": "{municipio}: aluguer de vivenda con contrato novo (SERPAVI 2024 axustado coas fianzas da Xunta). "
+              "Segundo o inmoble, de {p25} a {p75} €/m². Un contrato para uso turístico adoita custar máis.",
+        "en": "{municipio}: residential rent on a new lease (SERPAVI 2024 adjusted with Xunta deposit records). "
+              "Depending on the property, €{p25} to €{p75}/m². A lease for tourist use usually costs more."},
+    "sup.inmueble.sustituto": {
+        "es": "{municipio} tiene muy pocos contratos: es la mediana de los municipios de su provincia y tamaño.",
+        "gl": "{municipio} ten moi poucos contratos: é a mediana dos concellos da súa provincia e tamaño.",
+        "en": "{municipio} has very few leases: this is the median of municipalities of its province and size."},
+    "sup.alquiler_mes": {"es": "Alquiler", "gl": "Aluguer", "en": "Rent"},
+    "sup.alquiler_mes.nota": {"es": "Superficie por alquiler por m².", "gl": "Superficie por aluguer por m².",
+                              "en": "Floor area times rent per m²."},
+    "sup.alquiler_mes.nota.ine": {"es": "Como referencia, {ambito} el alquiler supone de media el {pct} de las "
+                                        "ventas (INE, 2024).",
+                                  "gl": "Como referencia, {ambito} o aluguer supón de media o {pct} das vendas "
+                                        "(INE, 2024).",
+                                  "en": "For reference, {ambito} rent averages {pct} of sales (INE, 2024)."},
+    "sup.alquiler_mes.nota.compra": {"es": "Con el local en propiedad no hay alquiler.",
+                                     "gl": "Co local en propiedade non hai aluguer.",
+                                     "en": "With the premises owned there is no rent."},
+    "sup.precio_compra_m2": {"es": "Precio de compra por m²", "gl": "Prezo de compra por m²",
+                             "en": "Purchase price per m²"},
+    "sup.precio_compra_m2.nota.local": {
+        "es": "Valor tasado de la vivienda libre en la provincia (Ministerio de Vivienda), repartido según el "
+              "alquiler de {municipio} y por {rel} por ser local (Catastro). De {c25} a {c75} €/m². En pueblos "
+              "pequeños el precio real suele ser menor: el valor tasado sale de viviendas hipotecadas.",
+        "gl": "Valor taxado da vivenda libre na provincia (Ministerio de Vivenda), repartido segundo o aluguer de "
+              "{municipio} e por {rel} por ser local (Catastro). De {c25} a {c75} €/m². En vilas pequenas o prezo "
+              "real adoita ser menor: o valor taxado sae de vivendas hipotecadas.",
+        "en": "Appraised value of open-market housing in the province (Ministry of Housing), shared out by the rent "
+              "level of {municipio} and times {rel} for premises (Cadastre). €{c25} to €{c75}/m². In small villages "
+              "the real price is often lower: appraisals come from mortgaged homes."},
+    "sup.precio_compra_m2.nota.vivienda": {
+        "es": "Valor tasado de la vivienda libre en la provincia (Ministerio de Vivienda), repartido según el "
+              "alquiler de {municipio}. De {c25} a {c75} €/m². En pueblos pequeños el precio real suele ser menor: "
+              "el valor tasado sale de viviendas hipotecadas.",
+        "gl": "Valor taxado da vivenda libre na provincia (Ministerio de Vivenda), repartido segundo o aluguer de "
+              "{municipio}. De {c25} a {c75} €/m². En vilas pequenas o prezo real adoita ser menor: o valor taxado "
+              "sae de vivendas hipotecadas.",
+        "en": "Appraised value of open-market housing in the province (Ministry of Housing), shared out by the rent "
+              "level of {municipio}. €{c25} to €{c75}/m². In small villages the real price is often lower: "
+              "appraisals come from mortgaged homes."},
+    "sup.compra_local": {"es": "Compra del local", "gl": "Compra do local", "en": "Buying the premises"},
+    "sup.compra_local.nota.alquiler": {"es": "Solo cuenta si compras el local.",
+                                       "gl": "Só conta se mercas o local.",
+                                       "en": "Only counts if you buy the premises."},
+    "sup.compra_local.nota.compra": {"es": "Superficie por precio de compra por m². Se suma a la inversión inicial.",
+                                     "gl": "Superficie por prezo de compra por m². Súmase ao investimento inicial.",
+                                     "en": "Floor area times purchase price per m². Added to the initial investment."},
 
     # ------------------------------------------------------------------ unidades (la clave es el código estable)
     "unidad.peregrinos": {"es": "peregrinos", "gl": "peregrinos", "en": "pilgrims"},
@@ -193,6 +282,10 @@ TEXTOS: dict[str, T] = {
                                         "en": "share of sales"},
     "unidad.personas": {"es": "personas", "gl": "persoas", "en": "people"},
     "unidad.€/mes": {"es": "€/mes", "gl": "€/mes", "en": "€/month"},
+    "unidad.m²": {"es": "m²", "gl": "m²", "en": "m²"},
+    "unidad.€/m²": {"es": "€/m²", "gl": "€/m²", "en": "€/m²"},
+    "unidad.€/m²/mes": {"es": "€/m²/mes", "gl": "€/m²/mes", "en": "€/m²/month"},
+    "unidad.régimen": {"es": "0 alquilar · 1 comprar", "gl": "0 alugar · 1 mercar", "en": "0 rent · 1 buy"},
 
     # ------------------------------------------------------------------ sensibilidad
     "sens.ticket_medio": {"es": "Ticket medio", "gl": "Tique medio", "en": "Average spend"},
@@ -236,6 +329,16 @@ TEXTOS: dict[str, T] = {
         "es": "Siguen con el valor por defecto: {lista}. Sustitúyelos por los de tu proyecto.",
         "gl": "Seguen co valor por defecto: {lista}. Substitúeos polos do teu proxecto.",
         "en": "Still at their default value: {lista}. Replace them with your project's figures."},
+    "aviso.alquiler_bajo": {
+        "es": "El alquiler estimado es el {peso} de las ventas y {ambito} la media es el {media}: con esa media "
+              "pagarías unos {referencia} al mes. Los locales en la calle del Camino pueden costar más que la "
+              "vivienda del municipio; si tienes un precio real, ponlo.",
+        "gl": "O aluguer estimado é o {peso} das vendas e {ambito} a media é o {media}: con esa media pagarías "
+              "uns {referencia} ao mes. Os locais na rúa do Camiño poden custar máis ca a vivenda do concello; se "
+              "tes un prezo real, ponno.",
+        "en": "The estimated rent is {peso} of sales and {ambito} the average is {media}: at that average you would "
+              "pay about {referencia} a month. Premises on the Way's main street may cost more than housing in the "
+              "municipality; if you have a real price, enter it."},
     "aviso.coste_parcial": {
         "es": "El coste por persona es la media nacional del sector e incluye tiempo parcial: a jornada completa "
               "suele ser mayor.",
@@ -274,6 +377,8 @@ TEXTOS: dict[str, T] = {
     "err.minimo": {"es": "«{etiqueta}» debe ser mayor o igual que {min}",
                    "gl": "«{etiqueta}» debe ser maior ou igual que {min}",
                    "en": "“{etiqueta}” must be at least {min}"},
+    "err.calculado": {"es": "«{etiqueta}» se calcula a partir de otros supuestos", "gl": "«{etiqueta}» calcúlase a partir doutros supostos",
+                      "en": "“{etiqueta}” is calculated from other assumptions"},
     "err.entero": {"es": "«{etiqueta}» debe ser un número entero", "gl": "«{etiqueta}» debe ser un número enteiro",
                    "en": "“{etiqueta}” must be a whole number"},
     "err.meses_12": {"es": "«{etiqueta}» necesita 12 valores verdadero/falso",

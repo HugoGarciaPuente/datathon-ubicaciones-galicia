@@ -32,6 +32,24 @@ Cada cifra que muestra la web lleva una etiqueta de origen:
 
 Todo el estado va en la URL: un enlace reproduce exactamente lo que se veía, supuestos editados incluidos.
 
+## Costes del local y del sector
+
+El alquiler y la compra del local salen de datos públicos de cada municipio, no de un valor fijo:
+
+- **Alquiler por m²**: SERPAVI (Ministerio de Vivienda, contratos de 2024 declarados a Hacienda), ajustado a un
+  contrato nuevo con las fianzas de la Xunta. Para un bar, restaurante o tienda se multiplica por la relación
+  local/piso del Catastro en ese municipio; para un albergue se usa el precio de una vivienda entera (8 m² por plaza).
+  Los municipios con muy pocos contratos toman la mediana de los de su provincia y tamaño.
+- **Compra por m²**: valor tasado de la vivienda en la provincia (Ministerio de Vivienda), repartido entre municipios
+  según su alquiler. En el simulador eliges alquilar o comprar; si compras, el precio se suma a la inversión.
+- **Coste variable y gastos fijos**: proporciones medias del sector en España (INE, Estadística Estructural de
+  Empresas): consumos sobre ventas, alquiler y otros servicios exteriores. Si el alquiler estimado pesa menos de la
+  mitad que la media del sector, la web lo avisa: los locales a pie del Camino pueden costar más que la vivienda.
+
+Se generan con `cd pipeline; uv run python -m camino_etl.costes` (descarga a `data/raw/costes/`, escribe
+`datos/costes/precios_inmuebles.csv`) y se cargan con `camino_etl.cargar`. Son rangos de referencia: pon tu precio
+real si lo tienes.
+
 ## Arquitectura
 
 ```

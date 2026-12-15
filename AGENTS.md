@@ -48,6 +48,7 @@ cd backend; uv run ruff check .; uv run pytest -q            # los tests "db" pi
 uv run fastapi run --port 8000 --host 127.0.0.1               # sin --reload, ver problemas
 # pipeline
 cd pipeline; uv run ruff check camino_etl; uv run pytest -q
+uv run python -m camino_etl.costes; uv run python -m camino_etl.cargar   # precios de inmuebles y recarga
 # frontend
 cd frontend; npx tsc -b; npx eslint .; npx vitest run; npm run build; npm run dev
 # todo junto, en contenedores
@@ -99,6 +100,10 @@ docker compose up -d --build db api; docker compose --profile carga run --rm car
 | `uv` no encontraba Python 3.13 | No había intérprete gestionado | `uv python install 3.13` (el proyecto exige `>=3.13`) |
 | Fin de línea mezclado (CRLF/LF) entre Windows y la CI | Editor y Git en Windows | `.gitattributes` con `* text=auto eol=lf` (salvo `*.ps1`) |
 | `.gitignore` listaba `uv.lock` pero los lockfiles estaban versionados | Restos de la versión 1 | Se quitan del `.gitignore`: los lockfiles deben estar en git para `uv sync --locked` |
+| `httpx` no enviaba el formulario del Catastro (JAXI) | Campos repetidos con el mismo nombre | Cuerpo `application/x-www-form-urlencoded` construido a mano con `quote_plus` (`_Formulario` en `costes.py`) |
+| Rango P25–P75 del alquiler por m² no ordenado | Se dividía cada percentil de renta por el mismo percentil de superficie | Dividir las tres rentas por la superficie mediana |
+| Precio de compra por municipio con el índice catastral daba saltos absurdos | Las ponencias de valores son de años distintos en cada municipio | El catastral solo se usa como cociente dentro del municipio (local/piso); la compra se reparte con el alquiler de SERPAVI |
+| Idealista devolvía 403 a la descarga | Bloquea clientes automáticos | Solo fuentes oficiales con descarga abierta: SERPAVI, MIVAU, Catastro, Observatorio da Vivenda |
 | Los tests de API no pueden ir en la CI | Necesitan los artefactos del pipeline, que no están en git | La CI ejecuta `pytest -m "not db"`; los de API, en local tras la carga |
 
 ## Antes de dar algo por terminado

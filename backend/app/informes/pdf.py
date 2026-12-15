@@ -147,6 +147,10 @@ def _valor_supuesto(s: dict[str, Any]) -> str:
     v, unidad = s["valor"], s["unidad"]          # `unidad` es el código estable; `unidad_texto`, lo que se lee
     if unidad.startswith("proporción"):
         return pct(v, 1)
+    if unidad == "régimen":
+        return t(f"regimen.{int(v)}")
+    if unidad.startswith("€/m²"):        # precio por m²: con céntimos el de alquiler, sin ellos el de compra
+        return f"{num(v, 2 if unidad.endswith('mes') else 0)} {s.get('unidad_texto') or unidad}"
     if "€" in unidad:
         return eur(v)
     if unidad == "veces":

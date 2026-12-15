@@ -76,10 +76,55 @@ FUENTES: dict[str, dict[str, F]] = {
                             "completa). Total estatal, non Galicia.",
         },
         "ine-eee": {
-            "nombre": "Estatística Estrutural de Empresas do sector servizos: marxes por actividade",
-            "metodo": "Operación 130, táboa 36179: cifra de negocios, compras, gastos de persoal e excedente bruto "
-                      "de explotación das actividades 5520, 5610 e 5630.",
+            "nombre": "Estatística Estrutural de Empresas (servizos e comercio): marxes e gastos por actividade",
+            "metodo": "Operacións 130 e 256, táboas 36179, 36187, 36194 e 36202: cifra de negocios, compras, gastos de "
+                      "persoal, excedente bruto de explotación e desagregación dos servizos exteriores (arrendamentos, "
+                      "subministracións, reparacións…) das actividades 55, 56 e 47 e de 5520, 5610 e 5630. Consumos = "
+                      "compras − servizos exteriores.",
             "limitaciones": "Total estatal de todo o sector: serve de referencia, non describe un negocio do Camiño.",
+        },
+        "mivau-serpavi": {
+            "nombre": "Sistema Estatal de Referencia do Prezo do Aluguer de Vivenda (SERPAVI)",
+            "organismo": "Ministerio de Vivenda e Axenda Urbana",
+            "metodo": "Renda mensual e superficie dos contratos de aluguer de vivenda colectiva declarados á Axencia "
+                      "Tributaria, por concello: mediana e percentís 25 e 75. €/m² = renda / superficie mediana. "
+                      "Concellos con moi poucos contratos: mediana dos da súa provincia e tamaño. Axustado a contrato "
+                      "novo coas fianzas da Xunta (cociente por tamaño de concello ou nas sete cidades).",
+            "limitaciones": "É aluguer de vivenda, non de locais: o dun local estímase coa relación local/piso do "
+                            "Catastro. Os contratos son de 2024 e moitos son antigos; o axuste a contrato novo é unha "
+                            "estimación.",
+        },
+        "mivau-valor-tasado": {
+            "nombre": "Valor taxado da vivenda libre por provincia",
+            "organismo": "Ministerio de Vivenda e Axenda Urbana",
+            "fecha_datos": "2026, 2.º trimestre",
+            "metodo": "€/m² da vivenda libre taxada en cada provincia galega, repartido entre concellos en proporción "
+                      "ao seu aluguer por m² (SERPAVI) fronte á media provincial ponderada por contratos.",
+            "limitaciones": "Só hai dato provincial. As taxacións saen de vivendas hipotecadas, máis novas e urbanas "
+                            "ca a media: nos núcleos rurais o prezo real adoita ser menor. Non hai serie oficial de "
+                            "prezo de locais por concello.",
+        },
+        "xunta-fianzas": {
+            "nombre": "Fianzas dos alugueiros: contratos asinados en 2024",
+            "licencia": "Cita de datos publicados; non se localizou unha licenza aberta",
+            "fecha_datos": "2024 (datos de avance)",
+            "metodo": "Importe medio por m² dos contratos novos de aluguer de vivenda por tamaño de concello e nas sete "
+                      "cidades, transcrito a datos/costes/fianzas_xunta_2024.csv. Úsase o seu cociente con SERPAVI "
+                      "para pasar de todos os contratos a un novo.",
+            "limitaciones": "Datos de avance de 2024. Só vivenda; non hai desagregación por concello fóra das sete "
+                            "cidades.",
+        },
+        "catastro-estadistica": {
+            "nombre": "Estatística catastral urbana por distrito censual e uso",
+            "organismo": "Dirección General del Catastro",
+            "licencia": "Reprodución autorizada citando a fonte",
+            "metodo": "Número de inmobles, superficie media e valor catastral medio por m² de vivenda colectiva e uso "
+                      "comercial en cada distrito censual, agregados por concello ponderando pola superficie. "
+                      "Relación local/piso = valor do m² comercial / o de vivenda colectiva do mesmo concello (mesma "
+                      "ponencia de valores), entre 0,6 e 2,5.",
+            "limitaciones": "O valor catastral non é prezo de mercado e as ponencias de cada concello son de anos "
+                            "distintos: só se usa o cociente dentro de cada concello. Con menos de 4 locais non hai "
+                            "dato e tómase 1.",
         },
         "reat": {
             "nombre": "Rexistro de Empresas e Actividades Turísticas (aloxamentos)",
@@ -225,11 +270,57 @@ FUENTES: dict[str, dict[str, F]] = {
                             "Spain total, not Galicia.",
         },
         "ine-eee": {
-            "nombre": "Structural Business Statistics, services sector: margins by activity",
-            "metodo": "Operation 130, table 36179: turnover, purchases, staff costs and gross operating surplus of "
-                      "activities 5520, 5610 and 5630.",
+            "nombre": "Structural Business Statistics (services and retail): margins and costs by activity",
+            "metodo": "Operations 130 and 256, tables 36179, 36187, 36194 and 36202: turnover, purchases, staff costs, "
+                      "gross operating surplus and breakdown of external services (rent, utilities, repairs…) of "
+                      "activities 55, 56 and 47 and of 5520, 5610 and 5630. Cost of goods = purchases − external "
+                      "services.",
             "limitaciones": "Spain total for the whole sector: a benchmark, not a description of a business on the "
                             "Way.",
+        },
+        "mivau-serpavi": {
+            "nombre": "State Rental Price Reference System for housing (SERPAVI)",
+            "organismo": "Ministry of Housing and Urban Agenda",
+            "metodo": "Monthly rent and floor area of flat leases declared to the Tax Agency, by municipality: median "
+                      "and 25th and 75th percentiles. €/m² = rent / median area. Municipalities with very few "
+                      "leases: median of those in the same province and size band. Adjusted to a new lease with Xunta "
+                      "deposit records (ratio by municipality size or in the seven cities).",
+            "limitaciones": "It is residential rent, not commercial: premises are estimated with the Cadastre "
+                            "premises/flat ratio. Leases are from 2024 and many are old; the new-lease adjustment is "
+                            "an estimate.",
+        },
+        "mivau-valor-tasado": {
+            "nombre": "Appraised value of open-market housing by province",
+            "organismo": "Ministry of Housing and Urban Agenda",
+            "fecha_datos": "2026, Q2",
+            "metodo": "€/m² of appraised open-market housing in each Galician province, shared out among "
+                      "municipalities in proportion to their rent per m² (SERPAVI) against the provincial average "
+                      "weighted by leases.",
+            "limitaciones": "Only provincial data exist. Appraisals come from mortgaged homes, newer and more urban "
+                            "than average: in rural areas the real price is often lower. There is no official series "
+                            "of commercial premises prices by municipality.",
+        },
+        "xunta-fianzas": {
+            "nombre": "Rental deposits: leases signed in 2024",
+            "licencia": "Citation of published data; no open licence was found",
+            "fecha_datos": "2024 (preliminary)",
+            "metodo": "Average amount per m² of new residential leases by municipality size and in the seven cities, "
+                      "transcribed to datos/costes/fianzas_xunta_2024.csv. Its ratio to SERPAVI turns the price of "
+                      "all leases into that of a new one.",
+            "limitaciones": "Preliminary 2024 data. Housing only; no breakdown by municipality outside the seven "
+                            "cities.",
+        },
+        "catastro-estadistica": {
+            "nombre": "Urban cadastral statistics by census district and use",
+            "organismo": "Directorate General for the Cadastre",
+            "licencia": "Reproduction authorised with attribution",
+            "metodo": "Number of properties, average area and average cadastral value per m² of flats and commercial "
+                      "premises in each census district, aggregated by municipality weighting by area. "
+                      "Premises/flat ratio = value per m² of commercial use / that of flats in the same "
+                      "municipality (same valuation), between 0.6 and 2.5.",
+            "limitaciones": "Cadastral value is not market price and each municipality was valued in a different "
+                            "year: only the ratio within each municipality is used. With fewer than 4 premises there "
+                            "is no figure and 1 is used.",
         },
         "reat": {
             "nombre": "Register of Tourism Businesses and Activities (accommodation)",

@@ -88,6 +88,9 @@ export const en: Textos = {
     entre: (a: S, b: S) => `Between ${a} and ${b}.`,
     mesesAbiertos: "Months open",
     volver: "Back to the starting value",
+    regimen: "Rent or buy the premises",
+    alquilar: "Rent",
+    comprar: "Buy",
   },
 
   capas: {

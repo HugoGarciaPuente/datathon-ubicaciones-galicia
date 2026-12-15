@@ -1,0 +1,25 @@
+{
+  "serpavi_anio": 2024,
+  "valor_tasado_trimestre": "2026T2",
+  "valor_tasado_provincia": {
+    "32": 1070.3,
+    "27": 1173.4,
+    "15": 1749.5,
+    "36": 1825.8
+  },
+  "catastro_anio": 2026,
+  "fianzas_anio": 2024,
+  "factor_nuevo_por_tramo": {
+    "<5000": 0.834,
+    "5000-20000": 0.981,
+    "20000-50000": 1.022,
+    "50000+": 1.072
+  },
+  "alquiler_medio_provincia": {
+    "15": 5.608,
+    "27": 3.896,
+    "32": 4.3,
+    "36": 5.76
+  },
+  "consultado": "2026-12-15"
+}

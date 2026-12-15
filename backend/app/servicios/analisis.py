@@ -21,7 +21,7 @@ from app.dominio.viabilidad import (
     sensibilidad,
     simular,
 )
-from app.i18n import localizar, pct, t
+from app.i18n import eur, localizar, pct, t
 from app.repositorios import camino as repo
 
 
@@ -31,6 +31,18 @@ class NoEncontrado(LookupError):
 
 def _r(x: float | None, cifras: int = 2) -> float | None:
     return None if x is None else redondeo_significativo(x, cifras)
+
+
+def _inmueble(tr: dict[str, Any]) -> sup.Inmueble | None:
+    p = tr.get("precio_inmueble")
+    if not p:
+        return None
+    return sup.Inmueble(municipio=tr["municipio"], **{k: (bool(v) if k == "sustituto" else float(v)) for k, v in p.items()})
+
+
+def _gastos(series: dict[str, list[dict[str, Any]]], cnae: str) -> dict[str, float]:
+    claves = ("consumos_pct", "arrendamientos_pct", "serv_ext_sin_alquiler_pct")
+    return {k: series[f"{k}_{cnae}"][0]["valor"] for k in claves if series.get(f"{k}_{cnae}")}
 
 
 def contexto(con: Connection, tramo_id: int, sector: Sector) -> tuple[sup.Contexto, dict[str, Any]]:
@@ -55,6 +67,8 @@ def contexto(con: Connection, tramo_id: int, sector: Sector) -> tuple[sup.Contex
         coste_laboral_mes=coste_laboral,
         competidores_300m=int(c.get("a_300m", 0)),
         plazas_albergue_1km=int(comp.get("alojamiento:albergue", {}).get("plazas_1km", 0)),
+        inmueble=_inmueble(tr),
+        gastos_sector=_gastos(series, sup.CNAE_GASTOS[sector]),
     )
     referencia = {}
     cnae = sup.CNAE_REFERENCIA[sector]
@@ -105,6 +119,16 @@ def avisos(ctx: sup.Contexto, base: Resultado, finales: list[sup.Supuesto]) -> l
         out.append(t("aviso.por_defecto", lista=", ".join(sin_tocar).lower()))
     if origen.get("coste_empleado_mes") == "oficial":
         out.append(t("aviso.coste_parcial"))
+    # El alquiler estimado sale de la vivienda: si pesa mucho menos sobre las ventas que la media del sector, avisa
+    valor = {x.clave: x.valor for x in finales}
+    media = ctx.gastos_sector.get("arrendamientos_pct")
+    alquiler = float(valor.get("alquiler_mes", 0))
+    if media and alquiler > 0 and origen.get("alquiler_mes") == "modelo" and base.ventas > 0:
+        peso = alquiler * 12 / base.ventas        # el alquiler se paga los doce meses
+        if peso < media / 2:
+            out.append(t("aviso.alquiler_bajo", peso=pct(peso, 1), media=pct(media, 1),
+                         ambito=t(f"gasto.ambito.{sup.CNAE_GASTOS[ctx.sector]}"),
+                         referencia=eur(round(base.ventas * media / 12, -1))))
     return out
 
 

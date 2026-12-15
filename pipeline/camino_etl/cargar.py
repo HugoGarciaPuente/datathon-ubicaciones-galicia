@@ -21,7 +21,7 @@ from camino_etl.comun import ROOT, SEMILLAS, log
 
 PROC = PROC_RAIZ / "camino"
 MIGRACIONES = ROOT / "db" / "migraciones"
-TABLAS = ["serie", "modelo_metrica", "puntuacion", "negocio", "etapa", "tramo_ruta", "tramo", "ruta", "municipio",
+TABLAS = ["precio_inmueble", "serie", "modelo_metrica", "puntuacion", "negocio", "etapa", "tramo_ruta", "tramo", "ruta", "municipio",
           "fuente", "metadatos"]
 SECTOR_OSM = {"bar": "bar", "restaurante": "restaurante", "tienda": "tienda", "farmacia": "farmacia",
               "albergue_osm": "albergue"}
@@ -47,6 +47,8 @@ def nulo(v):
         return None
     if isinstance(v, float) and np.isnan(v):
         return None
+    if isinstance(v, np.bool_):
+        return bool(v)
     if isinstance(v, (np.integer,)):
         return int(v)
     if isinstance(v, (np.floating,)):
@@ -214,7 +216,23 @@ def main():
                            "proporción de la cifra de negocios", "ine-eee"))
             series.append((f"compras_pct_{cnae}", "2024", m["compras_bienes_servicios_keur"] / m["cifra_negocios_keur"],
                            "proporción de la cifra de negocios", "ine-eee"))
+        gastos = json.loads((SEMILLAS / "ine" / "eee_gastos_2024.json").read_text(encoding="utf-8"))
+        for cnae, m in gastos["magnitudes"].items():
+            cifra = m["cifra_negocios_keur"]
+            for clave, valor in (("consumos_pct", m["compras_bienes_servicios_keur"] - m["servicios_exteriores_keur"]),
+                                 ("arrendamientos_pct", m["arrendamientos_keur"]),
+                                 ("serv_ext_sin_alquiler_pct", m["servicios_exteriores_keur"] - m["arrendamientos_keur"]),
+                                 ("suministros_pct", m["suministros_keur"])):
+                series.append((f"{clave}_{cnae}", "2024", valor / cifra, "proporción de la cifra de negocios", "ine-eee"))
         copiar(cur, "serie", ["serie_id", "periodo", "valor", "unidad", "fuente_id"], series)
+
+        precios = pd.read_csv(SEMILLAS / "costes" / "precios_inmuebles.csv", dtype={"municipio_ine": str})
+        cols = ["municipio_ine", "tramo", "contratos", "sustituto", "alquiler_m2", "alquiler_p25", "alquiler_p75",
+                "factor_nuevo", "relacion_local", "relacion_local_dato", "locales", "compra_m2", "compra_p25", "compra_p75"]
+        n = copiar(cur, "precio_inmueble", ["tramo_poblacion" if c == "tramo" else c for c in cols],
+                   ([entero(v) if c in ("contratos", "locales") else nulo(v) for c, v in zip(cols, f, strict=True)]
+                    for f in precios[cols].itertuples(index=False)))
+        log("precios de inmuebles:", n)
 
         meta = {"fecha_carga": date.today().isoformat(), "fuentes_flujo": json.dumps(flujo, ensure_ascii=False),
                 "municipios_fuentes": json.dumps(mun_fuentes, ensure_ascii=False), "en_eje_m": str(EN_EJE_M)}

@@ -157,8 +157,13 @@ def tramo(con: Connection, tramo_id: int) -> Fila | None:
                t.poblacion_2km, t.poblacion_5km, t.renta_persona_eur, t.edificios_300m, t.dist_pueblo_km,
                m.municipio_ine, m.nombre AS municipio, m.provincia, m.poblacion, m.poblacion_anio, m.empresas,
                m.empresas_comercio_transporte_hosteleria, m.empresas_anio, m.renta_persona_eur AS renta_municipio,
-               m.renta_anio
-        FROM tramo t LEFT JOIN municipio m USING (municipio_ine) WHERE t.tramo_id = %s""", (tramo_id,)).fetchone()
+               m.renta_anio,
+               CASE WHEN pi.municipio_ine IS NOT NULL THEN json_build_object(
+                   'alquiler_m2', pi.alquiler_m2, 'alquiler_p25', pi.alquiler_p25, 'alquiler_p75', pi.alquiler_p75,
+                   'sustituto', pi.sustituto, 'relacion_local', pi.relacion_local, 'compra_m2', pi.compra_m2,
+                   'compra_p25', pi.compra_p25, 'compra_p75', pi.compra_p75) END AS precio_inmueble
+        FROM tramo t LEFT JOIN municipio m USING (municipio_ine) LEFT JOIN precio_inmueble pi USING (municipio_ine)
+        WHERE t.tramo_id = %s""", (tramo_id,)).fetchone()
 
 
 def tramo_rutas(con: Connection, tramo_id: int) -> list[Fila]:

@@ -93,3 +93,74 @@ def test_las_plazas_de_un_albergue_tienen_que_ser_enteras():
 def test_un_numero_desmesurado_de_peregrinos_se_rechaza_con_un_mensaje():
     with pytest.raises(ValueError, match="entre 0 y 2.000.000"):
         sup.resolver(ctx(), {"peregrinos_anuales": 10**400})
+
+
+# ------------------------------------------------------------------ el local: superficie, alquiler y compra
+PALAS = sup.Inmueble(municipio="Palas de Rei", alquiler_m2=2.0, alquiler_p25=1.5, alquiler_p75=2.5, sustituto=False,
+                     relacion_local=1.5, compra_m2=800.0, compra_p25=600.0, compra_p75=1000.0)
+GASTOS = {"consumos_pct": 0.4189, "arrendamientos_pct": 0.0639, "serv_ext_sin_alquiler_pct": 0.1075}
+
+
+def ctx_local(sector=Sector.BAR, inmueble=PALAS, gastos=None):
+    return sup.Contexto(sector=sector, peregrinos_anuales=36_500.0, reparto_mensual=REPARTO,
+                        ocupacion_albergues=OCUPACION, coste_laboral_mes=1800.0, competidores_300m=0,
+                        inmueble=inmueble, gastos_sector=gastos or {})
+
+
+def _valores(finales):
+    return {x.clave: x for x in finales}
+
+
+def test_el_alquiler_es_superficie_por_precio_del_municipio_con_la_relacion_local_piso():
+    s, finales = sup.resolver(ctx_local(), {})
+    v = _valores(finales)
+    assert v["precio_alquiler_m2"].valor == pytest.approx(3.0)          # 2 €/m² de vivienda × 1,5 por ser local
+    assert v["alquiler_mes"].valor == 80 * 3.0 and v["alquiler_mes"].origen == "modelo"
+    assert s.alquiler_mes == 240 and s.inversion_inicial == 60_000
+    assert "Palas de Rei" in v["precio_alquiler_m2"].nota
+
+
+def test_cambiar_la_superficie_recalcula_el_alquiler_salvo_que_lo_hayas_fijado_tu():
+    s, _ = sup.resolver(ctx_local(), {"superficie_m2": 100})
+    assert s.alquiler_mes == 300
+    s, finales = sup.resolver(ctx_local(), {"superficie_m2": 100, "alquiler_mes": 900})
+    assert s.alquiler_mes == 900 and _valores(finales)["alquiler_mes"].origen == "usuario"
+
+
+def test_comprar_el_local_quita_el_alquiler_y_suma_la_compra_a_la_inversion():
+    s, finales = sup.resolver(ctx_local(), {"local_en_propiedad": 1})
+    v = _valores(finales)
+    assert s.alquiler_mes == 0 and v["alquiler_mes"].valor == 0
+    assert v["compra_local"].valor == 80 * 1200                         # 800 €/m² × 1,5 × 80 m²
+    assert s.inversion_inicial == 60_000 + 96_000
+
+
+def test_el_regimen_solo_admite_alquilar_o_comprar_y_la_compra_no_se_edita():
+    with pytest.raises(ValueError):
+        sup.resolver(ctx_local(), {"local_en_propiedad": 0.5})
+    with pytest.raises(ValueError):
+        sup.resolver(ctx_local(), {"local_en_propiedad": 2})
+    with pytest.raises(ValueError):
+        sup.resolver(ctx_local(), {"compra_local": 1000})
+
+
+def test_la_superficie_del_albergue_sigue_a_las_plazas_y_usa_el_precio_de_vivienda():
+    s, finales = sup.resolver(ctx_local(Sector.ALBERGUE), {"plazas": 40})
+    v = _valores(finales)
+    assert v["superficie_m2"].valor == 40 * sup.M2_POR_PLAZA
+    assert v["precio_alquiler_m2"].valor == pytest.approx(2.0)          # una casa entera: sin relación local/piso
+    assert s.alquiler_mes == round(40 * sup.M2_POR_PLAZA * 2.0, -1)
+
+
+def test_sin_precio_del_municipio_vuelve_al_alquiler_fijo_marcado_como_supuesto():
+    v = _valores(sup.por_defecto(ctx_local(inmueble=None)))
+    assert v["alquiler_mes"].origen == "supuesto" and v["alquiler_mes"].valor == 900
+    assert "superficie_m2" not in v and "compra_local" not in v
+
+
+def test_el_coste_variable_sale_de_la_eee_cuando_hay_dato():
+    v = _valores(sup.por_defecto(ctx_local(gastos=GASTOS)))
+    assert v["coste_variable_pct"].valor == 0.42 and v["coste_variable_pct"].fuente_id == "ine-eee"
+    assert "6,4 %" in v["alquiler_mes"].nota and "11 %" in v["otros_fijos_mes"].nota
+    sin = _valores(sup.por_defecto(ctx_local()))
+    assert sin["coste_variable_pct"].origen == "supuesto"

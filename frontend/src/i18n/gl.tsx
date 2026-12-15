@@ -86,6 +86,9 @@ export const gl: Textos = {
     entre: (a: S, b: S) => `Entre ${a} e ${b}.`,
     mesesAbiertos: "Meses abertos",
     volver: "Volver ao valor de partida",
+    regimen: "Alugar ou mercar o local",
+    alquilar: "Alugar",
+    comprar: "Mercar",
   },
 
   capas: {
