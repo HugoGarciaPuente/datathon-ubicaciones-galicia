@@ -19,7 +19,7 @@ export function Municipio() {
   return (
     <div className="pagina">
       <header>
-        <p className="nota"><Link to="/">{tx.app.nav.mapa}</Link> / {t.migas}</p>
+        <p className="nota"><Link to="/mapa">{tx.app.nav.mapa}</Link> / {t.migas}</p>
         <h1>{m.nombre}</h1>
         <p>{m.provincia}. {d.camino.length ? t.cruza(d.camino.map((c) => c.nombre).join(", ")) : t.noCruza}</p>
       </header>
@@ -95,7 +95,7 @@ export function Municipio() {
         <section className="bloque acciones">
           <Link className="boton" to={`/simulador?tramo=${ref.tramo_referencia}&sector=albergue`}>{t.analizarAlbergue(m.nombre)}</Link>
           <Link className="boton secundario" to={`/simulador?tramo=${ref.tramo_referencia}&sector=bar`}>{t.analizarBar}</Link>
-          <Link className="boton secundario" to={`/?tramo=${ref.tramo_referencia}`}>{tx.comun.verEnMapa}</Link>
+          <Link className="boton secundario" to={`/mapa?tramo=${ref.tramo_referencia}`}>{tx.comun.verEnMapa}</Link>
         </section>
       )}
     </div>

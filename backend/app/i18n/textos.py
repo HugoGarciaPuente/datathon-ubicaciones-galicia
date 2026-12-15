@@ -88,6 +88,40 @@ TEXTOS: dict[str, T] = {
         "es": "Media de los albergues de Galicia en ese mes (INE, últimos tres años).",
         "gl": "Media dos albergues de Galicia nese mes (INE, últimos tres anos).",
         "en": "Average of Galician hostels in that month (INE, last three years)."},
+    "sup.empleados.nota.modelo": {
+        "es": "Lo justo para atender unos {demanda} clientes en un día abierto medio, a {cap} por persona (en medias "
+              "jornadas, entre {minimo} y {max}). En los meses fuertes se queda corto; si contratas para la temporada, "
+              "cámbialo.",
+        "gl": "O xusto para atender uns {demanda} clientes nun día aberto medio, a {cap} por persoa (en medias "
+              "xornadas, entre {minimo} e {max}). Nos meses fortes queda curto; se contratas para a tempada, "
+              "cámbiao.",
+        "en": "Just enough to serve about {demanda} customers on an average open day, at {cap} per person (in half "
+              "shifts, between {minimo} and {max}). It falls short in the busy months; if you hire for the season, "
+              "change it."},
+    "sup.capacidad_persona_dia": {
+        "es": "Clientes al día por persona", "gl": "Clientes ao día por persoa", "en": "Customers a day per person"},
+    "sup.capacidad_persona_dia.nota.bar": {
+        "es": "Lo que puede atender cada persona en un día de mucho trabajo. Pasado ese tope, la demanda se pierde.",
+        "gl": "O que pode atender cada persoa nun día de moito traballo. Pasado ese tope, a demanda pérdese.",
+        "en": "What each person can serve on a busy day. Beyond that cap, the demand is lost."},
+    "sup.capacidad_persona_dia.nota.restaurante": {
+        "es": "Cubiertos al día que puede servir cada persona (sala y cocina). Pasado ese tope, la demanda se pierde.",
+        "gl": "Cubertos ao día que pode servir cada persoa (sala e cociña). Pasado ese tope, a demanda pérdese.",
+        "en": "Covers a day each person can serve (floor and kitchen). Beyond that cap, the demand is lost."},
+    "sup.capacidad_persona_dia.nota.tienda": {
+        "es": "Tickets de caja al día que puede despachar cada persona. Pasado ese tope, la demanda se pierde.",
+        "gl": "Tickets de caixa ao día que pode despachar cada persoa. Pasado ese tope, a demanda pérdese.",
+        "en": "Till receipts a day each person can handle. Beyond that cap, the demand is lost."},
+    "sup.factor_ocupacion.nota.modelo": {
+        "es": "A 5 km hay {plazas} plazas de albergue: pasan {por_plaza} peregrinos al año por plaza (contando las "
+              "tuyas), frente a {ref} de media en Galicia. Por eso la ocupación se estima en {f} veces la media del "
+              "INE (entre 0,5 y 1,6).",
+        "gl": "A 5 km hai {plazas} prazas de albergue: pasan {por_plaza} peregrinos ao ano por praza (contando as "
+              "túas), fronte a {ref} de media en Galicia. Por iso a ocupación estímase en {f} veces a media do "
+              "INE (entre 0,5 e 1,6).",
+        "en": "There are {plazas} hostel beds within 5 km: {por_plaza} pilgrims a year pass per bed (counting "
+              "yours), against {ref} on average in Galicia. So occupancy is estimated at {f} times the INE "
+              "average (between 0.5 and 1.6)."},
     "sup.factor_ocupacion": {"es": "Ocupación frente a la media gallega", "gl": "Ocupación fronte á media galega",
                              "en": "Occupancy against the Galician average"},
     "sup.factor_ocupacion.nota": {
@@ -98,28 +132,28 @@ TEXTOS: dict[str, T] = {
         "en": "1 = the Galician average; 1.5 = 50% fuller. A hostel at the end of a stage usually beats the "
               "average."},
     "sup.captura_pct": {"es": "Peregrinos que entran", "gl": "Peregrinos que entran", "en": "Pilgrims who stop"},
-    # la captura del sector se reparte entre los negocios a 300 m o menos y el nuevo: ninguno, uno o varios
+    # la captura del sector se reparte entre los negocios a 1 km o menos y el nuevo: ninguno, uno o varios
     "sup.captura_pct.nota.0": {
-        "es": "Supone que el {pct} de los peregrinos compra en {articulo} al pasar. No hay otro a 300 m o menos: "
+        "es": "Supone que el {pct} de los peregrinos compra en {articulo} al pasar. No hay otro a 1 km o menos: "
               "esa clientela sería toda del nuevo.",
-        "gl": "Supón que o {pct} dos peregrinos compra en {articulo} ao pasar. Non hai outro a 300 m ou menos: esa "
+        "gl": "Supón que o {pct} dos peregrinos compra en {articulo} ao pasar. Non hai outro a 1 km ou menos: esa "
               "clientela sería toda do novo.",
-        "en": "Assumes {pct} of pilgrims buy something at {articulo} as they pass. There is no other within 300 m, "
+        "en": "Assumes {pct} of pilgrims buy something at {articulo} as they pass. There is no other within 1 km, "
               "so all those customers would go to the new one."},
     "sup.captura_pct.nota.1": {
         "es": "Supone que el {pct} de los peregrinos compra en {articulo} al pasar y que se reparten entre el que ya "
-              "hay a 300 m o menos y el nuevo.",
+              "hay a 1 km o menos y el nuevo.",
         "gl": "Supón que o {pct} dos peregrinos compra en {articulo} ao pasar e que se reparten entre o que xa hai "
-              "a 300 m ou menos e o novo.",
+              "a 1 km ou menos e o novo.",
         "en": "Assumes {pct} of pilgrims buy something at {articulo} as they pass, shared between the one already "
-              "within 300 m and the new one."},
+              "within 1 km and the new one."},
     "sup.captura_pct.nota.n": {
         "es": "Supone que el {pct} de los peregrinos compra en {articulo} al pasar y que se reparten entre los {n} "
-              "que ya hay a 300 m o menos y el nuevo.",
+              "que ya hay a 1 km o menos y el nuevo.",
         "gl": "Supón que o {pct} dos peregrinos compra en {articulo} ao pasar e que se reparten entre os {n} que xa "
-              "hai a 300 m ou menos e o novo.",
+              "hai a 1 km ou menos e o novo.",
         "en": "Assumes {pct} of pilgrims buy something at {articulo} as they pass, shared between the {n} already "
-              "within 300 m and the new one."},
+              "within 1 km and the new one."},
     "sup.clientes_locales_dia": {"es": "Clientes locales al día", "gl": "Clientes locais ao día",
                                  "en": "Local customers per day"},
     "sup.clientes_locales_dia.nota": {
@@ -276,6 +310,7 @@ TEXTOS: dict[str, T] = {
     "unidad.proporción de los que pasan": {"es": "proporción de los que pasan", "gl": "proporción dos que pasan",
                                            "en": "share of those passing"},
     "unidad.clientes/día": {"es": "clientes/día", "gl": "clientes/día", "en": "customers/day"},
+    "unidad.clientes/día por persona": {"es": "clientes/día", "gl": "clientes/día", "en": "customers/day"},
     "unidad.€": {"es": "€", "gl": "€", "en": "€"},
     "unidad.mes": {"es": "mes", "gl": "mes", "en": "month"},
     "unidad.proporción de las ventas": {"es": "proporción de las ventas", "gl": "proporción das vendas",
@@ -329,6 +364,13 @@ TEXTOS: dict[str, T] = {
         "es": "Siguen con el valor por defecto: {lista}. Sustitúyelos por los de tu proyecto.",
         "gl": "Seguen co valor por defecto: {lista}. Substitúeos polos do teu proxecto.",
         "en": "Still at their default value: {lista}. Replace them with your project's figures."},
+    "aviso.capacidad": {
+        "es": "En {meses} meses llegan más clientes de los que puede atender tu equipo (unos {tope} al día): el "
+              "cálculo se queda en ese tope. Con más personas venderías más, pero también costaría más.",
+        "gl": "En {meses} meses chegan máis clientes dos que pode atender o teu equipo (uns {tope} ao día): o "
+              "cálculo queda nese tope. Con máis persoas venderías máis, pero tamén custaría máis.",
+        "en": "In {meses} months more customers arrive than your team can serve (about {tope} a day): the "
+              "calculation stops at that cap. More staff would sell more, but would also cost more."},
     "aviso.alquiler_bajo": {
         "es": "El alquiler estimado es el {peso} de las ventas y {ambito} la media es el {media}: con esa media "
               "pagarías unos {referencia} al mes. Los locales en la calle del Camino pueden costar más que la "
@@ -465,8 +507,8 @@ TEXTOS: dict[str, T] = {
     "pdf.estimacion_minimo": {"es": "Estimación (mínimo)", "gl": "Estimación (mínimo)", "en": "Estimate (minimum)"},
     "pdf.pico": {"es": "Peregrinos al día en el mes de más paso", "gl": "Peregrinos ao día no mes de máis paso",
                  "en": "Pilgrims per day in the busiest month"},
-    "pdf.mismo_tipo": {"es": "Negocios del mismo tipo a 300 m o menos", "gl": "Negocios do mesmo tipo a 300 m ou menos",
-                       "en": "Businesses of the same type within 300 m"},
+    "pdf.mismo_tipo": {"es": "Negocios del mismo tipo a 1 km o menos", "gl": "Negocios do mesmo tipo a 1 km ou menos",
+                       "en": "Businesses of the same type within 1 km"},
     "pdf.plazas_1km": {"es": "Plazas de albergue a 1 km o menos", "gl": "Prazas de albergue a 1 km ou menos",
                        "en": "Hostel beds within 1 km"},
     "pdf.supuestos": {"es": "Supuestos", "gl": "Supostos", "en": "Assumptions"},

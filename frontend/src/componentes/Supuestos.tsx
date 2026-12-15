@@ -100,35 +100,57 @@ function CampoMeses({ s, alCambiar }: FilaProps) {
   );
 }
 
+/** Lo que más mueve el resultado y conviene revisar primero; el resto queda plegado (y a la vista si lo cambias). */
+const ESENCIALES = new Set([
+  "peregrinos_anuales", "captura_pct", "plazas", "factor_ocupacion", "ticket_medio", "meses_abiertos", "empleados",
+  "local_en_propiedad",
+]);
+
+function Fila({ s, alCambiar }: FilaProps) {
+  const tx = useT().supuestos;
+  const meses = s.clave === "meses_abiertos";
+  const regimen = s.clave === "local_en_propiedad";
+  const editable = s.editable && !Array.isArray(s.valor);
+  return (
+    <li className={s.origen === "usuario" ? "es-usuario" : undefined}>
+      <div className="sup-cabeza">
+        <span className="sup-etiqueta" id={`sup-${s.clave}`}>{s.etiqueta}</span>
+        <Origen origen={s.origen} />
+      </div>
+      <div className="sup-valor">
+        {meses ? <CampoMeses s={s} alCambiar={alCambiar} />
+          : regimen ? <CampoRegimen s={s} alCambiar={alCambiar} />
+          : editable ? <CampoNumero s={s} alCambiar={alCambiar} />
+          : <span className="sup-fijo">{mostrarValor(s)}</span>}
+        {s.origen === "usuario" && (
+          <button type="button" className="boton-texto" onClick={() => alCambiar(s.clave, null)}>
+            {tx.volver}
+          </button>
+        )}
+      </div>
+      {s.nota && <p className="nota sup-nota" id={`${s.clave}-nota`}>{s.nota}</p>}
+    </li>
+  );
+}
+
 export function TablaSupuestos({ supuestos, alCambiar }: { supuestos: Supuesto[]; alCambiar: FilaProps["alCambiar"] }) {
   const tx = useT().supuestos;
+  const visible = (s: Supuesto) => ESENCIALES.has(s.clave) || s.origen === "usuario";
+  const resto = supuestos.filter((s) => !visible(s));
   return (
-    <ul className="supuestos">
-      {supuestos.map((s) => {
-        const meses = s.clave === "meses_abiertos";
-        const regimen = s.clave === "local_en_propiedad";
-        const editable = s.editable && !Array.isArray(s.valor);
-        return (
-          <li key={s.clave} className={s.origen === "usuario" ? "es-usuario" : undefined}>
-            <div className="sup-cabeza">
-              <span className="sup-etiqueta" id={`sup-${s.clave}`}>{s.etiqueta}</span>
-              <Origen origen={s.origen} />
-            </div>
-            <div className="sup-valor">
-              {meses ? <CampoMeses s={s} alCambiar={alCambiar} />
-                : regimen ? <CampoRegimen s={s} alCambiar={alCambiar} />
-                : editable ? <CampoNumero s={s} alCambiar={alCambiar} />
-                : <span className="sup-fijo">{mostrarValor(s)}</span>}
-              {s.origen === "usuario" && (
-                <button type="button" className="boton-texto" onClick={() => alCambiar(s.clave, null)}>
-                  {tx.volver}
-                </button>
-              )}
-            </div>
-            {s.nota && <p className="nota sup-nota" id={`${s.clave}-nota`}>{s.nota}</p>}
-          </li>
-        );
-      })}
-    </ul>
+    <>
+      <ul className="supuestos">
+        {supuestos.filter(visible).map((s) => <Fila key={s.clave} s={s} alCambiar={alCambiar} />)}
+      </ul>
+      {resto.length > 0 && (
+        <details className="mas-supuestos">
+          <summary>{tx.mas(resto.length)}</summary>
+          <p className="nota">{tx.masNota}</p>
+          <ul className="supuestos">
+            {resto.map((s) => <Fila key={s.clave} s={s} alCambiar={alCambiar} />)}
+          </ul>
+        </details>
+      )}
+    </>
   );
 }

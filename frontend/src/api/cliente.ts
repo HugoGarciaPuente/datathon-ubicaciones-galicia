@@ -1,5 +1,6 @@
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import type {
+  Afluencia,
   Analisis,
   Escenario,
   FichaMunicipio,
@@ -7,6 +8,7 @@ import type {
   Fuentes,
   NombreEscenario,
   Perfil,
+  Ranking,
   ResultadoBusqueda,
   Ruta,
   Sector,
@@ -76,6 +78,17 @@ export const useFichaMunicipio = (ine: string | undefined) =>
     queryFn: () => pedir<FichaMunicipio>(`/municipios/${ine}`),
     enabled: !!ine,
     staleTime: UNA_HORA,
+  });
+
+export const useAfluencia = () =>
+  useQuery({ queryKey: [idioma(), "afluencia"], queryFn: () => pedir<Afluencia>("/afluencia"), staleTime: UNA_HORA });
+
+export const useRanking = (sector: Sector, ruta: string | null, n = 10) =>
+  useQuery({
+    queryKey: [idioma(), "ranking", sector, ruta, n],
+    queryFn: () => pedir<Ranking>(`/ranking?sector=${sector}&n=${n}${ruta ? `&ruta=${encodeURIComponent(ruta)}` : ""}`),
+    staleTime: UNA_HORA,
+    placeholderData: keepPreviousData,
   });
 
 export const useFuentes = () => useQuery({ queryKey: [idioma(), "fuentes"], queryFn: () => pedir<Fuentes>("/fuentes"), staleTime: UNA_HORA });

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { descargarInforme, situar, useViabilidad, type PeticionViabilidad } from "../api/cliente";
 import type { Analisis, Escenario, NombreEscenario, ResultadoEscenario, Sector } from "../api/tipos";
@@ -67,7 +67,7 @@ function SinPunto() {
           ))}
         </ul>
         {error && <p className="aviso error" role="alert">{error}</p>}
-        <p>{t.enMapa(<Link to="/">{t.enMapaEnlace}</Link>)}</p>
+        <p>{t.enMapa(<Link to="/mapa">{t.enMapaEnlace}</Link>)}</p>
       </div>
     </div>
   );
@@ -142,18 +142,18 @@ export function Simulador() {
                 <ResultadoMensual resultado={a.resultados.base.resultado_mes} ventas={a.resultados.base.ventas_mes}
                   abiertos={(a.supuestos.find((s) => s.clave === "meses_abiertos")?.valor as boolean[]) ?? Array(12).fill(true)} />
               </section>
-              <section aria-labelledby="sen-t" className="bloque">
-                <h2 id="sen-t">{t.sensibilidadH2}</h2>
+              <p className="aviso aviso-legal"><strong>{a.aviso_legal}</strong></p>
+              {a.avisos.length > 0 && (
+                <Plegable id="av-t" titulo={t.plegado.avisos(a.avisos.length)}>
+                  <ul className="avisos">
+                    {a.avisos.map((av) => <li key={av}>{av}</li>)}
+                  </ul>
+                </Plegable>
+              )}
+              <Plegable id="sen-t" titulo={t.plegado.sensibilidad}>
                 <Tornado sensibilidad={a.sensibilidad} base={a.resultados.base.resultado} ventas={a.resultados.base.ventas} />
-              </section>
+              </Plegable>
               <Contexto a={a} />
-              <section aria-labelledby="av-t" className="bloque">
-                <h2 id="av-t">{t.tenEnCuenta}</h2>
-                <ul className="avisos">
-                  {a.avisos.map((av) => <li key={av}>{av}</li>)}
-                </ul>
-                <p className="aviso"><strong>{a.aviso_legal}</strong></p>
-              </section>
               {peticion && <Descargas peticion={peticion} />}
               <p>
                 <Link to={`/comparar?t=${a.tramo.tramo_id}&sector=${a.sector}${cambiosComunes(p).size ? `&${cambiosComunes(p)}` : ""}`}>
@@ -165,6 +165,16 @@ export function Simulador() {
         </div>
       )}
     </div>
+  );
+}
+
+/** Sección plegada: el título queda a la vista y el contenido a un clic. */
+function Plegable({ id, titulo, clase, children }: { id: string; titulo: string; clase?: string; children: ReactNode }) {
+  return (
+    <details className={`bloque plegable${clase ? ` ${clase}` : ""}`}>
+      <summary><h2 id={id}>{titulo}</h2></summary>
+      {children}
+    </details>
   );
 }
 
@@ -186,7 +196,7 @@ function Punto({ a }: { a: Analisis }) {
         {!a.tramo.flujo_asignado && (
           <p className="aviso">{tx.simulador.punto.variante}</p>
         )}
-        <p className="nota"><Link to={`/?tramo=${a.tramo.tramo_id}&sector=${a.sector}`}>{tx.comun.verEnMapa}</Link></p>
+        <p className="nota"><Link to={`/mapa?tramo=${a.tramo.tramo_id}&sector=${a.sector}`}>{tx.comun.verEnMapa}</Link></p>
       </div>
     </div>
   );
@@ -233,7 +243,7 @@ function Veredicto({ a }: { a: Analisis }) {
         </div>
         <div>
           <dt>{v.competidores}</dt>
-          <dd>{num(a.competencia.a_300m)}{a.sector === "albergue" ? v.plazas1km(num(a.competencia.plazas_albergue_1km)) : ""}</dd>
+          <dd>{num(a.competencia.a_1km)}{a.sector === "albergue" ? v.plazas1km(num(a.competencia.plazas_albergue_1km)) : ""}</dd>
         </div>
       </dl>
     </section>
@@ -316,10 +326,10 @@ function Contexto({ a }: { a: Analisis }) {
   const ref = a.referencia_sector;
   const base = a.resultados.base;
   const t = useT().simulador.contexto;
+  const tPleg = useT().simulador.plegado;
   if (!("cnae" in ref)) return null;
   return (
-    <section aria-labelledby="ctx-t" className="bloque">
-      <h2 id="ctx-t">{t.h2}</h2>
+    <Plegable id="ctx-t" titulo={tPleg.contexto}>
       <p>
         {t.texto({
           cnae: ref.cnae, periodo: ref.periodo, ebe: pct(ref.margen_ebe, 1), personal: pct(ref.personal_pct, 1),
@@ -327,13 +337,14 @@ function Contexto({ a }: { a: Analisis }) {
         })}
       </p>
       <p className="nota">{t.nota}</p>
-    </section>
+    </Plegable>
   );
 }
 
 function Descargas({ peticion }: { peticion: PeticionViabilidad }) {
   const [estado, setEstado] = useState<string | null>(null);
   const t = useT().simulador.descargas;
+  const tp = useT().simulador.plegado;
   const bajar = async (tipo: "pdf" | "xlsx") => {
     setEstado(t.preparando(tipo.toUpperCase()));
     try {
@@ -344,8 +355,7 @@ function Descargas({ peticion }: { peticion: PeticionViabilidad }) {
     }
   };
   return (
-    <section aria-labelledby="desc-t" className="bloque descargas">
-      <h2 id="desc-t">{t.h2}</h2>
+    <Plegable id="desc-t" titulo={tp.descargas} clase="descargas">
       <p>{t.texto}</p>
       <div className="acciones">
         <button type="button" className="boton" onClick={() => bajar("pdf")}>{t.pdf}</button>
@@ -353,6 +363,6 @@ function Descargas({ peticion }: { peticion: PeticionViabilidad }) {
       </div>
       <p className="nota" role="status" aria-live="polite">{estado}</p>
       <p className="nota">{t.nota}</p>
-    </section>
+    </Plegable>
   );
 }

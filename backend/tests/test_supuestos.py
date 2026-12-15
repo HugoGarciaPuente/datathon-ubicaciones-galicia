@@ -2,7 +2,7 @@
 import pytest
 
 from app.dominio import supuestos as sup
-from app.dominio.viabilidad import Sector, simular
+from app.dominio.viabilidad import DIAS_MES, Sector, simular
 
 REPARTO = tuple([1 / 12] * 12)
 OCUPACION = tuple([0.3] * 12)
@@ -10,7 +10,7 @@ OCUPACION = tuple([0.3] * 12)
 
 def ctx(sector=Sector.BAR, competidores=0, peregrinos=36_500.0):
     return sup.Contexto(sector=sector, peregrinos_anuales=peregrinos, reparto_mensual=REPARTO,
-                        ocupacion_albergues=OCUPACION, coste_laboral_mes=1800.0, competidores_300m=competidores)
+                        ocupacion_albergues=OCUPACION, coste_laboral_mes=1800.0, competidores=competidores)
 
 
 def test_la_captura_se_reparte_entre_los_competidores_y_el_nuevo():
@@ -103,7 +103,7 @@ GASTOS = {"consumos_pct": 0.4189, "arrendamientos_pct": 0.0639, "serv_ext_sin_al
 
 def ctx_local(sector=Sector.BAR, inmueble=PALAS, gastos=None):
     return sup.Contexto(sector=sector, peregrinos_anuales=36_500.0, reparto_mensual=REPARTO,
-                        ocupacion_albergues=OCUPACION, coste_laboral_mes=1800.0, competidores_300m=0,
+                        ocupacion_albergues=OCUPACION, coste_laboral_mes=1800.0, competidores=0,
                         inmueble=inmueble, gastos_sector=gastos or {})
 
 
@@ -164,3 +164,23 @@ def test_el_coste_variable_sale_de_la_eee_cuando_hay_dato():
     assert "6,4 %" in v["alquiler_mes"].nota and "11 %" in v["otros_fijos_mes"].nota
     sin = _valores(sup.por_defecto(ctx_local()))
     assert sin["coste_variable_pct"].origen == "supuesto"
+
+
+def test_ocupacion_del_albergue_sigue_a_los_peregrinos_por_plaza():
+    from app.dominio.supuestos import factor_ocupacion
+    # en la media gallega, la media del INE; el doble de peregrinos por plaza, √2; los extremos se acotan
+    assert factor_ocupacion(330 * 100, 70, 30, 330) == pytest.approx(1.0)
+    assert factor_ocupacion(660 * 100, 70, 30, 330) == pytest.approx(1.41)
+    assert factor_ocupacion(10, 500, 30, 330) == 0.5
+    assert factor_ocupacion(10**7, 0, 30, 330) == 1.6
+    assert factor_ocupacion(1000, 0, 30, 0) == 1.0           # sin referencia, la media
+
+
+def test_equipo_por_defecto_atiende_la_demanda_media_en_medias_jornadas():
+    from app.dominio.supuestos import demanda_media_dia, equipo_para
+    reparto = tuple(d / 365 for d in DIAS_MES)
+    # 36.500 al año = 100 al día; 25 % entra + 30 locales = 55 clientes
+    assert demanda_media_dia(36_500, reparto, (True,) * 12, 0.25, 30) == pytest.approx(55)
+    assert equipo_para(55, 60, 2) == 2                        # no baja del mínimo del sector
+    assert equipo_para(250, 60, 2) == 4.5                     # 250 / 60 = 4,17 → 4,5
+    assert equipo_para(10_000, 60, 2) == 8                    # tope

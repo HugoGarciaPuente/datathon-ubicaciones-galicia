@@ -39,12 +39,12 @@ export const en: Textos = {
     inicio: "home",
     secciones: "Sections",
     nav: {
-      mapa: "Map", perfil: "Route", perfilResto: " profile", simulador: "Simulator", comparar: "Compare",
+      inicio: "Home", mapa: "Map", perfil: "Route", perfilResto: " profile", simulador: "Simulator", comparar: "Compare",
       fuentes: "Sources", fuentesResto: " and method",
     },
     cargandoMapa: "Loading the map…",
     titulos: {
-      "/": "Map of the Way", "/perfil": "Route profile", "/simulador": "Viability simulator",
+      "/": "Where to open on the Way", "/mapa": "Map of the Way", "/perfil": "Route profile", "/simulador": "Viability simulator",
       "/comparar": "Compare locations", "/fuentes": "Sources and method",
     },
     tituloMunicipio: "Municipality",
@@ -91,6 +91,8 @@ export const en: Textos = {
     regimen: "Rent or buy the premises",
     alquilar: "Rent",
     comprar: "Buy",
+    mas: (n: S) => `More assumptions (${n})`,
+    masNota: "These barely move the result or already come from official data. You can still edit them.",
   },
 
   capas: {
@@ -274,6 +276,57 @@ export const en: Textos = {
     amplitud: "Spread",
   },
 
+  portada: {
+    h1: "Where to open on the Way",
+    entrada: "The municipalities where a new business would do best today, how pilgrim numbers are growing and when they come. For the detail, open any place in the simulator.",
+    fuente: "Pilgrim numbers: Pilgrim's Office Compostela certificates by route and month, 2023 to 2025. Ranking: our own model with the starting assumptions.",
+    verFuentes: "Sources and method",
+    avisoRangos: "The ranking uses the base scenario with the starting assumptions; the simulator shows the full range and lets you enter your own figures.",
+    cifras: {
+      total: (a: S) => `Compostelas in ${a}`,
+      desde: (v: S, a: S) => `${v} since ${a}`,
+      crece: "Fastest-growing route",
+      temporada: "In the 4 busiest months",
+      temporadaMeses: (m: S) => `of the year's pilgrims (${m})`,
+      invierno: "November to February",
+      pico: (pico: S, veces: S, valle: S) => `of the year; ${pico} gets ${veces} times more than ${valle}`,
+    },
+    ranking: {
+      h2: "The best places right now",
+      verMapa: "See on the map",
+      camino: "Route",
+      todos: "All",
+      resumen: (n: S, total: S, art: S) => `With the starting assumptions, opening ${art} would make a profit in ${n} of ${total} municipalities on the Way.`,
+      ninguno: (total: S, art: S) => `With the starting assumptions, opening ${art} would not cover its costs in any of the ${total} municipalities. These lose the least: with your own figures (fewer staff, price, beds) the result can change.`,
+      nota: "Each municipality is shown with its best point. The bars are the result of each month of a typical year: blue gains, rust loses, grey closed. Competition comes from OpenStreetMap, which may miss some rural bars and shops: check it on the ground.",
+      donde: (lugar: S, ruta: S, km: S) => `${lugar}, ${ruta}, km ${km}`,
+      alAnio: "a year (base scenario)",
+      mesesCubren: (n: number, m: number) => `${n} of ${m} months cover costs`,
+      plazas5km: (n: S) => `${n} hostel beds within 5 km`,
+      competidores: (n: S) => (n === "0" ? "No competitors within 1 km" : `${n} competitors within 1 km`),
+      peregrinos: (n: S) => `${n} pilgrims a year`,
+      tope: "capped by what the team can serve",
+      simular: "Simulate",
+      simularAria: (l: S) => `Simulate in ${l}`,
+      miniAria: (n: S, pierde: S) => `Monthly result: covers costs in ${n} months${pierde ? `; loses in ${pierde}` : ""}.`,
+    },
+    rutas: {
+      h2: (a: S, b: S) => `Compostelas by route, ${a} to ${b}`,
+      caption: (a: S, b: S) => `Compostelas by route in ${b} and change since ${a}`,
+      camino: "Route",
+      barra: "Share of the route",
+      cambio: (a: S) => `Since ${a}`,
+      total: "These routes",
+    },
+    estacional: {
+      h2: "When they come",
+      titulo: "Compostelas each month",
+      aria: (a: S) => `Compostelas per month over the last three years; ${a} highlighted.`,
+      verTabla: "See the monthly data as a table",
+      mes: "Month",
+    },
+  },
+
   simulador: {
     tipoNegocio: "Type of business",
     sinPunto: {
@@ -294,6 +347,13 @@ export const en: Textos = {
     anioTipoH2: "The typical year",
     sensibilidadH2: "Sensitivity",
     tenEnCuenta: "Bear in mind",
+    plegado: {
+      sensibilidad: "Which assumption matters most",
+      escenarios: "Change the scenarios",
+      avisos: (n: S) => `Keep in mind (${n})`,
+      contexto: "Compare with the sector average",
+      descargas: "Download the report (PDF or Excel)",
+    },
     compararCon: "Compare with other locations using these assumptions",
     punto: {
       tambien: (lista: S) => `Also on: ${lista}`,
@@ -314,7 +374,7 @@ export const en: Textos = {
       noLleno: "Not reached even with the hostel full",
       ocupacion: (p: S) => `${p} occupancy in the months open`,
       clientes: (a: S, b: S) => `${a} customers a day (with your assumptions, ${b})`,
-      competidores: "Competitors within 300 m",
+      competidores: "Competitors within 1 km",
       plazas1km: (n: S) => `, ${n} hostel beds within 1 km`,
     },
     tabla: {
@@ -363,7 +423,7 @@ export const en: Textos = {
     concepto: "Item",
     filas: {
       municipio: "Municipality", ruta: "Route", peregrinos: "Pilgrims a year (estimate)", agosto: "On an August day",
-      competidores: "Competitors within 300 m", rango: "Annual result (range)", base: "Result in the base scenario",
+      competidores: "Competitors within 1 km", rango: "Annual result (range)", base: "Result in the base scenario",
       ventas: "Sales in the base scenario", margen: "Margin in the base scenario", recuperar: "Recovering the investment",
       detalle: "Details",
     },
@@ -423,7 +483,7 @@ export const en: Textos = {
     viab: {
       h2: "How viability is calculated",
       pasos: [
-        ["Pilgrim customers.", "Pilgrims passing per year × official monthly split × share who stop (the sector's capture rate) ÷ (competitors within 300 m + 1). For a pilgrim hostel, the starting point is instead the average occupancy of Galician hostels in each month (INE, EOA)."],
+        ["Pilgrim customers.", "Pilgrims passing per year × official monthly split × share who stop (the sector's capture rate) ÷ (competitors within 1 km + 1), capped by what the people working can serve. For a pilgrim hostel, the starting point is instead the average occupancy of Galician hostels in each month (INE, EOA), adjusted by the pilgrims passing per bed within 5 km against the Galician average."],
         ["Local customers.", "An assumption per open day, which you can change."],
         ["Sales.", "Customers × price or average spend, in the months open only."],
         ["Costs.", "Variable cost on sales, staff (the sector's official labour cost, INE ETCL) in the months open, and rent and other fixed costs all year round."],

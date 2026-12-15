@@ -37,12 +37,12 @@ export const es = {
     inicio: "inicio",
     secciones: "Secciones",
     nav: {
-      mapa: "Mapa", perfil: "Perfil", perfilResto: " de ruta", simulador: "Simulador", comparar: "Comparar",
+      inicio: "Inicio", mapa: "Mapa", perfil: "Perfil", perfilResto: " de ruta", simulador: "Simulador", comparar: "Comparar",
       fuentes: "Fuentes", fuentesResto: " y método",
     },
     cargandoMapa: "Cargando el mapa…",
     titulos: {
-      "/": "Mapa del Camino", "/perfil": "Perfil de la ruta", "/simulador": "Simulador de viabilidad",
+      "/": "Dónde abrir en el Camino", "/mapa": "Mapa del Camino", "/perfil": "Perfil de la ruta", "/simulador": "Simulador de viabilidad",
       "/comparar": "Comparar puntos", "/fuentes": "Fuentes y método",
     } as Record<string, string>,
     tituloMunicipio: "Municipio",
@@ -89,6 +89,8 @@ export const es = {
     regimen: "Alquilar o comprar el local",
     alquilar: "Alquilar",
     comprar: "Comprar",
+    mas: (n: S) => `Más supuestos (${n})`,
+    masNota: "Lo que cambia poco el resultado o ya sale de datos oficiales. Puedes editarlo igual.",
   },
 
   capas: {
@@ -272,6 +274,57 @@ export const es = {
     amplitud: "Amplitud",
   },
 
+  portada: {
+    h1: "Dónde abrir en el Camino",
+    entrada: "Los concellos donde un negocio nuevo saldría mejor hoy, cómo crece la afluencia y cuándo llega. Para el detalle, abre cualquier lugar en el simulador.",
+    fuente: "Afluencia: compostelas de la Oficina del Peregrino por camino y mes, 2023 a 2025. Ranking: modelo propio con los supuestos de partida.",
+    verFuentes: "Fuentes y método",
+    avisoRangos: "El ranking usa el escenario base con los supuestos de partida; en el simulador verás el rango completo y podrás poner los tuyos.",
+    cifras: {
+      total: (a: S) => `Compostelas en ${a}`,
+      desde: (v: S, a: S) => `${v} desde ${a}`,
+      crece: "El camino que más crece",
+      temporada: "En los 4 meses fuertes",
+      temporadaMeses: (m: S) => `de los peregrinos del año (${m})`,
+      invierno: "De noviembre a febrero",
+      pico: (pico: S, veces: S, valle: S) => `del año; ${pico} recibe ${veces} veces más que ${valle}`,
+    },
+    ranking: {
+      h2: "Los mejores lugares ahora",
+      verMapa: "Ver en el mapa",
+      camino: "Camino",
+      todos: "Todos",
+      resumen: (n: S, total: S, art: S) => `Con los supuestos de partida, abrir ${art} daría beneficio en ${n} de ${total} concellos del Camino.`,
+      ninguno: (total: S, art: S) => `Con los supuestos de partida, abrir ${art} no cubriría costes en ninguno de los ${total} concellos. Estos son los que menos pierden: con tus propias cifras (menos personal, precio, plazas) el resultado puede cambiar.`,
+      nota: "Cada concello aparece con su mejor punto. Las barras son el resultado de cada mes del año tipo: azul gana, óxido pierde, gris cerrado. La competencia sale de OpenStreetMap, que en el rural puede no tener todos los bares y tiendas: compruébala sobre el terreno.",
+      donde: (lugar: S, ruta: S, km: S) => `${lugar}, ${ruta}, km ${km}`,
+      alAnio: "al año (escenario base)",
+      mesesCubren: (n: number, m: number) => `${n} de ${m} meses cubren gastos`,
+      plazas5km: (n: S) => `${n} plazas de albergue a 5 km`,
+      competidores: (n: S) => (n === "0" ? "Sin competidores a 1 km" : `${n} competidores a 1 km`),
+      peregrinos: (n: S) => `${n} peregrinos al año`,
+      tope: "limitado por lo que puede atender el equipo",
+      simular: "Simular",
+      simularAria: (l: S) => `Simular en ${l}`,
+      miniAria: (n: S, pierde: S) => `Resultado mensual: cubre gastos en ${n} meses${pierde ? `; pierde en ${pierde}` : ""}.`,
+    },
+    rutas: {
+      h2: (a: S, b: S) => `Compostelas por camino, ${a} a ${b}`,
+      caption: (a: S, b: S) => `Compostelas por camino en ${b} y variación desde ${a}`,
+      camino: "Camino",
+      barra: "Peso del camino",
+      cambio: (a: S) => `Desde ${a}`,
+      total: "Estos caminos",
+    },
+    estacional: {
+      h2: "Cuándo llegan",
+      titulo: "Compostelas de cada mes",
+      aria: (a: S) => `Compostelas por mes en los tres últimos años; destacado ${a}.`,
+      verTabla: "Ver los datos por mes en tabla",
+      mes: "Mes",
+    },
+  },
+
   simulador: {
     tipoNegocio: "Tipo de negocio",
     sinPunto: {
@@ -292,6 +345,13 @@ export const es = {
     anioTipoH2: "El año tipo",
     sensibilidadH2: "Sensibilidad",
     tenEnCuenta: "Ten en cuenta",
+    plegado: {
+      sensibilidad: "Qué supuesto pesa más",
+      escenarios: "Cambiar los escenarios",
+      avisos: (n: S) => `Ten en cuenta (${n})`,
+      contexto: "Comparar con la media del sector",
+      descargas: "Descargar el informe (PDF o Excel)",
+    },
     compararCon: "Comparar con otros puntos usando estos supuestos",
     punto: {
       tambien: (lista: S) => `También en: ${lista}`,
@@ -312,7 +372,7 @@ export const es = {
       noLleno: "No se alcanza ni con el albergue lleno",
       ocupacion: (p: S) => `${p} de ocupación los meses abiertos`,
       clientes: (a: S, b: S) => `${a} clientes al día (con tus supuestos, ${b})`,
-      competidores: "Competidores a 300 m",
+      competidores: "Competidores a 1 km",
       plazas1km: (n: S) => `, ${n} plazas de albergue a 1 km`,
     },
     tabla: {
@@ -361,7 +421,7 @@ export const es = {
     concepto: "Concepto",
     filas: {
       municipio: "Municipio", ruta: "Ruta", peregrinos: "Peregrinos al año (estimación)", agosto: "En un día de agosto",
-      competidores: "Competidores a 300 m", rango: "Resultado anual (rango)", base: "Resultado en el escenario base",
+      competidores: "Competidores a 1 km", rango: "Resultado anual (rango)", base: "Resultado en el escenario base",
       ventas: "Ventas en el escenario base", margen: "Margen en el escenario base", recuperar: "Recuperar la inversión",
       detalle: "Detalle",
     },
@@ -421,7 +481,7 @@ export const es = {
     viab: {
       h2: "Cómo se calcula la viabilidad",
       pasos: [
-        ["Clientes peregrinos.", "Peregrinos que pasan al año × reparto mensual oficial × parte que entra (la captura del sector) ÷ (competidores a 300 m + 1). En un albergue, en cambio, se parte de la ocupación media de los albergues de Galicia de cada mes (INE, EOA)."],
+        ["Clientes peregrinos.", "Peregrinos que pasan al año × reparto mensual oficial × parte que entra (la captura del sector) ÷ (competidores a 1 km + 1), con un tope: lo que pueden atender las personas que trabajan. En un albergue, en cambio, se parte de la ocupación media de los albergues de Galicia de cada mes (INE, EOA), corregida por los peregrinos que pasan por cada plaza a 5 km frente a la media gallega."],
         ["Clientes locales.", "Un supuesto por día abierto, que puedes cambiar."],
         ["Ventas.", "Clientes × precio o ticket medio, solo los meses abiertos."],
         ["Costes.", "Coste variable sobre ventas, personal (coste laboral oficial del sector, INE ETCL) los meses abiertos, alquiler y otros fijos todo el año."],

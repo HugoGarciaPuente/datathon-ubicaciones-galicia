@@ -171,3 +171,34 @@ def test_comparar_aplica_los_escenarios_editados(cliente, tramo_sarria):
     for d, e in zip(defecto["puntos"], editado["puntos"], strict=True):
         assert e["escenarios"]["pesimista"]["demanda"] == 0.5
         assert e["rango_resultado"][0] < d["rango_resultado"][0]
+
+
+def test_afluencia_cuadra_con_los_totales_oficiales(cliente):
+    a = cliente.get("/api/v1/afluencia").json()
+    assert a["anios"] == ["2023", "2024", "2025"]
+    # el total del año es la suma de sus meses, y los caminos de la tabla no pueden sumar más que eso
+    for anio in a["anios"]:
+        assert a["total"][anio] == pytest.approx(sum(a["meses"][anio]))
+        assert a["total_rutas"][anio] <= a["total"][anio]
+    frances = next(r for r in a["rutas"] if r["ruta_id"] == "frances")
+    assert frances["anios"]["2025"] == 241_995 and a["rutas"][0]["ruta_id"] == "frances"
+    e = a["estacionalidad"]
+    assert len(e["meses_temporada"]) == 4 and 0.4 < e["cuota_temporada"] < 0.8 and e["cuota_nov_feb"] < 0.1
+
+
+def test_ranking_un_concello_una_vez_y_ordenado(cliente):
+    r = cliente.get("/api/v1/ranking", params={"sector": "bar", "n": 20}).json()
+    municipios = [f["municipio"] for f in r["mejores"]]
+    assert len(municipios) == len(set(municipios)) == 20
+    resultados = [f["resultado"] for f in r["mejores"]]
+    assert resultados == sorted(resultados, reverse=True)
+    assert 0 < r["positivos"] <= r["lugares"]
+    # el primero se puede abrir en el simulador y da el mismo resultado base
+    f = r["mejores"][0]
+    v = cliente.post("/api/v1/viabilidad", json={"tramo_id": f["tramo_id"], "sector": "bar", "supuestos": {}}).json()
+    assert v["resultados"]["base"]["resultado"] == f["resultado"]
+
+
+def test_ranking_filtra_por_camino(cliente):
+    r = cliente.get("/api/v1/ranking", params={"sector": "tienda", "ruta": "ingles"}).json()
+    assert r["mejores"] and all(f["ruta_id"] == "ingles" for f in r["mejores"])

@@ -23,14 +23,32 @@ Cada cifra que muestra la web lleva una etiqueta de origen:
 
 ## Pantallas
 
-1. **Mapa** (`/`): rutas por tramos de 500 m con cuatro capas (demanda, competencia, saturación e índice) y la ficha del punto.
-2. **Perfil de ruta** (`/perfil`): la ruta como una línea, km a km hasta Santiago, con sus etapas. Destaca los últimos 100 km, un mercado aparte.
-3. **Simulador** (`/simulador`): veredicto en rango, escenarios editables, año tipo mes a mes, sensibilidad e informe en PDF o XLSX.
-4. **Comparar** (`/comparar`): hasta cuatro puntos lado a lado.
-5. **Municipio** (`/municipio/:ine`): población, empresas y renta (INE, con la tabla citada), más su tramo del Camino.
-6. **Fuentes y método** (`/fuentes`): cada fuente con su licencia, la validación del modelo y el método de viabilidad.
+1. **Inicio** (`/`): lo esencial a primera vista. Cuatro cifras de la afluencia (compostelas del último año y su
+   variación, el camino que más crece, el peso de la temporada alta y del invierno), los **mejores concellos ahora**
+   para el negocio elegido, con el resultado de cada mes en miniatura, y la evolución por camino y por mes de 2023 a 2025.
+2. **Mapa** (`/mapa`): rutas por tramos de 500 m con cuatro capas (demanda, competencia, saturación e índice) y la ficha del punto. Los enlaces antiguos `/?tramo=…` llevan aquí.
+3. **Perfil de ruta** (`/perfil`): la ruta como una línea, km a km hasta Santiago, con sus etapas. Destaca los últimos 100 km, un mercado aparte.
+4. **Simulador** (`/simulador`): veredicto en rango, los supuestos que más pesan y el año tipo a la vista; el resto
+   de supuestos, la sensibilidad, los avisos, la comparación con el sector y los informes PDF o XLSX, plegados a un clic.
+5. **Comparar** (`/comparar`): hasta cuatro puntos lado a lado.
+6. **Municipio** (`/municipio/:ine`): población, empresas y renta (INE, con la tabla citada), más su tramo del Camino.
+7. **Fuentes y método** (`/fuentes`): cada fuente con su licencia, la validación del modelo y el método de viabilidad.
 
 Todo el estado va en la URL: un enlace reproduce exactamente lo que se veía, supuestos editados incluidos.
+
+## Ranking, afluencia y estacionalidad
+
+- **Ranking** (`GET /api/v1/ranking?sector=&ruta=&n=`): simula con los supuestos de partida y el escenario base todos
+  los puntos con peregrinos asignados (unos 1.600, en un segundo, con caché por carga de datos) y deja el mejor de cada
+  concello. Es un orden, no una promesa: los primeros puestos tienen márgenes por encima de la media del sector (INE,
+  EEE) porque nadie les hace competencia a 1 km según OpenStreetMap, que en el rural no está completo.
+- **Afluencia** (`GET /api/v1/afluencia`): compostelas por camino y por mes de 2023 a 2025 (Oficina del Peregrino) y la
+  estacionalidad que se deriva (los cuatro meses fuertes, noviembre a febrero, mes pico frente al más flojo).
+- **Estacionalidad en el cálculo**: cada mes usa el reparto oficial de peregrinos; el equipo por defecto se dimensiona
+  para un día abierto medio y la demanda que pasa de lo que puede atender (clientes al día por persona) se pierde, así que
+  los meses de pico topan y los de invierno pueden perder.
+- **Ocupación del albergue**: la media gallega del INE (EOA) se corrige según los peregrinos que pasan por cada plaza
+  de albergue a 5 km, frente a la mediana gallega (unos 330), con la raíz cuadrada y entre 0,5 y 1,6 veces la media.
 
 ## Costes del local y del sector
 
@@ -120,6 +138,11 @@ cd pipeline; uv run python -m camino_etl.tramos
 - **OpenStreetMap no es un censo:** una «apertura» puede ser un negocio antiguo recién mapeado. El alojamiento usa el registro oficial (REAT).
 - **El índice dice dónde se abren negocios, no si serán rentables.** La rentabilidad la estima el simulador con supuestos que debes ajustar.
 - **Solo Galicia:** fuera de Galicia faltan el registro de alojamientos y el flujo por tramo.
+- **Serie corta:** la Oficina del Peregrino solo publica por camino y mes de forma descargable desde 2023; la tendencia es
+  de tres años. La serie de viajeros en albergues del INE (EOA) no sirve para la tendencia: cambió de cobertura y baja
+  mientras las compostelas suben.
+- **Flujo constante entre cruces:** dentro de un mismo camino el flujo solo cambia donde entra gente; por eso muchos
+  puntos seguidos empatan y el ranking los separa por competencia y por el índice del modelo.
 
 ## Licencias de los datos
 

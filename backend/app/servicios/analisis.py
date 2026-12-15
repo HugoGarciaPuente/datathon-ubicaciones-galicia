@@ -21,7 +21,7 @@ from app.dominio.viabilidad import (
     sensibilidad,
     simular,
 )
-from app.i18n import eur, localizar, pct, t
+from app.i18n import cifra, eur, localizar, pct, t
 from app.repositorios import camino as repo
 
 
@@ -45,31 +45,40 @@ def _gastos(series: dict[str, list[dict[str, Any]]], cnae: str) -> dict[str, flo
     return {k: series[f"{k}_{cnae}"][0]["valor"] for k in claves if series.get(f"{k}_{cnae}")}
 
 
-def contexto(con: Connection, tramo_id: int, sector: Sector) -> tuple[sup.Contexto, dict[str, Any]]:
-    tr = repo.tramo(con, tramo_id)
-    if tr is None:
-        raise NoEncontrado(t("err.tramo", id=tramo_id))
-    series = repo.series(con)
+def construir_contexto(tr: dict[str, Any], comp: dict[str, dict[str, Any]], series: dict[str, list[dict[str, Any]]],
+                       sector: Sector) -> sup.Contexto:
+    """Contexto del simulador a partir de lo ya leído: un punto (`tr`), su competencia por clave y las series."""
     reparto = sup.reparto_desde_conteos([f["valor"] for f in series["compostelas_mes_2025"]])
     ocup = sup.ocupacion_media_por_mes([(f["periodo"], f["valor"]) for f in series["ocupacion_albergues_galicia"]])
     etcl = series[sup.SERIE_ETCL[sector]][-4:]          # media de los cuatro últimos trimestres publicados
     if not etcl:
         raise LookupError(t("err.serie", serie=sup.SERIE_ETCL[sector]))
     coste_laboral = sum(f["valor"] for f in etcl) / len(etcl)
-    comp = {f["clave"]: f for f in repo.competencia(con, tramo_id)}
     clave = "alojamiento:albergue" if sector is Sector.ALBERGUE else sector.value
     c = comp.get(clave, {})
-    ctx = sup.Contexto(
+    albergues = comp.get("alojamiento:albergue", {})
+    return sup.Contexto(
         sector=sector,
         peregrinos_anuales=float(tr["peregrinos_anuales"]),
         reparto_mensual=reparto,
         ocupacion_albergues=ocup,
         coste_laboral_mes=coste_laboral,
-        competidores_300m=int(c.get("a_300m", 0)),
-        plazas_albergue_1km=int(comp.get("alojamiento:albergue", {}).get("plazas_1km", 0)),
+        competidores=int(c.get("a_1km", 0)),
+        plazas_albergue_1km=int(albergues.get("plazas_1km", 0)),
+        plazas_albergue_5km=int(albergues.get("plazas_5km", 0)),
+        peregrinos_por_plaza_galicia=(series.get("peregrinos_por_plaza_albergue") or [{"valor": None}])[0]["valor"],
         inmueble=_inmueble(tr),
         gastos_sector=_gastos(series, sup.CNAE_GASTOS[sector]),
     )
+
+
+def contexto(con: Connection, tramo_id: int, sector: Sector) -> tuple[sup.Contexto, dict[str, Any]]:
+    tr = repo.tramo(con, tramo_id)
+    if tr is None:
+        raise NoEncontrado(t("err.tramo", id=tramo_id))
+    series = repo.series(con)
+    comp = {f["clave"]: f for f in repo.competencia(con, tramo_id)}
+    ctx = construir_contexto(tr, comp, series, sector)
     referencia = {}
     cnae = sup.CNAE_REFERENCIA[sector]
     if cnae:
@@ -91,6 +100,7 @@ def _resultado(r: Resultado) -> dict[str, Any]:
         "equilibrio_ocupacion": _r(r.equilibrio_ocupacion), "meses_recuperacion": r.meses_recuperacion,
         "pernoctan_pct_de_los_que_pasan": _r(r.pernoctan_pct_de_los_que_pasan),
         "limitado_por_demanda": r.limitado_por_demanda,
+        "meses_limitados_capacidad": r.meses_limitados_capacidad,
         "ventas_mes": [round(x, -1) for x in r.ventas_mes],
         "resultado_mes": [round(x, -1) for x in r.resultado_mes],
         "unidades_mes": [round(x) for x in r.unidades_mes],
@@ -119,7 +129,11 @@ def avisos(ctx: sup.Contexto, base: Resultado, finales: list[sup.Supuesto]) -> l
         out.append(t("aviso.por_defecto", lista=", ".join(sin_tocar).lower()))
     if origen.get("coste_empleado_mes") == "oficial":
         out.append(t("aviso.coste_parcial"))
-    # El alquiler estimado sale de la vivienda: si pesa mucho menos sobre las ventas que la media del sector, avisa
+    if base.meses_limitados_capacidad:
+        valor_ = {x.clave: x.valor for x in finales}
+        tope = float(valor_.get("empleados", 0)) * float(valor_.get("capacidad_persona_dia", 0))
+        out.append(t("aviso.capacidad", meses=base.meses_limitados_capacidad, tope=cifra(round(tope))))
+        # El alquiler estimado sale de la vivienda: si pesa mucho menos sobre las ventas que la media del sector, avisa
     valor = {x.clave: x.valor for x in finales}
     media = ctx.gastos_sector.get("arrendamientos_pct")
     alquiler = float(valor.get("alquiler_mes", 0))
@@ -159,7 +173,7 @@ def analizar(con: Connection, tramo_id: int, sector: Sector, cambios: dict[str, 
         "sensibilidad": {"variacion": variacion, "variables": [
             {"variable": s.variable, "etiqueta": s.etiqueta, "resultado_bajo": _r(s.resultado_bajo),
              "resultado_alto": _r(s.resultado_alto), "amplitud": _r(s.amplitud)} for s in sens]},
-        "competencia": {"a_300m": ctx.competidores_300m, "plazas_albergue_1km": ctx.plazas_albergue_1km},
+        "competencia": {"a_1km": ctx.competidores, "plazas_albergue_1km": ctx.plazas_albergue_1km},
         "referencia_sector": extra["referencia_sector"],
         "avisos": avisos(ctx, base, finales),
         "aviso_legal": t("aviso.legal"),

@@ -44,6 +44,17 @@ export function eurCompacto(x: number): string {
   return idioma() === "en" ? `${x < 0 ? "-" : ""}€${c.format(Math.abs(x))}` : `${c.format(x)} €`;
 }
 
+/** Número abreviado para los ejes: «80 mil», «80K». */
+export function numCompacto(x: number): string {
+  return nf({ notation: "compact", maximumFractionDigits: 0 }).format(x);
+}
+
+/** Variación con signo: «+20 %», «−4 %». */
+export function variacion(x: number | null | undefined): string {
+  if (x == null) return "—";
+  return `${x > 0 ? "+" : x < 0 ? "−" : ""}${pct(Math.abs(x))}`;
+}
+
 /** Porcentaje: «25 %» en español y gallego (con espacio, como manda la norma), «25%» en inglés. */
 export function pct(x: number | null | undefined, decimales = 0): string {
   if (x == null) return "—";

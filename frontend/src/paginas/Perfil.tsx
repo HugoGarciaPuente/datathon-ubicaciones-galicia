@@ -174,7 +174,7 @@ function FichaEtapa({ etapa, ruta }: { etapa: Etapa; ruta: string }) {
           <div className="acciones">
             <Link className="boton" to={q("albergue")}>{t.albergue}</Link>
             <Link className="boton secundario" to={q("bar")}>{t.bar}</Link>
-            <Link className="boton secundario" to={`/?tramo=${etapa.tramo_fin}`}>{tx.comun.verEnMapa}</Link>
+            <Link className="boton secundario" to={`/mapa?tramo=${etapa.tramo_fin}`}>{tx.comun.verEnMapa}</Link>
           </div>
         )}
       </div>

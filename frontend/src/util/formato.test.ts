@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { fijarIdioma, idiomaNavegador } from "../i18n/estado";
-import { eur, eurResultado, km, meses, pct, rangoEur, rangoMeses, significativo } from "./formato";
+import { eur, eurResultado, km, meses, pct, rangoEur, rangoMeses, significativo, variacion } from "./formato";
 
 describe("cifras estimadas", () => {
   it("redondea a dos cifras significativas en cualquier magnitud y signo", () => {
@@ -60,5 +60,17 @@ describe("idioma del navegador", () => {
     expect(idiomaNavegador(["fr-FR", "es-ES"])).toBe("es");
     expect(idiomaNavegador(["fr-FR"])).toBe("es");
     expect(idiomaNavegador([])).toBe("es");
+  });
+});
+
+describe("variación entre años", () => {
+  afterEach(() => fijarIdioma("es"));
+  it("lleva signo y redondea a enteros", () => {
+    expect(variacion(0.1992)).toBe("+20 %");
+    expect(variacion(-0.044)).toBe("−4 %");
+    expect(variacion(0)).toBe("0 %");
+    expect(variacion(null)).toBe("—");
+    fijarIdioma("en");
+    expect(variacion(0.697)).toBe("+70%");
   });
 });

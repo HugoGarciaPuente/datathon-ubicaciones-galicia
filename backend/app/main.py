@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from psycopg import OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.api import fuentes, informes, lugares, rutas, viabilidad
+from app.api import fuentes, informes, lugares, resumen, rutas, viabilidad
 from app.config import Ajustes, ajustes
 from app.db import crear_pool
 from app.i18n import fijar, t
@@ -107,7 +107,7 @@ def crear_app(a: Ajustes | None = None) -> FastAPI:
         log.exception("error no controlado")
         return error(500, t("err.interno"))
 
-    for r in (rutas.router, lugares.router, viabilidad.router, informes.router, fuentes.router):
+    for r in (rutas.router, lugares.router, viabilidad.router, informes.router, fuentes.router, resumen.router):
         app.include_router(r)
 
     if a.frontend_dir and Path(a.frontend_dir).is_dir():

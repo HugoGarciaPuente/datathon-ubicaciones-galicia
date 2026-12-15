@@ -113,7 +113,10 @@ def generar(a: dict[str, Any], fuentes: list[dict[str, Any]]) -> bytes:
             an.cell(r, 6, ocup[m]).number_format = PCT
             an[f"{u}{r}"] = (f"=IF(D{r}=1,MIN({ref['plazas']}*MIN(1,F{r}*{ref['factor_ocupacion']}),E{r}/B{r})*B{r},0)")
         else:
-            an[f"{u}{r}"] = (f"=IF(D{r}=1,(E{r}/B{r}*{ref['captura_pct']}+{ref['clientes_locales_dia']})*B{r},0)")
+            demanda = f"E{r}/B{r}*{ref['captura_pct']}+{ref['clientes_locales_dia']}"
+            if "capacidad_persona_dia" in ref:   # lo que el equipo puede atender al día pone el tope
+                demanda = f"MIN({demanda},{ref['empleados']}*{ref['capacidad_persona_dia']})"
+            an[f"{u}{r}"] = f"=IF(D{r}=1,({demanda})*B{r},0)"
         an[f"{u}{r}"].number_format = NUM
         v, cv, pe, fi, re = (c_[k] for k in ("ventas", "coste_variable", "personal", "fijos", "resultado"))
         an[f"{v}{r}"] = f"={u}{r}*{ref['ticket_medio']}"

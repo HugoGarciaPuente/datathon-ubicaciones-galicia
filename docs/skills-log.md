@@ -18,6 +18,7 @@ salvo que se indique).
 | 2026-12-14 | Modo oscuro | búsquedas de paletas de color | **`jezweb/claude-skills@color-palette`** (3,8K inst.). Revisada: guía de escalas, tokens semánticos y contraste, sin scripts | — |
 | 2026-12-14 | Accesibilidad | `web accessibility wcag` | **`addyosmani/web-quality-skills@accessibility`** (81,1K inst., Addy Osmani). Revisada: guía WCAG 2.2, sin scripts | `bkjain655/…` (14), `vaquarkhan/…` (8), `mindrally/skills@accessibility-a11y` (2,9K; autor sin reputación contrastada). Ya disponible: `web-design-guidelines` (979K) |
 | 2026-12-15 | Precios de inmuebles y costes | `real estate prices`, `open data statistics` | — (nada con ≥ 1K inst. ni fuente reconocida; se sigue con `python-testing-patterns`, `postgresql-table-design`, `anthropic-skills:xlsx` y `anthropic-skills:pdf`) | `kaneliu120/opendata-best-mcp@opendata-best` (1), `scrape-badger/agent-skills@scrapebadger` (1), `hologrow/…@apify-ecommerce` (1) |
+| 2026-12-15 | Portada, ranking, estacionalidad y calidad de datos | `dashboard ranking`, `kpi dashboard`, `progressive disclosure ui`, `ux simplification`, `time series seasonality`, `data quality`, `pandera` | **`wshobson/agents@kpi-dashboard-design`** (19,4K inst.) y **`wshobson/agents@data-quality-frameworks`** (12,5K inst.). Revisadas: solo guía, sin scripts | Progressive disclosure y UX (< 400 inst.), series temporales (máx. 624), `pandera` (< 400). Conectores del registro MCP: solo meteorología (Xweather, AccuWeather, Tomorrow.io) y otros ajenos al tema; ninguno de peregrinos ni de turismo, no se conecta ninguno |
 
 ## Skills propias usadas por fase
 
@@ -31,3 +32,6 @@ salvo que se indique).
 - Idiomas y modo oscuro: `i18n-expert` (paridad de claves, formatos por idioma, errores de la API traducidos), `color-palette` y `dataviz` (rampas y marcas del tema oscuro validadas con `validate_palette.js --mode dark`).
 - Contenedores y CI: `multi-stage-dockerfile`, `docker-compose-patterns` (validación con su `verify-compose.sh`), `github-actions-efficiency` (caché por lockfile, cancelación por concurrencia, sin filtros de rutas que oculten validaciones).
 - Tests: `python-testing-patterns`.
+- Portada y auditoría de datos: `kpi-dashboard-design` (cuatro cifras con su contexto, del resumen al detalle, sin
+  saturar, pensando en el móvil), `data-quality-frameworks` (comprobaciones de coherencia: totales que cuadran, rangos
+  plausibles por sector, series con cambios de cobertura) y `dataviz` (forma de «énfasis» para la estacionalidad).

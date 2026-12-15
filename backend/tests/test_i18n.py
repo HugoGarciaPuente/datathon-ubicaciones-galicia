@@ -61,7 +61,7 @@ def test_cifras_con_el_formato_de_cada_idioma(idioma, numero, euros, porcentaje,
 
 
 CTX = sup.Contexto(sector=Sector.BAR, peregrinos_anuales=50_000, reparto_mensual=(1 / 12,) * 12,
-                   ocupacion_albergues=(0.5,) * 12, coste_laboral_mes=2000, competidores_300m=2)
+                   ocupacion_albergues=(0.5,) * 12, coste_laboral_mes=2000, competidores=2)
 
 
 def test_los_supuestos_salen_en_el_idioma_pedido_sin_cambiar_los_codigos():

@@ -205,7 +205,7 @@ export interface Analisis {
     variacion: number;
     variables: { variable: string; etiqueta: string; resultado_bajo: number; resultado_alto: number; amplitud: number }[];
   };
-  competencia: { a_300m: number; plazas_albergue_1km: number };
+  competencia: { a_1km: number; plazas_albergue_1km: number };
   referencia_sector: { cnae: string; margen_ebe: number; personal_pct: number; compras_pct: number; periodo: string } | Record<string, never>;
   avisos: string[];
   aviso_legal: string;
@@ -273,4 +273,56 @@ export interface ResultadoBusqueda {
   municipio: string | null;
   tramo_id: number | null;
   municipio_ine: string | null;
+}
+
+/** Un concello del ranking de la portada: su mejor punto con los supuestos de partida (escenario base). */
+export interface LugarRanking {
+  tramo_id: number;
+  lugar: string;
+  municipio: string | null;
+  provincia: string | null;
+  ruta_id: string;
+  ruta: string;
+  km_santiago: number | null;
+  peregrinos: number;
+  variacion_ruta: number | null;
+  competidores_1km: number;
+  plazas_albergue_5km: number;
+  indice: number;
+  resultado: number;
+  ventas: number;
+  meses_recuperacion: number | null;
+  resultado_mes: number[];
+  ventas_mes: number[];
+  meses_cubren: number;
+  meses_abiertos: boolean[];
+  factor_ocupacion: number | null;
+  limitado_capacidad: boolean;
+}
+
+export interface Ranking {
+  sector: Sector;
+  lugares: number;
+  positivos: number;
+  mejores: LugarRanking[];
+}
+
+export interface Afluencia {
+  anios: string[];
+  total: Record<string, number>;
+  variacion_total: number;
+  /** Suma de los caminos de la tabla (algo menor que el total oficial, que incluye otros caminos) */
+  total_rutas?: Record<string, number>;
+  variacion_rutas?: number;
+  rutas: { ruta_id: string; nombre: string; color: string; anios: Record<string, number | null>; variacion: number | null }[];
+  meses: Record<string, number[]>;
+  estacionalidad: {
+    mes_pico: number;
+    mes_valle: number;
+    pico_sobre_valle: number | null;
+    cuota_temporada: number;
+    meses_temporada: number[];
+    cuota_nov_feb: number;
+  };
+  fuente_id: string;
 }

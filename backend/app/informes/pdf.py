@@ -213,7 +213,7 @@ def generar(a: dict[str, Any], fuentes: list[dict[str, Any]]) -> bytes:
     filas = [[t("pdf.concepto"), t("pdf.valor"), t("pdf.origen")],
              [peregrinos["etiqueta"], num(peregrinos["valor"]), t("pdf.estimacion_minimo")],
              [t("pdf.pico"), num(tr["peregrinos_dia_pico"]), t("origen.modelo")],
-             [t("pdf.mismo_tipo"), num(comp["a_300m"]), "OSM / REAT"],
+             [t("pdf.mismo_tipo"), num(comp["a_1km"]), "OSM / REAT"],
              [t("pdf.plazas_1km"), num(comp["plazas_albergue_1km"]), "REAT (Xunta)"]]
     h.append(_tabla(filas, [95 * mm, 35 * mm, 50 * mm], derecha=(1,)))
 

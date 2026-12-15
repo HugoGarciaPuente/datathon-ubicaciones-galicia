@@ -8,6 +8,7 @@ import { Fuentes } from "./paginas/Fuentes";
 import { Municipio } from "./paginas/Municipio";
 import { NoEncontrada } from "./paginas/NoEncontrada";
 import { Perfil } from "./paginas/Perfil";
+import { Portada } from "./paginas/Portada";
 import { Simulador } from "./paginas/Simulador";
 import { Ajustes } from "./componentes/Ajustes";
 import { useT } from "./i18n";
@@ -36,7 +37,7 @@ export function App() {
   const t = useT();
   const n = t.app.nav;
   const { pathname } = useLocation();
-  const esMapa = pathname === "/";
+  const esMapa = pathname === "/mapa";
   return (
     <>
       <a className="saltar" href="#contenido">{t.app.saltar}</a>
@@ -46,7 +47,8 @@ export function App() {
           <span translate="no" lang="gl" aria-hidden="true">O camiño<br />das oportunidades</span>
         </Link>
         <nav className="nav" aria-label={t.app.secciones}>
-          <NavLink to="/" end>{n.mapa}</NavLink>
+          <NavLink to="/" end>{n.inicio}</NavLink>
+          <NavLink to="/mapa">{n.mapa}</NavLink>
           <NavLink to="/perfil">{n.perfil}<span className="nav-larga">{n.perfilResto}</span></NavLink>
           <NavLink to="/simulador">{n.simulador}</NavLink>
           <NavLink to="/comparar">{n.comparar}</NavLink>
@@ -58,7 +60,8 @@ export function App() {
       <main id="contenido" tabIndex={-1} className={esMapa ? "main-mapa" : undefined}>
         <Suspense fallback={<p className="cargando pagina">{t.app.cargandoMapa}</p>}>
           <Routes>
-            <Route path="/" element={<Explorador />} />
+            <Route path="/" element={<Portada />} />
+            <Route path="/mapa" element={<Explorador />} />
             <Route path="/perfil" element={<Perfil />} />
             <Route path="/simulador" element={<Simulador />} />
             <Route path="/comparar" element={<Comparar />} />

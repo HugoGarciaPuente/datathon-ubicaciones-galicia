@@ -8,7 +8,8 @@ Convenciones:
 - Euros corrientes, sin IVA, antes de impuestos y amortizaciones (resultado ≈ EBITDA).
 - Año tipo de 365 días; cada mes con sus días naturales.
 - Albergue: la unidad de venta es la plaza-noche; el "ticket" es el precio por plaza.
-- Resto: la unidad de venta es el cliente; demanda = peregrinos que pasan × captura + clientes locales.
+- Resto: la unidad de venta es el cliente; demanda = peregrinos que pasan × captura + clientes locales, con un tope
+  de clientes al día por persona trabajando (lo que el equipo puede atender).
 - Meses cerrados: sin ventas, sin costes variables ni de personal (contratación de temporada); el alquiler y
   los otros costes fijos se pagan los doce meses.
 """
@@ -50,6 +51,7 @@ class Supuestos:
     plazas: int = 0
     ocupacion_mensual: tuple[float, ...] | None = None
     factor_ocupacion: float = 1.0
+    capacidad_persona_dia: float = 0.0  # clientes al día que atiende cada persona; 0 = sin tope
 
     def __post_init__(self) -> None:
         if len(self.reparto_mensual) != 12 or len(self.meses_abiertos) != 12:
@@ -59,7 +61,8 @@ class Supuestos:
         if not any(self.meses_abiertos):
             raise ValueError(t("err.abrir_un_mes"))
         for nombre in ("peregrinos_anuales", "ticket_medio", "empleados", "coste_empleado_mes", "alquiler_mes",
-                       "otros_fijos_mes", "inversion_inicial", "clientes_locales_dia", "factor_ocupacion"):
+                       "otros_fijos_mes", "inversion_inicial", "clientes_locales_dia", "factor_ocupacion",
+                       "capacidad_persona_dia"):
             if getattr(self, nombre) < 0:
                 raise ValueError(f"{nombre} no puede ser negativo")
         for nombre in ("captura_pct", "coste_variable_pct"):
@@ -106,6 +109,7 @@ class Resultado:
     meses_recuperacion: int | None
     pernoctan_pct_de_los_que_pasan: float | None  # solo albergue: coherencia con la demanda
     limitado_por_demanda: bool  # albergue: la ocupación supuesta superaba a los peregrinos que pasan
+    meses_limitados_capacidad: int = 0  # meses en que la demanda supera lo que el equipo puede atender
 
     @property
     def margen(self) -> float | None:
@@ -132,6 +136,7 @@ def simular(s: Supuestos, ajuste: AjusteEscenario | None = None) -> Resultado:
     ventas_mes, resultado_mes, unidades_mes = [], [], []
     personal_total = variable_total = 0.0
     limitado = False
+    limitados = 0
     fijos_mes = s.alquiler_mes + s.otros_fijos_mes
     for m in range(12):
         dias = DIAS_MES[m]
@@ -146,7 +151,11 @@ def simular(s: Supuestos, ajuste: AjusteEscenario | None = None) -> Resultado:
                 ocupadas = pasan_dia
             unidades = ocupadas * dias
         else:
-            unidades = (pasan_dia * s.captura_pct + s.clientes_locales_dia) * dias
+            demanda_dia = pasan_dia * s.captura_pct + s.clientes_locales_dia
+            tope = s.empleados * s.capacidad_persona_dia if s.capacidad_persona_dia > 0 else math.inf
+            if demanda_dia > tope:
+                limitados += 1
+            unidades = min(demanda_dia, tope) * dias
         ventas = unidades * s.ticket_medio
         variable = ventas * s.coste_variable_pct
         personal = s.empleados * s.coste_empleado_mes if abierto else 0.0
@@ -185,6 +194,7 @@ def simular(s: Supuestos, ajuste: AjusteEscenario | None = None) -> Resultado:
         meses_recuperacion=meses_hasta_recuperar(s.inversion_inicial, resultado_mes, s.meses_abiertos),
         pernoctan_pct_de_los_que_pasan=pernoctan,
         limitado_por_demanda=limitado,
+        meses_limitados_capacidad=limitados,
     )
 
 

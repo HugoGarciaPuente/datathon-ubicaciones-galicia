@@ -49,8 +49,11 @@ class Contexto:
     reparto_mensual: tuple[float, ...]          # cuotas oficiales por mes (suman 1)
     ocupacion_albergues: tuple[float, ...]      # INE EOA Galicia, media de cada mes
     coste_laboral_mes: float                    # INE ETCL del sector, media de cuatro trimestres
-    competidores_300m: int                      # negocios del mismo sector a ≤ 300 m
+    competidores: int                           # negocios del mismo sector a ≤ 1 km (unos 12 minutos a pie)
     plazas_albergue_1km: int = 0
+    plazas_albergue_5km: int = 0
+    # mediana gallega de peregrinos al año por plaza de albergue a ≤ 5 km (referencia de la ocupación del INE)
+    peregrinos_por_plaza_galicia: float | None = None
     inmueble: Inmueble | None = None
     # INE EEE 2024 de la actividad (CNAE a 2 dígitos): consumos_pct, arrendamientos_pct, serv_ext_sin_alquiler_pct
     gastos_sector: dict[str, float] = field(default_factory=dict)
@@ -89,6 +92,7 @@ class Defectos:
     meses_abiertos: tuple[bool, ...]
     superficie: float = 0.0         # m² (el albergue va por plazas)
     captura_sector: float = 0.0     # parte de los peregrinos que pasan que compra en algún negocio del sector
+    clientes_persona: float = 0.0   # clientes al día que puede atender cada persona trabajando
     locales_dia: float = 0.0
     plazas: int = 0
 
@@ -103,15 +107,15 @@ DEFECTOS: dict[Sector, Defectos] = {
         meses_abiertos=MARZO_OCTUBRE, plazas=30),
     Sector.BAR: Defectos(
         ticket=6, ticket_refs=("ref-gasto-usc",), coste_variable=0.32, empleados=2, alquiler=900, otros_fijos=500,
-        inversion=60_000, superficie=80, meses_abiertos=TODO_EL_ANIO, captura_sector=0.25, locales_dia=30),
+        inversion=60_000, superficie=80, meses_abiertos=TODO_EL_ANIO, captura_sector=0.25, locales_dia=30, clientes_persona=60),
     Sector.RESTAURANTE: Defectos(
         ticket=15, ticket_refs=("ref-gasto-usc",),
         coste_variable=0.35, empleados=3, alquiler=1200, otros_fijos=700, inversion=120_000, superficie=150,
-        meses_abiertos=TODO_EL_ANIO, captura_sector=0.12, locales_dia=15),
+        meses_abiertos=TODO_EL_ANIO, captura_sector=0.12, locales_dia=15, clientes_persona=25),
     Sector.TIENDA: Defectos(
         ticket=9, ticket_refs=("ref-gasto-usc",),
         coste_variable=0.72, empleados=1.5, alquiler=700, otros_fijos=400, inversion=50_000, superficie=60,
-        meses_abiertos=TODO_EL_ANIO, captura_sector=0.12, locales_dia=40),
+        meses_abiertos=TODO_EL_ANIO, captura_sector=0.12, locales_dia=40, clientes_persona=70),
 }
 
 # Actividad CNAE de referencia del INE (EEE) y serie ETCL de coste laboral de cada sector
@@ -167,9 +171,73 @@ def _supuestos_local(ctx: Contexto, d: Defectos) -> list[Supuesto]:
     ]
 
 
+EMPLEADOS_MAX = 8.0
+
+
+def demanda_media_dia(peregrinos: float, reparto: tuple[float, ...] | list[float], abiertos: tuple[bool, ...] | list[bool],
+                      captura: float, locales: float) -> float:
+    """Clientes de un día abierto medio: los peregrinos que pasan en los meses abiertos, por la captura, más los locales."""
+    dias = sum(DIAS_MES[m] for m in range(12) if abiertos[m])
+    if not dias:
+        return 0.0
+    pasan = peregrinos * sum(reparto[m] for m in range(12) if abiertos[m])
+    return pasan / dias * captura + locales
+
+
+def equipo_para(demanda_dia: float, capacidad: float, minimo: float) -> float:
+    """Personas para atender la demanda de un día abierto medio, en medias jornadas, sin bajar del mínimo del sector.
+
+    No se dimensiona para el pico: en los meses fuertes el equipo se queda corto (y el cálculo topa con su capacidad),
+    que es lo que pasa cuando no se contrata solo para la temporada.
+    """
+    if capacidad <= 0:
+        return minimo
+    return min(EMPLEADOS_MAX, max(minimo, math.ceil(2 * demanda_dia / capacidad) / 2))
+
+
+FACTOR_OCUPACION_MIN, FACTOR_OCUPACION_MAX = 0.5, 1.6
+
+
+def factor_ocupacion(peregrinos: float, plazas_zona: int, plazas: int, referencia: float) -> float:
+    """Ocupación del punto frente a la media gallega del INE, según los peregrinos que pasan por cada plaza.
+
+    Peregrinos al año por plaza de albergue a ≤ 5 km (contando las nuevas) frente a la mediana gallega. Se toma
+    la raíz cuadrada porque los peregrinos se reparten entre pueblos cercanos y no duermen todos donde pasan;
+    se acota entre 0,5 y 1,6 veces la media.
+    """
+    if referencia <= 0 or plazas + plazas_zona <= 0:
+        return 1.0
+    r = (peregrinos / (plazas_zona + plazas)) / referencia
+    return round(min(FACTOR_OCUPACION_MAX, max(FACTOR_OCUPACION_MIN, math.sqrt(max(r, 0.0)))), 2)
+
+
 def captura_repartida(captura_sector: float, competidores: int) -> float:
-    """La parte de los peregrinos que compra en el sector se reparte entre los negocios a ≤ 300 m más el nuevo."""
+    """La parte de los peregrinos que compra en el sector se reparte entre los negocios a ≤ 1 km (unos 12 minutos a pie) más el nuevo."""
     return captura_sector / (competidores + 1)
+
+
+def _supuesto_equipo(ctx: Contexto, peregrinos: float, captura: float, locales: float, capacidad: float,
+                     abiertos: tuple[bool, ...] | list[bool]) -> Supuesto:
+    d = DEFECTOS[ctx.sector]
+    dem = demanda_media_dia(peregrinos, ctx.reparto_mensual, abiertos, captura, locales)
+    n = equipo_para(dem, capacidad, d.empleados)
+    return Supuesto("empleados", t("sup.empleados"), n, "personas", "modelo", "modelo-flujo",
+                    t("sup.empleados.nota.modelo", demanda=cifra(round(dem)), cap=cifra(round(capacidad)),
+                      minimo=_e(d.empleados), max=_e(EMPLEADOS_MAX)),
+                    minimo=0, maximo=50)
+
+
+def _supuesto_factor(ctx: Contexto, peregrinos: float, plazas: int) -> Supuesto:
+    ref = ctx.peregrinos_por_plaza_galicia
+    if not ref:
+        return Supuesto("factor_ocupacion", t("sup.factor_ocupacion"), 1.0, "veces", "supuesto", "supuesto",
+                        t("sup.factor_ocupacion.nota"), minimo=0, maximo=4)
+    f = factor_ocupacion(peregrinos, ctx.plazas_albergue_5km, plazas, ref)
+    por_plaza = peregrinos / max(1, ctx.plazas_albergue_5km + plazas)
+    return Supuesto("factor_ocupacion", t("sup.factor_ocupacion"), f, "veces", "modelo", "modelo-flujo",
+                    t("sup.factor_ocupacion.nota.modelo", plazas=cifra(ctx.plazas_albergue_5km),
+                      por_plaza=cifra(round(por_plaza)), ref=cifra(round(ref)), f=_e(f)),
+                    minimo=0, maximo=4)
 
 
 def por_defecto(ctx: Contexto) -> list[Supuesto]:
@@ -200,16 +268,15 @@ def por_defecto(ctx: Contexto) -> list[Supuesto]:
             Supuesto("plazas", t("sup.plazas"), d.plazas, "plazas", "supuesto", "supuesto", minimo=1, maximo=500),
             Supuesto("ocupacion_mensual", t("sup.ocupacion_mensual"), [round(x, 3) for x in ctx.ocupacion_albergues],
                      "proporción de plazas", "oficial", "ine-eoa", t("sup.ocupacion_mensual.nota"), editable=False),
-            Supuesto("factor_ocupacion", t("sup.factor_ocupacion"), 1.0, "veces", "supuesto", "supuesto",
-                     t("sup.factor_ocupacion.nota"), minimo=0, maximo=4),
+            _supuesto_factor(ctx, ctx.peregrinos_anuales, d.plazas),
         ]
     else:
-        cap = captura_repartida(d.captura_sector, ctx.competidores_300m)
-        variante = str(ctx.competidores_300m) if ctx.competidores_300m < 2 else "n"
+        cap = captura_repartida(d.captura_sector, ctx.competidores)
+        variante = str(ctx.competidores) if ctx.competidores < 2 else "n"
         out += [
             Supuesto("captura_pct", t("sup.captura_pct"), round(cap, 4), "proporción de los que pasan", "modelo",
                      "supuesto", t(f"sup.captura_pct.nota.{variante}", pct=pct(d.captura_sector),
-                                   articulo=t(f"sector.un.{s.value}"), n=ctx.competidores_300m),
+                                   articulo=t(f"sector.un.{s.value}"), n=ctx.competidores),
                      minimo=0, maximo=1),
             Supuesto("clientes_locales_dia", t("sup.clientes_locales_dia"), d.locales_dia, "clientes/día", "supuesto",
                      "supuesto", t("sup.clientes_locales_dia.nota"), minimo=0, maximo=2000),
@@ -221,7 +288,15 @@ def por_defecto(ctx: Contexto) -> list[Supuesto]:
         Supuesto("meses_abiertos", t("sup.meses_abiertos"), list(d.meses_abiertos), "mes", "supuesto", "supuesto",
                  t("sup.meses_abiertos.nota.albergue") if s is Sector.ALBERGUE else ""),
         coste_variable,
-        Supuesto("empleados", t("sup.empleados"), d.empleados, "personas", "supuesto", "supuesto", minimo=0, maximo=50),
+        Supuesto("empleados", t("sup.empleados"), d.empleados, "personas", "supuesto", "supuesto", minimo=0, maximo=50)
+        if s is Sector.ALBERGUE else
+        _supuesto_equipo(ctx, ctx.peregrinos_anuales, cap, d.locales_dia, d.clientes_persona, d.meses_abiertos),
+    ]
+    if s is not Sector.ALBERGUE:
+        out.append(Supuesto("capacidad_persona_dia", t("sup.capacidad_persona_dia"), d.clientes_persona,
+                            "clientes/día por persona", "supuesto", "supuesto",
+                            t(f"sup.capacidad_persona_dia.nota.{s.value}"), minimo=1, maximo=1000))
+    out += [
         Supuesto("coste_empleado_mes", t("sup.coste_empleado_mes"), round(ctx.coste_laboral_mes), "€/mes", "oficial",
                  "ine-etcl", t("sup.coste_empleado_mes.nota"), minimo=0, maximo=20_000),
         *_supuestos_local(ctx, d),
@@ -268,6 +343,8 @@ def resolver(ctx: Contexto, cambios: dict[str, Any]) -> tuple[Supuestos, list[Su
         else:
             finales.append(x)
     finales = _local_derivado(ctx, cambios, finales)
+    finales = _ocupacion_derivada(ctx, cambios, finales)
+    finales = _equipo_derivado(ctx, cambios, finales)
     v = {x.clave: x.valor for x in finales}
     inversion = float(v["inversion_inicial"]) + float(v.get("compra_local", 0))
     sup = Supuestos(
@@ -287,6 +364,7 @@ def resolver(ctx: Contexto, cambios: dict[str, Any]) -> tuple[Supuestos, list[Su
         plazas=int(v.get("plazas", 0)),
         ocupacion_mensual=tuple(ctx.ocupacion_albergues) if ctx.sector is Sector.ALBERGUE else None,
         factor_ocupacion=float(v.get("factor_ocupacion", 1.0)),
+        capacidad_persona_dia=float(v.get("capacidad_persona_dia", 0.0)),
     )
     return sup, finales
 
@@ -309,6 +387,30 @@ def _local_derivado(ctx: Contexto, cambios: dict[str, Any], finales: list[Supues
     elif "alquiler_mes" not in cambios:
         nuevos["alquiler_mes"] = {"valor": round(superficie * float(v["precio_alquiler_m2"]), -1)}
     return [replace(x, **nuevos[x.clave]) if x.clave in nuevos else x for x in finales]
+
+
+def _equipo_derivado(ctx: Contexto, cambios: dict[str, Any], finales: list[Supuesto]) -> list[Supuesto]:
+    """El equipo por defecto sigue a la demanda (peregrinos, captura, locales, capacidad, meses), salvo que lo fijes."""
+    if ctx.sector is Sector.ALBERGUE or "empleados" in cambios:
+        return finales
+    if not ({"peregrinos_anuales", "captura_pct", "clientes_locales_dia", "capacidad_persona_dia", "meses_abiertos"}
+            & set(cambios)):
+        return finales
+    v = {x.clave: x.valor for x in finales}
+    nuevo = _supuesto_equipo(ctx, float(v["peregrinos_anuales"]), float(v["captura_pct"]),
+                             float(v["clientes_locales_dia"]), float(v["capacidad_persona_dia"]), v["meses_abiertos"])
+    return [nuevo if x.clave == "empleados" else x for x in finales]
+
+
+def _ocupacion_derivada(ctx: Contexto, cambios: dict[str, Any], finales: list[Supuesto]) -> list[Supuesto]:
+    """El factor de ocupación del albergue sigue a las plazas y a los peregrinos, salvo que lo fije el usuario."""
+    if ctx.sector is not Sector.ALBERGUE or "factor_ocupacion" in cambios or not ctx.peregrinos_por_plaza_galicia:
+        return finales
+    if not ({"plazas", "peregrinos_anuales"} & set(cambios)):
+        return finales
+    v = {x.clave: x.valor for x in finales}
+    nuevo = _supuesto_factor(ctx, float(v["peregrinos_anuales"]), int(v["plazas"]))
+    return [nuevo if x.clave == "factor_ocupacion" else x for x in finales]
 
 
 def reparto_desde_conteos(conteos: list[float]) -> tuple[float, ...]:

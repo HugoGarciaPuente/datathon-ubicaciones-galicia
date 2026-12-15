@@ -71,7 +71,7 @@ export function Comparar() {
       )}
 
       {tramos.length < 2 && (
-        <p className="aviso">{t.minimoDos(<Link to="/">{t.mapa}</Link>)}</p>
+        <p className="aviso">{t.minimoDos(<Link to="/mapa">{t.mapa}</Link>)}</p>
       )}
       {consulta.isError && <p className="aviso error" role="alert">{consulta.error.message}</p>}
       {tramos.length >= 2 && !consulta.data && consulta.isLoading && <p className="cargando">{tx.comun.calculando}</p>}
@@ -96,7 +96,7 @@ export function Comparar() {
                   <Fila t={fl.ruta} f={(a) => a.tramo.rutas.map((r) => r.nombre).join(", ") || "—"} puntos={puntos} />
                   <Fila t={fl.peregrinos} f={(a) => num(a.supuestos.find((s) => s.clave === "peregrinos_anuales")?.valor as number)} puntos={puntos} />
                   <Fila t={fl.agosto} f={(a) => num(a.tramo.peregrinos_dia_pico)} puntos={puntos} />
-                  <Fila t={fl.competidores} f={(a) => num(a.competencia.a_300m)} puntos={puntos} />
+                  <Fila t={fl.competidores} f={(a) => num(a.competencia.a_1km)} puntos={puntos} />
                   <Fila t={fl.rango} f={(a) => rangoEur(a.rango_resultado[0], a.rango_resultado[1])} puntos={puntos} fuerte />
                   <Fila t={fl.base} f={(a) => eur(a.resultados.base.resultado)} puntos={puntos} />
                   <Fila t={fl.ventas} f={(a) => eur(a.resultados.base.ventas)} puntos={puntos} />

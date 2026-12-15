@@ -104,6 +104,11 @@ docker compose up -d --build db api; docker compose --profile carga run --rm car
 | Rango P25–P75 del alquiler por m² no ordenado | Se dividía cada percentil de renta por el mismo percentil de superficie | Dividir las tres rentas por la superficie mediana |
 | Precio de compra por municipio con el índice catastral daba saltos absurdos | Las ponencias de valores son de años distintos en cada municipio | El catastral solo se usa como cociente dentro del municipio (local/piso); la compra se reparte con el alquiler de SERPAVI |
 | Idealista devolvía 403 a la descarga | Bloquea clientes automáticos | Solo fuentes oficiales con descarga abierta: SERPAVI, MIVAU, Catastro, Observatorio da Vivenda |
+| El albergue daba el mismo resultado en todos los puntos (siempre en pérdidas) | La ocupación era la media gallega del INE en todas partes | `factor_ocupacion` pasa a modelo: peregrinos por plaza a 5 km frente a la mediana gallega (serie `peregrinos_por_plaza_albergue`), raíz cuadrada, entre 0,5 y 1,6 |
+| Bares con 390 clientes al día atendidos por 2 personas | No había tope de capacidad | `capacidad_persona_dia` (bar 60, restaurante 25, tienda 70) y equipo por defecto dimensionado a la demanda media (`equipo_para`); fórmula `MIN` en el XLSX |
+| Con el tope de capacidad los mejores puntos empataban | Todos topaban con el mismo equipo de 2 personas | Equipo por defecto según la demanda del punto (origen «modelo», editable), en medias jornadas y hasta 8 |
+| La serie del INE de viajeros en albergues bajaba mientras las compostelas subían | Cambio de cobertura de la EOA (2019 casi vacía) | No se usa para tendencias; la afluencia sale de las compostelas por camino y mes 2023–2025 |
+| Tras cambiar la forma de `/afluencia`, la portada se quedaba en blanco | El navegador servía la respuesta antigua de su caché (1 h) | Campos nuevos opcionales en el frontend y `max-age=600` en `/ranking` y `/afluencia` |
 | Los tests de API no pueden ir en la CI | Necesitan los artefactos del pipeline, que no están en git | La CI ejecuta `pytest -m "not db"`; los de API, en local tras la carga |
 
 ## Antes de dar algo por terminado

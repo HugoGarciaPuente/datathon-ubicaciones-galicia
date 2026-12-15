@@ -143,6 +143,54 @@
 .elegir-punto .buscador { width: 100%; }
 .sugerencias { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; margin: 0; }
 
+/* ---------------------------------------------------------------- portada */
+.portada-cabecera h1 { font-size: var(--t-5); }
+.portada .cifras { margin-bottom: 0.5rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cifras dd.cifra-texto { font-size: var(--t-3); line-height: 1.2; }
+.cifras dd.cifra-delta { font-family: var(--f-texto); font-size: var(--t-0); font-weight: 500; color: var(--tinta-2); line-height: 1.35; }
+.ranking-controles { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: end; margin-bottom: 0.75rem; }
+.campo-linea select { min-height: 40px; }
+.ranking-resumen { font-size: var(--t-2); margin-bottom: 0.5rem; max-width: 75ch; }
+.ranking-lista { list-style: none; margin: 0 0 0.5rem; padding: 0; border-top: 1px solid var(--linea); }
+.ranking-lista li {
+  display: grid; grid-template-columns: 2rem minmax(12rem, 1.4fr) minmax(8rem, 0.8fr) auto minmax(10rem, 1fr) auto;
+  grid-template-areas: "pos lugar res meses extra ir"; gap: 0.35rem 1.25rem; align-items: center;
+  padding: 0.6rem 0.25rem; border-bottom: 1px solid var(--linea);
+}
+.ranking-lista li:hover { background: var(--superficie); }
+.rk-pos { grid-area: pos; font-family: var(--f-titulo); font-size: var(--t-3); font-weight: 700; color: var(--tinta-3); text-align: right; font-variant-numeric: tabular-nums; }
+.rk-lugar { grid-area: lugar; display: grid; line-height: 1.25; min-width: 0; }
+.rk-lugar strong { font-size: var(--t-2); }
+.rk-lugar .nota, .rk-res .nota, .rk-meses .nota { margin: 0; font-size: 0.75rem; }
+.rk-res { grid-area: res; display: grid; justify-items: end; line-height: 1.2; }
+.rk-cifra { font-family: var(--f-titulo); font-size: var(--t-3); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rk-cifra.pierde { color: var(--oxido); }
+.rk-meses { grid-area: meses; display: grid; gap: 0.15rem; }
+.mini-meses { display: block; }
+.rk-extra { grid-area: extra; margin: 0; font-size: 0.75rem; line-height: 1.35; }
+.rk-ir { grid-area: ir; justify-self: end; padding: 0.35rem 0.9rem; min-height: 36px; font-size: var(--t-0); }
+.portada-columnas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 2.5rem; align-items: start; }
+.tabla-rutas-af { width: 100%; }
+.tabla-rutas-af th[scope="row"] { font-weight: 500; }
+.tabla-rutas-af tfoot th, .tabla-rutas-af tfoot td { font-weight: 700; border-top: 1px solid var(--linea-fuerte); }
+.celda-barra { width: 32%; min-width: 4rem; }
+.celda-barra span { display: block; height: 8px; background: var(--dato-gana); border-radius: 0 4px 4px 0; }
+.leyenda-linea { list-style: none; display: flex; gap: 1rem; padding: 0; margin: 0 0 0.25rem; font-size: var(--t-0); color: var(--tinta-2); }
+.leyenda-linea li { display: inline-flex; align-items: center; gap: 0.35rem; }
+.grafico { position: relative; }
+
+/* ---------------------------------------------------------------- plegables del simulador */
+.plegable { margin-top: 1rem; border-top: 1px solid var(--linea); padding-top: 0.25rem; }
+.plegable > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0; }
+.plegable > summary::-webkit-details-marker { display: none; }
+.plegable > summary::before { content: ""; width: 0.5rem; height: 0.5rem; border-right: 2px solid var(--cobalto); border-bottom: 2px solid var(--cobalto); transform: rotate(-45deg); transition: transform 0.15s; flex: none; }
+.plegable[open] > summary::before { transform: rotate(45deg); }
+.plegable > summary h2 { font-size: var(--t-3); margin: 0; color: var(--tinta); }
+.plegable > summary:hover h2 { color: var(--cobalto); }
+.aviso-legal { margin-top: 1.25rem; }
+.mas-supuestos { margin-top: 0.5rem; }
+.mas-supuestos > summary { cursor: pointer; color: var(--cobalto); font-weight: 600; padding: 0.6rem 0; }
+
 /* ---------------------------------------------------------------- fuentes */
 .fuentes { display: grid; gap: 1rem; }
 .fuente-ficha { background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-2); padding: 1rem 1.25rem; }
@@ -154,6 +202,10 @@
 /* ---------------------------------------------------------------- móvil */
 @media (max-width: 1000px) {
   .sim-columnas { grid-template-columns: 1fr; }
+  .portada-columnas { grid-template-columns: 1fr; }
+  .portada .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ranking-lista li { grid-template-columns: 2rem 1fr auto; grid-template-areas: "pos lugar res" ". meses meses" ". extra ir"; }
+  .rk-meses { display: flex; align-items: center; gap: 0.6rem; }
   .sim-supuestos { position: static; max-height: none; overflow: visible; }
   .sim-controles { justify-items: start; }
 }
@@ -164,6 +216,9 @@
   .panel-sector { position: static; }
 }
 @media (max-width: 720px) {
+  .portada-cabecera h1 { font-size: var(--t-4); }
+  .cifras dd.cifra-texto { font-size: var(--t-2); }
+  .ranking-lista li { grid-template-columns: 1.5rem 1fr auto; gap: 0.3rem 0.75rem; }
   .ficha-etapa { grid-template-columns: 1fr; }
   .editor-esc-rejilla { grid-template-columns: 1fr; }
   .fuente-ficha dl { grid-template-columns: 1fr; }

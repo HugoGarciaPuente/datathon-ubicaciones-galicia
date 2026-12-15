@@ -39,7 +39,7 @@ export function Buscador({ alElegir, etiqueta: etiquetaProp, soloLugares }: Prop
     if (r.tipo === "municipio" && r.municipio_ine) return navegar(`/municipio/${r.municipio_ine}`);
     if (r.tramo_id != null) {
       // En el simulador o el comparador se cambia el punto sin salir de la pantalla
-      const destino = pathname === "/simulador" ? "/simulador" : "/";
+      const destino = pathname === "/simulador" ? "/simulador" : "/mapa";
       const q = new URLSearchParams(pathname === destino ? search : "");
       q.set("tramo", String(r.tramo_id));
       // los peregrinos y la captura que el usuario fijó eran de otro punto
