@@ -21,7 +21,7 @@ from camino_etl.comun import ROOT, SEMILLAS, log
 
 PROC = PROC_RAIZ / "camino"
 MIGRACIONES = ROOT / "db" / "migraciones"
-TABLAS = ["precio_inmueble", "serie", "modelo_metrica", "puntuacion", "negocio", "etapa", "tramo_ruta", "tramo", "ruta", "municipio",
+TABLAS = ["supervivencia_cohorte", "precio_inmueble", "serie", "modelo_metrica", "puntuacion", "negocio", "etapa", "tramo_ruta", "tramo", "ruta", "municipio",
           "fuente", "metadatos"]
 SECTOR_OSM = {"bar": "bar", "restaurante": "restaurante", "tienda": "tienda", "farmacia": "farmacia",
               "albergue_osm": "albergue"}
@@ -93,11 +93,28 @@ def main():
 
         copiar(cur, "municipio", ["municipio_ine", "nombre", "provincia", "geom", "poblacion", "poblacion_anio", "empresas",
                                   "empresas_comercio_transporte_hosteleria", "empresas_anio", "renta_persona_eur",
-                                  "renta_anio"],
+                                  "renta_anio", "viviendas_turisticas", "plazas_turisticas", "tasa_altas_emp",
+                                  "tasa_bajas_emp", "crecimiento_neto_emp", "crecimiento_neto_aut", "saldo_migratorio",
+                                  "saldo_migratorio_rel"],
                ((r.ine, r.nombre, r.provincia, wkb(r.geometry), entero(r.poblacion), mun_fuentes["poblacion"]["periodo"],
                  entero(r.empresas), entero(r.empresas_comercio_hosteleria), mun_fuentes["empresas"]["periodo"],
-                 nulo(r.renta_persona), mun_fuentes["renta"]["periodo"]) for r in mun.itertuples()))
+                 nulo(r.renta_persona), mun_fuentes["renta"]["periodo"],
+                 entero(getattr(r, "viviendas_turisticas", None)), entero(getattr(r, "plazas_turisticas", None)),
+                 nulo(getattr(r, "tasa_altas_emp", None)), nulo(getattr(r, "tasa_bajas_emp", None)),
+                 nulo(getattr(r, "crecimiento_neto_emp", None)), nulo(getattr(r, "crecimiento_neto_aut", None)),
+                 entero(getattr(r, "saldo_migratorio", None)), nulo(getattr(r, "saldo_migratorio_rel", None)))
+                for r in mun.itertuples()))
         cur.execute("UPDATE municipio SET geom = ST_SetSRID(geom, 4326)")
+
+        sup_f = SEMILLAS / "ine" / "codem_supervivencia_galicia.json"
+        if sup_f.exists():
+            sup_data = json.loads(sup_f.read_text(encoding="utf-8"))
+            copiar(cur, "supervivencia_cohorte",
+                   ["provincia_cod", "provincia", "cnae", "antiguedad", "cohorte", "periodo",
+                    "tasa_1t", "tasa_2t", "tasa_3t", "tasa_4t", "fuente_id"],
+                   ((f["provincia_cod"], f["provincia"], f["cnae"], f["antiguedad"], f["cohorte"], f["periodo"],
+                     nulo(f.get("tasa_1t")), nulo(f.get("tasa_2t")), nulo(f.get("tasa_3t")), nulo(f.get("tasa_4t")),
+                     f["fuente_id"]) for f in sup_data["filas"]))
 
         # ------------------------------------------------------------ rutas: eje (3035) y trazado (4326)
         tz = trazados.set_index("ruta_id")
@@ -117,12 +134,22 @@ def main():
 
         # ------------------------------------------------------------ tramos
         mun_ok = set(mun.ine)
+        sc_idx = scores.set_index("punto") if "dist_fin_etapa_km" in scores.columns else None
+        def sc_val(pid, col, default=None):
+            if sc_idx is None or pid not in sc_idx.index:
+                return default
+            return nulo(sc_idx.at[pid, col])
+
         copiar(cur, "tramo", ["tramo_id", "geom", "lon", "lat", "municipio_ine", "lugar", "peregrinos_anuales",
                               "flujo_asignado", "ruta_principal", "poblacion_2km", "poblacion_5km", "renta_persona_eur",
-                              "edificios_300m", "dist_pueblo_km"],
+                              "edificios_300m", "dist_pueblo_km", "dist_fin_etapa_km", "es_fin_etapa", "pos_en_etapa",
+                              "en_ultimos_100km", "completitud_osm"],
                ((int(r.punto), wkb(shapely.Point(r.x, r.y)), float(r.lon), float(r.lat),
                  r.CUMUN if r.CUMUN in mun_ok else None, nulo(r.lugar), float(r.peregrinos), bool(r.peregrinos > 0),
-                 r.grupo, nulo(r.pob_2km), nulo(r.pob_5km), nulo(r.renta), int(r.edificios_300m), float(r.dist_pueblo_km))
+                 r.grupo, nulo(r.pob_2km), nulo(r.pob_5km), nulo(r.renta), int(r.edificios_300m), float(r.dist_pueblo_km),
+                 sc_val(int(r.punto), "dist_fin_etapa_km"), bool(sc_val(int(r.punto), "es_fin_etapa", False)),
+                 sc_val(int(r.punto), "pos_en_etapa"), bool(sc_val(int(r.punto), "en_ultimos_100km", False)),
+                 sc_val(int(r.punto), "completitud_osm"))
                 for r in P.itertuples()))
         cur.execute("UPDATE tramo SET geom = ST_SetSRID(geom, 3035)")
 
@@ -187,9 +214,15 @@ def main():
 
         # ------------------------------------------------------------ modelo
         sectores = [c[:-len("_indice")] for c in scores.columns if c.endswith("_indice")]
-        copiar(cur, "puntuacion", ["tramo_id", "sector", "indice", "oferta_esperada", "negocios_300m", "dist_mas_cercano_km"],
+        copiar(cur, "puntuacion", ["tramo_id", "sector", "indice", "oferta_esperada", "negocios_300m", "dist_mas_cercano_km",
+                                   "prob_apertura", "cuota_huff", "comp_efectiva_eb", "demanda_local_est", "factor_etapa",
+                                   "factores", "gemelos"],
                ((int(r["punto"]), s, float(r[f"{s}_indice"]), float(r[f"{s}_lambda"]), int(r[f"{s}_n"]),
-                 float(r[f"{s}_dist_km"])) for _, r in scores.iterrows() for s in sectores if int(r["punto"]) in tramos))
+                 float(r[f"{s}_dist_km"]),
+                 nulo(r.get(f"{s}_prob_apertura")), nulo(r.get(f"{s}_cuota_huff")), nulo(r.get(f"{s}_comp_eb")),
+                 nulo(r.get(f"{s}_demanda_local")), nulo(r.get(f"{s}_factor_etapa")),
+                 r.get(f"{s}_factores"), r.get(f"{s}_gemelos"))
+                for _, r in scores.iterrows() for s in sectores if int(r["punto"]) in tramos))
         copiar(cur, "modelo_metrica", ["sector", "metricas"],
                ((s, json.dumps(m, ensure_ascii=False)) for s, m in metricas.items()))
 

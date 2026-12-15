@@ -15,6 +15,7 @@ dependencies = [
     "scikit-learn>=1.6",
     "psycopg[binary]>=3.2",
     "httpx>=0.28",
+    "lightgbm>=4.5",
 ]
 
 [dependency-groups]

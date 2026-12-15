@@ -11,7 +11,8 @@ COPY pipeline/pyproject.toml pipeline/uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-install-project
 
 FROM python:${PYTHON_VERSION}-slim AS runtime
-RUN groupadd --system --gid 10001 camino && useradd --system --uid 10001 --gid camino --no-create-home camino \
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/* \
+ && groupadd --system --gid 10001 camino && useradd --system --uid 10001 --gid camino --no-create-home camino \
  && mkdir -p /srv/data/processed/camino /srv/data/artefactos && chown -R camino:camino /srv/data
 ENV PATH=/opt/venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 CAMINO_ROOT=/srv
 COPY --from=deps /opt/venv /opt/venv

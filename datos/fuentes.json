@@ -117,6 +117,58 @@
   "limitaciones": "Total nacional de todo el sector: sirve de referencia, no describe un negocio del Camino."
  },
  {
+  "fuente_id": "ine-vte",
+  "nombre": "Medición del número de viviendas turísticas (VTE): viviendas y plazas por municipio",
+  "organismo": "INE",
+  "url": "https://www.ine.es/jaxiT3/Tabla.htm?t=39363",
+  "licencia": "CC BY 4.0",
+  "atribucion": "Fuente: INE",
+  "tipo": "oficial",
+  "fecha_datos": "mayo de 2026",
+  "fecha_consulta": "2026-12-15",
+  "metodo": "Operación 410, tabla 39363: viviendas turísticas y plazas anunciadas en plataformas por municipio gallego. Aporta población flotante no peregrina al modelo de demanda local.",
+  "limitaciones": "Refleja oferta anunciada en plataformas en un mes de referencia, no ocupación efectiva ni peregrinos."
+ },
+ {
+  "fuente_id": "ine-codem-dinamismo",
+  "nombre": "Coyuntura Demográfica de Empresas (CODEM): altas, bajas y crecimiento neto municipal",
+  "organismo": "INE",
+  "url": "https://www.ine.es/jaxiT3/Tabla.htm?t=82132",
+  "licencia": "CC BY 4.0",
+  "atribucion": "Fuente: INE",
+  "tipo": "oficial",
+  "fecha_datos": "2026-T1 a 2026-T3 (media trimestral)",
+  "fecha_consulta": "2026-12-15",
+  "metodo": "Operación 426, tablas 82132 (empresas con asalariados) y 82139 (trabajadores autónomos): media de las tasas trimestrales de altas, bajas y crecimiento neto de cada municipio.",
+  "limitaciones": "Agrupa todos los sectores de actividad dentro de cada municipio; en municipios muy pequeños las tasas oscilan más."
+ },
+ {
+  "fuente_id": "ine-codem-supervivencia",
+  "nombre": "Coyuntura Demográfica de Empresas (CODEM): supervivencia por cohortes y sector",
+  "organismo": "INE",
+  "url": "https://www.ine.es/jaxiT3/Tabla.htm?t=82129",
+  "licencia": "CC BY 4.0",
+  "atribucion": "Fuente: INE",
+  "tipo": "oficial",
+  "fecha_datos": "Cohorte 1 de enero de 2026 (seguimiento a 3 trimestres, 2026-T1 a 2026-T3)",
+  "fecha_consulta": "2026-12-15",
+  "metodo": "Operación 426, tabla 82129: porcentaje de empresas activas de la cohorte del 1 de enero de 2026 (de 5 y menos años y total) que siguen activas al 1.er, 2.º y 3.er trimestre, por provincia gallega y división CNAE (47 comercio, 55 alojamiento, 56 comidas y bebidas).",
+  "limitaciones": "Dato provincial y por división CNAE a 2 dígitos; la serie publicada de 2026 cubre tres trimestres (9 meses)."
+ },
+ {
+  "fuente_id": "ine-emcr",
+  "nombre": "Estadística de Migraciones y Cambios de Residencia (EMCR): saldo migratorio municipal",
+  "organismo": "INE",
+  "url": "https://www.ine.es/jaxiT3/Tabla.htm?t=69767",
+  "licencia": "CC BY 4.0",
+  "atribucion": "Fuente: INE",
+  "tipo": "oficial",
+  "fecha_datos": "2025",
+  "fecha_consulta": "2026-12-15",
+  "metodo": "Operación 455, tabla 69767: saldo migratorio total (ambos sexos) por municipio, relativizado por 1.000 habitantes del padrón.",
+  "limitaciones": "Refleja cambios de residencia empadronados en el año de referencia, no población estacional."
+ },
+ {
   "fuente_id": "mivau-serpavi",
   "nombre": "Sistema Estatal de Referencia del Precio del Alquiler de Vivienda (SERPAVI)",
   "organismo": "Ministerio de Vivienda y Agenda Urbana",
@@ -209,16 +261,16 @@
  },
  {
   "fuente_id": "modelo-oportunidad",
-  "nombre": "Índice de actividad de aperturas por sector",
+  "nombre": "Modelo espacial y probabilístico (oferta esperada, Huff, Empirical Bayes y apertura)",
   "organismo": "Estimación propia",
   "url": "/fuentes#modelo",
   "licencia": "Mismo uso que los datos de origen",
   "atribucion": "Estimación del modelo",
   "tipo": "estimacion",
   "fecha_datos": "aperturas 2024-2026",
-  "fecha_consulta": "2026-12-14",
-  "metodo": "Oferta esperada por tramo (gradient boosting Poisson, fuera de muestra por ruta) y regresión logística de las aperturas recientes. Validado por ruta y en el tiempo; se publican AUC con intervalo y comparación con alternativas simples.",
-  "limitaciones": "Mide dónde suelen abrirse negocios de ese tipo, no si son rentables. La señal la dan sobre todo la oferta existente y la población; los peregrinos por sí solos predicen peor."
+  "fecha_consulta": "2026-12-15",
+  "metodo": "Benchmark de 4 modelos de oferta esperada (ganador: LightGBM Poisson monotónico, fuera de muestra por Camino) + clasificadores calibrados de apertura con ablación, slices y TreeSHAP local. Acoplado al simulador mediante cuota gravitatoria de Huff, regularización Empirical Bayes sobre completitud OSM, contrafactual de demanda local y simulación Monte Carlo correlacionada (2.500 trayectorias).",
+  "limitaciones": "El índice mide afinidad de aperturas y el simulador estima rangos y probabilidades a partir de datos públicos; no sustituye un plan de empresa ni datos reales del local."
  },
  {
   "fuente_id": "ref-albergue-xunta",
