@@ -202,3 +202,25 @@ def test_ranking_un_concello_una_vez_y_ordenado(cliente):
 def test_ranking_filtra_por_camino(cliente):
     r = cliente.get("/api/v1/ranking", params={"sector": "tienda", "ruta": "ingles"}).json()
     assert r["mejores"] and all(f["ruta_id"] == "ingles" for f in r["mejores"])
+
+
+def test_viabilidad_incluye_probabilistico_xai_gemelos_y_supervivencia(cliente, tramo_sarria):
+    r = cliente.post("/api/v1/viabilidad", json={"tramo_id": tramo_sarria, "sector": "bar"}).json()
+    prob = r["probabilistico"]
+    assert prob["n_simulaciones"] == 2500
+    assert 0.0 <= prob["probabilidad_rentable"] <= 1.0
+    p = prob["percentiles_resultado"]
+    assert p["p10"] <= p["p50"] <= p["p90"]
+    assert prob["colchon_caja_p95"] >= 0
+    assert len(prob["sensibilidad_global"]) >= 3
+    mod = r["modelo_punto"]
+    assert mod["cuota_huff"] is not None and 0 < mod["cuota_huff"] <= 1
+    assert len(mod["factores"]) >= 4
+    assert len(mod["gemelos"]) == 3
+    surv = r["supervivencia_sector"]
+    assert surv is not None and surv["provincia"] == "Lugo" and surv["jovenes_3t"] is not None
+    # Benchmark y ablación visibles en /api/v1/fuentes
+    f = cliente.get("/api/v1/fuentes").json()
+    assert "benchmark_etapa1" in f["modelo"]["bar"]
+    assert "ablacion" in f["modelo"]["bar"]
+    assert "val_slices" in f["modelo"]["bar"]

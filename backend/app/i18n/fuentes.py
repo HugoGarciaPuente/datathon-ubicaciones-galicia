@@ -83,6 +83,37 @@ FUENTES: dict[str, dict[str, F]] = {
                       "compras − servizos exteriores.",
             "limitaciones": "Total estatal de todo o sector: serve de referencia, non describe un negocio do Camiño.",
         },
+        "ine-vte": {
+            "nombre": "Medición do número de vivendas turísticas (VTE): vivendas e prazas por concello",
+            "fecha_datos": "maio de 2026",
+            "metodo": "Operación 410, táboa 39363: vivendas turísticas e prazas anunciadas en plataformas por concello "
+                      "galego. Achega poboación flotante non peregrina ao modelo de demanda local.",
+            "limitaciones": "Reflicte oferta anunciada en plataformas nun mes de referencia, non ocupación efectiva "
+                            "nin peregrinos.",
+        },
+        "ine-codem-dinamismo": {
+            "nombre": "Conxuntura Demográfica de Empresas (CODEM): altas, baixas e crecemento neto municipal",
+            "fecha_datos": "2026-T1 a 2026-T3 (media trimestral)",
+            "metodo": "Operación 426, táboas 82132 (empresas con asalariados) e 82139 (traballadores autónomos): media "
+                      "das taxas trimestrais de altas, baixas e crecemento neto de cada concello.",
+            "limitaciones": "Agrupa todos os sectores de actividade dentro de cada concello; en concellos moi pequenos "
+                            "as taxas oscilan máis.",
+        },
+        "ine-codem-supervivencia": {
+            "nombre": "Conxuntura Demográfica de Empresas (CODEM): supervivencia por cohortes e sector",
+            "fecha_datos": "Cohorte 1 de xaneiro de 2026 (seguimento a 3 trimestres, 2026-T1 a 2026-T3)",
+            "metodo": "Operación 426, táboa 82129: porcentaxe de empresas activas da cohorte do 1 de xaneiro de 2026 "
+                      "(de 5 e menos anos e total) que seguen activas ao 1.º, 2.º e 3.º trimestre, por provincia galega "
+                      "e división CNAE (47 comercio, 55 aloxamento, 56 comidas e bebidas).",
+            "limitaciones": "Dato provincial e por división CNAE a 2 díxitos; a serie publicada de 2026 cobre tres "
+                            "trimestres (9 meses).",
+        },
+        "ine-emcr": {
+            "nombre": "Estatística de Migracións e Cambios de Residencia (EMCR): saldo migratorio municipal",
+            "metodo": "Operación 455, táboa 69767: saldo migratorio total (ambos sexos) por concello, relativizado por "
+                      "1.000 habitantes do padrón.",
+            "limitaciones": "Reflicte cambios de residencia empadroados no ano de referencia, non poboación estacional.",
+        },
         "mivau-serpavi": {
             "nombre": "Sistema Estatal de Referencia do Prezo do Aluguer de Vivenda (SERPAVI)",
             "organismo": "Ministerio de Vivenda e Axenda Urbana",
@@ -152,16 +183,18 @@ FUENTES: dict[str, dict[str, F]] = {
             "limitaciones": "Unha etapa de referencia non é oficial: cada peregrino reparte o seu camiño.",
         },
         "modelo-oportunidad": {
-            "nombre": "Índice de actividade de aperturas por sector",
+            "nombre": "Modelo espacial e probabilístico (oferta esperada, Huff, Empirical Bayes e apertura)",
             "organismo": "Estimación propia",
             "licencia": "O mesmo uso que os datos de orixe",
             "atribucion": "Estimación do modelo",
             "fecha_datos": "aperturas 2024-2026",
-            "metodo": "Oferta esperada por tramo (gradient boosting Poisson, fóra de mostra por ruta) e regresión "
-                      "loxística das aperturas recentes. Validado por ruta e no tempo; publícanse AUC con intervalo e "
-                      "comparación con alternativas simples.",
-            "limitaciones": "Mide onde se adoitan abrir negocios dese tipo, non se son rendibles. O sinal dano sobre "
-                            "todo a oferta existente e a poboación; os peregrinos por si sós predín peor.",
+            "metodo": "Comparativa de 4 modelos de oferta esperada (gañador: LightGBM Poisson monotónico, fóra de "
+                      "mostra por Camiño) + clasificadores calibrados de apertura con ablación, slices e TreeSHAP local. "
+                      "Axustado ao simulador mediante cota gravitatoria de Huff, regularización Empirical Bayes sobre "
+                      "completitude OSM, contrafactual de demanda local e simulación Monte Carlo correlacionada (2.500 "
+                      "traxectorias).",
+            "limitaciones": "O índice mide afinidade de aperturas e o simulador estima rangos e probabilidades a partir "
+                            "de datos públicos; non substitúe un plan de empresa nin os datos reais do local.",
         },
         "ref-albergue-xunta": {
             "nombre": "Prezo da rede pública de albergues da Xunta",
@@ -278,6 +311,36 @@ FUENTES: dict[str, dict[str, F]] = {
             "limitaciones": "Spain total for the whole sector: a benchmark, not a description of a business on the "
                             "Way.",
         },
+        "ine-vte": {
+            "nombre": "Tourist Dwellings Measurement (VTE): dwellings and bed-places by municipality",
+            "fecha_datos": "May 2026",
+            "metodo": "Operation 410, table 39363: tourist dwellings and bed-places listed on platforms per Galician "
+                      "municipality. Feeds non-pilgrim seasonal visitors into the local demand model.",
+            "limitaciones": "Measures platform-listed supply in a reference month, not actual occupancy or pilgrims.",
+        },
+        "ine-codem-dinamismo": {
+            "nombre": "Business Demography Trends (CODEM): municipal births, deaths and net growth",
+            "fecha_datos": "2026-Q1 to 2026-Q3 (quarterly average)",
+            "metodo": "Operation 426, tables 82132 (employer enterprises) and 82139 (self-employed workers): average "
+                      "quarterly birth, death and net growth rates per municipality.",
+            "limitaciones": "Aggregates all industries within each municipality; rates fluctuate more in very small "
+                            "municipalities.",
+        },
+        "ine-codem-supervivencia": {
+            "nombre": "Business Demography Trends (CODEM): cohort survival by province and sector",
+            "fecha_datos": "1 January 2026 cohort (3-quarter follow-up, 2026-Q1 to 2026-Q3)",
+            "metodo": "Operation 426, table 82129: share of active firms in the 1 January 2026 cohort (aged 5 years or "
+                      "less, and all ages) still active after 1, 2 and 3 quarters, by Galician province and NACE "
+                      "division (47 retail, 55 accommodation, 56 food and beverage).",
+            "limitaciones": "Provincial level and 2-digit NACE division; the published 2026 series covers three "
+                            "quarters (9 months).",
+        },
+        "ine-emcr": {
+            "nombre": "Migration and Residential Change Statistics (EMCR): municipal net migration",
+            "metodo": "Operation 455, table 69767: total net migration (both sexes) per municipality, scaled per 1,000 "
+                      "registered residents.",
+            "limitaciones": "Captures registered residential moves in the reference year, not seasonal visitors.",
+        },
         "mivau-serpavi": {
             "nombre": "State Rental Price Reference System for housing (SERPAVI)",
             "organismo": "Ministry of Housing and Urban Agenda",
@@ -349,17 +412,17 @@ FUENTES: dict[str, dict[str, F]] = {
             "limitaciones": "A reference stage is not official: every pilgrim splits the walk their own way.",
         },
         "modelo-oportunidad": {
-            "nombre": "Opening activity index by sector",
+            "nombre": "Spatial and probabilistic model (expected supply, Huff, Empirical Bayes and openings)",
             "organismo": "Own estimate",
             "licencia": "Same terms as the source data",
             "atribucion": "Model estimate",
             "fecha_datos": "openings 2024-2026",
-            "metodo": "Expected supply per segment (Poisson gradient boosting, out-of-sample by route) and logistic "
-                      "regression of recent openings. Validated by route and over time; AUC with intervals and a "
-                      "comparison with simple alternatives are published.",
-            "limitaciones": "It measures where businesses of that type tend to open, not whether they are profitable. "
-                            "The signal comes mostly from existing supply and population; pilgrims alone predict "
-                            "worse.",
+            "metodo": "Benchmark of 4 expected-supply models (winner: monotonic Poisson LightGBM, out-of-sample by "
+                      "route) plus calibrated opening classifiers with ablation, slice analysis and local TreeSHAP. "
+                      "Coupled to the simulator via Huff gravity share, Empirical Bayes shrinkage on OSM completeness, "
+                      "local-demand counterfactual and correlated Monte Carlo simulation (2,500 trajectories).",
+            "limitaciones": "The index measures opening affinity and the simulator estimates ranges and probabilities "
+                            "from public data; it does not replace a business plan or real premises figures.",
         },
         "ref-albergue-xunta": {
             "nombre": "Price of the Xunta's public hostel network",

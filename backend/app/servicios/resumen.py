@@ -14,9 +14,10 @@ from typing import Any
 from psycopg import Connection
 
 from app.dominio import supuestos as sup
+from app.dominio.montecarlo import semilla_estable, simular_montecarlo
 from app.dominio.viabilidad import Sector, simular
 from app.repositorios import camino as repo
-from app.servicios.analisis import _r, construir_contexto
+from app.servicios.analisis import _r, construir_contexto, construir_incertidumbre
 
 ANIOS = ("2023", "2024", "2025")
 MESES_TEMPORADA = 4      # los meses de más paso que forman la «temporada alta»
@@ -42,10 +43,15 @@ def _calcular(con: Connection, sector: Sector) -> list[dict[str, Any]]:
         ctx = construir_contexto(tr, comp.get(tr["tramo_id"], {}), series, sector)
         s, finales = sup.resolver(ctx, {})
         r = simular(s)
+        inc = construir_incertidumbre(ctx, finales)
+        mc = simular_montecarlo(s, inc, n=400, semilla=semilla_estable(tr["tramo_id"], sector.value))
         lugar = tr["lugar"] or tr["municipio"] or ""
         clave = (tr["municipio"] or lugar, tr["ruta_principal"])
-        indice = float((tr["indice"] or {}).get(sector.value, 0) or 0)
-        orden = (round(r.resultado, -2), indice)        # a igual resultado (redondeado), mejor índice
+        indice = float((tr["indice"] or {}).get(repo.SECTOR_MODELO[sector.value], 0) or 0)
+        # Orden por resultado base (Huff + Empirical Bayes + demanda local ML); a igualdad, prob. Monte Carlo e índice ML
+        res_base = _r(r.resultado) or 0.0
+        p50_red = _r(mc.percentiles_resultado["p50"]) or 0.0
+        orden = (res_base, round(mc.probabilidad_rentable * 100), indice)
         actual = mejores.get(clave)
         if actual is not None and actual["orden"] >= orden:
             continue
@@ -56,7 +62,13 @@ def _calcular(con: Connection, sector: Sector) -> list[dict[str, Any]]:
             "lon": tr["lon"], "lat": tr["lat"],
             "peregrinos": _r(tr["peregrinos_anuales"]), "variacion_ruta": _variacion(series, tr["ruta_principal"]),
             "competidores_1km": ctx.competidores, "plazas_albergue_5km": ctx.plazas_albergue_5km,
-            "orden": orden, "indice": round(indice), "resultado": _r(r.resultado), "ventas": _r(r.ventas),
+            "orden": orden, "indice": round(indice), "resultado": res_base, "ventas": _r(r.ventas),
+            "resultado_p50": p50_red,
+            "resultado_p10": _r(mc.percentiles_resultado["p10"]),
+            "resultado_p90": _r(mc.percentiles_resultado["p90"]),
+            "probabilidad_rentable": mc.probabilidad_rentable,
+            "colchon_caja_p95": _r(mc.colchon_caja_p95),
+            "es_fin_etapa": bool(tr.get("es_fin_etapa")),
             "meses_recuperacion": r.meses_recuperacion,
             "resultado_mes": [round(x, -1) for x in r.resultado_mes],
             "meses_cubren": sum(1 for x, a in zip(r.resultado_mes, s.meses_abiertos, strict=True) if a and x > 0),

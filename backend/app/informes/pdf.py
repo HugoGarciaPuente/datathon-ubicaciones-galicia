@@ -205,6 +205,13 @@ def generar(a: dict[str, Any], fuentes: list[dict[str, Any]]) -> bytes:
                             ("BOTTOMPADDING", (0, -1), (-1, -1), 6)]))
     h.append(rt)
     h.append(Spacer(1, 4))
+    prob = a.get("probabilistico")
+    if prob:
+        pr = prob["percentiles_resultado"]
+        h.append(Paragraph(_t(t("pdf.prob_resumen", n=num(prob["n_simulaciones"]),
+                                prob=pct(prob["probabilidad_rentable"]), p10=eur(pr["p10"]), p90=eur(pr["p90"]),
+                                colchon=eur(prob["colchon_caja_p95"]))), E["p"]))
+        h.append(Spacer(1, 3))
     h.append(Paragraph(_t(a["aviso_legal"]), E["nota"]))
 
     h.append(Paragraph(_t(t("pdf.el_punto")), E["h2"]))

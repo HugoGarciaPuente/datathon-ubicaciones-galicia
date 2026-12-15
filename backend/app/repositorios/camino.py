@@ -155,13 +155,21 @@ def tramo(con: Connection, tramo_id: int) -> Fila | None:
     return con.execute("""
         SELECT t.tramo_id, t.lon, t.lat, t.lugar, t.peregrinos_anuales, t.flujo_asignado, t.ruta_principal,
                t.poblacion_2km, t.poblacion_5km, t.renta_persona_eur, t.edificios_300m, t.dist_pueblo_km,
+               t.dist_fin_etapa_km, t.es_fin_etapa, t.pos_en_etapa, t.en_ultimos_100km, t.completitud_osm,
                m.municipio_ine, m.nombre AS municipio, m.provincia, m.poblacion, m.poblacion_anio, m.empresas,
                m.empresas_comercio_transporte_hosteleria, m.empresas_anio, m.renta_persona_eur AS renta_municipio,
-               m.renta_anio,
+               m.renta_anio, m.viviendas_turisticas, m.plazas_turisticas, m.crecimiento_neto_emp,
+               m.crecimiento_neto_aut, m.saldo_migratorio, m.saldo_migratorio_rel,
                CASE WHEN pi.municipio_ine IS NOT NULL THEN json_build_object(
                    'alquiler_m2', pi.alquiler_m2, 'alquiler_p25', pi.alquiler_p25, 'alquiler_p75', pi.alquiler_p75,
                    'sustituto', pi.sustituto, 'relacion_local', pi.relacion_local, 'compra_m2', pi.compra_m2,
-                   'compra_p25', pi.compra_p25, 'compra_p75', pi.compra_p75) END AS precio_inmueble
+                   'compra_p25', pi.compra_p25, 'compra_p75', pi.compra_p75, 'contratos', pi.contratos) END AS precio_inmueble,
+               (SELECT jsonb_object_agg(p.sector, jsonb_build_object(
+                   'indice', round(p.indice)::int, 'oferta_esperada', p.oferta_esperada,
+                   'prob_apertura', p.prob_apertura, 'cuota_huff', p.cuota_huff,
+                   'comp_efectiva_eb', p.comp_efectiva_eb, 'demanda_local_est', p.demanda_local_est,
+                   'factor_etapa', p.factor_etapa, 'factores', p.factores, 'gemelos', p.gemelos))
+                FROM puntuacion p WHERE p.tramo_id = t.tramo_id) AS modelo_tramo
         FROM tramo t LEFT JOIN municipio m USING (municipio_ine) LEFT JOIN precio_inmueble pi USING (municipio_ine)
         WHERE t.tramo_id = %s""", (tramo_id,)).fetchone()
 
@@ -204,14 +212,26 @@ def negocios_cerca(con: Connection, tramo_id: int, radio_m: int) -> list[Fila]:
 
 def puntuaciones(con: Connection, tramo_id: int) -> list[Fila]:
     return con.execute("""
-        SELECT sector, round(indice)::int AS indice, oferta_esperada, negocios_300m, dist_mas_cercano_km
+        SELECT sector, round(indice)::int AS indice, oferta_esperada, negocios_300m, dist_mas_cercano_km,
+               prob_apertura, cuota_huff, comp_efectiva_eb, demanda_local_est, factor_etapa, factores, gemelos
         FROM puntuacion WHERE tramo_id = %s ORDER BY sector""", (tramo_id,)).fetchall()
+
+
+def supervivencia(con: Connection, provincia_cod: str, cnae: str) -> list[Fila]:
+    return con.execute("""
+        SELECT provincia_cod, provincia, cnae, antiguedad, cohorte, periodo,
+               tasa_1t, tasa_2t, tasa_3t, tasa_4t, fuente_id
+        FROM supervivencia_cohorte
+        WHERE provincia_cod = %s AND cnae = %s
+        ORDER BY antiguedad""", (provincia_cod, cnae)).fetchall()
 
 
 def municipio(con: Connection, ine: str) -> Fila | None:
     return con.execute("""
         SELECT municipio_ine, nombre, provincia, poblacion, poblacion_anio, empresas,
                empresas_comercio_transporte_hosteleria, empresas_anio, renta_persona_eur, renta_anio,
+               viviendas_turisticas, plazas_turisticas, tasa_altas_emp, tasa_bajas_emp,
+               crecimiento_neto_emp, crecimiento_neto_aut, saldo_migratorio, saldo_migratorio_rel,
                ST_AsGeoJSON(geom, 5)::json AS geometria
         FROM municipio WHERE municipio_ine = %s""", (ine,)).fetchone()
 
@@ -274,16 +294,22 @@ def series(con: Connection) -> dict[str, list[Fila]]:
 
 
 def tramos_con_flujo(con: Connection) -> list[Fila]:
-    """Todos los puntos con peregrinos asignados, con lo mismo que `tramo` más su ruta principal y su km."""
+    """Todos los puntos con peregrinos asignados, con lo mismo que `tramo` más su ruta principal, km y salidas del ML."""
     return con.execute("""
         SELECT t.tramo_id, t.lon, t.lat, t.lugar, t.peregrinos_anuales, t.flujo_asignado, t.ruta_principal,
+               t.dist_fin_etapa_km, t.es_fin_etapa, t.completitud_osm,
                m.municipio_ine, m.nombre AS municipio, m.provincia,
                r.nombre AS ruta_nombre, round(tr.km_santiago::numeric, 1)::float AS km_santiago,
                CASE WHEN pi.municipio_ine IS NOT NULL THEN json_build_object(
                    'alquiler_m2', pi.alquiler_m2, 'alquiler_p25', pi.alquiler_p25, 'alquiler_p75', pi.alquiler_p75,
                    'sustituto', pi.sustituto, 'relacion_local', pi.relacion_local, 'compra_m2', pi.compra_m2,
-                   'compra_p25', pi.compra_p25, 'compra_p75', pi.compra_p75) END AS precio_inmueble,
-               (SELECT jsonb_object_agg(p.sector, p.indice) FROM puntuacion p WHERE p.tramo_id = t.tramo_id) AS indice
+                   'compra_p25', pi.compra_p25, 'compra_p75', pi.compra_p75, 'contratos', pi.contratos) END AS precio_inmueble,
+               (SELECT jsonb_object_agg(p.sector, p.indice) FROM puntuacion p WHERE p.tramo_id = t.tramo_id) AS indice,
+               (SELECT jsonb_object_agg(p.sector, jsonb_build_object(
+                   'indice', p.indice, 'prob_apertura', p.prob_apertura, 'cuota_huff', p.cuota_huff,
+                   'comp_efectiva_eb', p.comp_efectiva_eb, 'demanda_local_est', p.demanda_local_est,
+                   'factor_etapa', p.factor_etapa))
+                FROM puntuacion p WHERE p.tramo_id = t.tramo_id) AS modelo_tramo
         FROM tramo t LEFT JOIN municipio m USING (municipio_ine) LEFT JOIN precio_inmueble pi USING (municipio_ine)
              LEFT JOIN ruta r ON r.ruta_id = t.ruta_principal
              LEFT JOIN tramo_ruta tr ON tr.tramo_id = t.tramo_id AND tr.ruta_id = t.ruta_principal

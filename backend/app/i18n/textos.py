@@ -42,6 +42,9 @@ TRADUCCION_DATOS: dict[str, T] = {
     "Negocios ya en el punto": {"gl": "Negocios xa no punto", "en": "Businesses already at the spot"},
     "Oferta esperada (log λ)": {"gl": "Oferta esperada (log λ)", "en": "Expected supply (log λ)"},
     "Distancia al más cercano (log)": {"gl": "Distancia ao máis próximo (log)", "en": "Distance to the nearest (log)"},
+    "Final de etapa": {"gl": "Final de etapa", "en": "Stage end"},
+    "Completitud OSM": {"gl": "Completitude OSM", "en": "OSM completeness"},
+    "Hueco kernel 1 km": {"gl": "Oco kernel 1 km", "en": "1 km kernel gap"},
     "Entrada en Galicia (resto de la ruta)": {"gl": "Entrada en Galicia (resto da ruta)",
                                               "en": "Entry into Galicia (rest of the route)"},
 }
@@ -122,6 +125,14 @@ TEXTOS: dict[str, T] = {
         "en": "There are {plazas} hostel beds within 5 km: {por_plaza} pilgrims a year pass per bed (counting "
               "yours), against {ref} on average in Galicia. So occupancy is estimated at {f} times the INE "
               "average (between 0.5 and 1.6)."},
+    "sup.factor_ocupacion.nota.etapa": {
+        "es": "A 5 km hay {plazas} plazas ({por_plaza} peregrinos/plaza frente a {ref} de media en Galicia) y el "
+              "efecto de cercanía a final de etapa ajusta la pernocta ({etapa}×): ocupación estimada de {f}× la media "
+              "del INE.",
+        "gl": "A 5 km hai {plazas} prazas ({por_plaza} peregrinos/praza fronte a {ref} de media en Galicia) e o efecto "
+              "de proximidade a final de etapa axusta a pernoita ({etapa}×): ocupación estimada de {f}× a media do INE.",
+        "en": "Within 5 km there are {plazas} beds ({por_plaza} pilgrims/bed vs {ref} Galician average) and proximity "
+              "to a stage end adjusts overnight stays ({etapa}×): estimated occupancy is {f}× the INE average."},
     "sup.factor_ocupacion": {"es": "Ocupación frente a la media gallega", "gl": "Ocupación fronte á media galega",
                              "en": "Occupancy against the Galician average"},
     "sup.factor_ocupacion.nota": {
@@ -154,12 +165,26 @@ TEXTOS: dict[str, T] = {
               "hai a 1 km ou menos e o novo.",
         "en": "Assumes {pct} of pilgrims buy something at {articulo} as they pass, shared between the {n} already "
               "within 1 km and the new one."},
+    "sup.captura_pct.nota.huff": {
+        "es": "Cuota estimada para {articulo} según la distancia a los locales cercanos ({n} registrados a 1 km), la "
+              "cercanía a final de etapa y la oferta habitual en tramos parecidos.",
+        "gl": "Cota estimada para {articulo} segundo a distancia aos locais próximos ({n} rexistrados a 1 km), a "
+              "proximidade a final de etapa e a oferta habitual en tramos parecidos.",
+        "en": "Estimated share for {articulo} based on distance to nearby competitors ({n} mapped within 1 km), "
+              "proximity to a stage end and typical supply in similar stretches."},
     "sup.clientes_locales_dia": {"es": "Clientes locales al día", "gl": "Clientes locais ao día",
                                  "en": "Local customers per day"},
     "sup.clientes_locales_dia.nota": {
         "es": "Vecinos y visitantes que no son peregrinos. Depende del pueblo: cámbialo.",
         "gl": "Veciñanza e visitantes que non son peregrinos. Depende da vila: cámbiao.",
         "en": "Residents and visitors who are not pilgrims. It depends on the village: change it."},
+    "sup.clientes_locales_dia.nota.modelo": {
+        "es": "Estimación de clientela local y turística según la población, la renta, los edificios y las viviendas "
+              "turísticas de la zona (INE). Si conoces el movimiento real de la calle, cámbialo.",
+        "gl": "Estimación de clientela local e turística segundo a poboación, a renda, os edificios e as vivendas "
+              "turísticas da zona (INE). Se coñeces o movemento real da rúa, cámbiao.",
+        "en": "Estimate of local and non-pilgrim tourist demand from population, income, buildings and tourist "
+              "dwellings around the spot (INE). If you know the street's real footfall, change it."},
     "sup.ticket_medio": {"es": "Ticket medio", "gl": "Tique medio", "en": "Average spend"},
     "sup.ticket_medio.albergue": {"es": "Precio por plaza", "gl": "Prezo por praza", "en": "Price per bed"},
     "sup.ticket_medio.nota.albergue": {
@@ -388,6 +413,13 @@ TEXTOS: dict[str, T] = {
               "maior.",
         "en": "Cost per person is the national average for the sector and includes part-time work: full-time it is "
               "usually higher."},
+    "aviso.osm_parcial": {
+        "es": "En esta zona rural OpenStreetMap puede no recoger todos los locales abiertos: el cálculo tiene en cuenta "
+              "la competencia habitual en tramos parecidos para no inflar las ventas.",
+        "gl": "Nesta zona rural OpenStreetMap pode non recoller todos os locais abertos: o cálculo ten en conta a "
+              "competencia habitual en tramos parecidos para non inflar as vendas.",
+        "en": "In this rural area OpenStreetMap may not list every open business: the estimate accounts for typical "
+              "competition in similar stretches so sales are not overstated."},
     "aviso.legal": {
         "es": "Simulación orientativa con datos públicos y supuestos editables. No es asesoramiento financiero ni "
               "sustituye un plan de negocio.",
@@ -500,6 +532,16 @@ TEXTOS: dict[str, T] = {
                         "en": "Base scenario: {n} beds occupied per night."},
     "pdf.base_clientes": {"es": "Escenario base: {n} clientes al día.", "gl": "Escenario base: {n} clientes ao día.",
                           "en": "Base scenario: {n} customers a day."},
+    "pdf.prob_resumen": {
+        "es": "Simulación con incertidumbre real ({n} escenarios): probabilidad de ganar dinero del {prob}, "
+              "resultado habitual entre {p10} (año flojo) y {p90} (año bueno), y colchón de caja recomendado para el "
+              "invierno de {colchon}.",
+        "gl": "Simulación con incerteza real ({n} escenarios): probabilidade de gañar cartos do {prob}, resultado "
+              "habitual entre {p10} (ano frouxo) e {p90} (ano bo), e colchón de caixa recomendado para o inverno de "
+              "{colchon}.",
+        "en": "Simulation with real-world uncertainty ({n} scenarios): {prob} chance of turning a profit, typical "
+              "annual result from {p10} (weak year) to {p90} (strong year), and recommended winter cash buffer of "
+              "{colchon}."},
     "pdf.el_punto": {"es": "El punto", "gl": "O punto", "en": "The location"},
     "pdf.concepto": {"es": "Concepto", "gl": "Concepto", "en": "Item"},
     "pdf.valor": {"es": "Valor", "gl": "Valor", "en": "Value"},

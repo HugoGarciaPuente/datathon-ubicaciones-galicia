@@ -19,7 +19,8 @@ from app.i18n import cifra, pct, t
 
 Origen = Literal["oficial", "modelo", "supuesto", "usuario"]
 # Supuestos que dependen del punto: no se copian de un punto a otro (comparador, cambio de punto)
-SUPUESTOS_DEL_PUNTO = frozenset({"peregrinos_anuales", "captura_pct", "precio_alquiler_m2", "precio_compra_m2"})
+SUPUESTOS_DEL_PUNTO = frozenset({"peregrinos_anuales", "captura_pct", "precio_alquiler_m2", "precio_compra_m2",
+                                 "clientes_locales_dia"})
 # Superficie de un albergue por plaza: dormitorios, baños, cocina y zonas comunes
 M2_POR_PLAZA = 8
 ALQUILER, COMPRA = 0, 1   # valores de «local_en_propiedad»
@@ -57,6 +58,16 @@ class Contexto:
     inmueble: Inmueble | None = None
     # INE EEE 2024 de la actividad (CNAE a 2 dígitos): consumos_pct, arrendamientos_pct, serv_ext_sin_alquiler_pct
     gastos_sector: dict[str, float] = field(default_factory=dict)
+    # Acoplamiento con el modelo espacial/ML (opcional: si es None, usa el respaldo determinista)
+    cuota_huff: float | None = None
+    comp_efectiva_eb: float | None = None
+    demanda_local_est: float | None = None
+    factor_etapa: float | None = None
+    completitud_osm: float | None = None
+    es_fin_etapa: bool = False
+    dist_fin_etapa_km: float | None = None
+    contratos_inmueble: int | None = None
+    variacion_ruta_3a: float | None = None
 
 
 @dataclass(frozen=True)
@@ -232,11 +243,17 @@ def _supuesto_factor(ctx: Contexto, peregrinos: float, plazas: int) -> Supuesto:
     if not ref:
         return Supuesto("factor_ocupacion", t("sup.factor_ocupacion"), 1.0, "veces", "supuesto", "supuesto",
                         t("sup.factor_ocupacion.nota"), minimo=0, maximo=4)
-    f = factor_ocupacion(peregrinos, ctx.plazas_albergue_5km, plazas, ref)
+    f_base = factor_ocupacion(peregrinos, ctx.plazas_albergue_5km, plazas, ref)
     por_plaza = peregrinos / max(1, ctx.plazas_albergue_5km + plazas)
-    return Supuesto("factor_ocupacion", t("sup.factor_ocupacion"), f, "veces", "modelo", "modelo-flujo",
+    if ctx.factor_etapa is not None:
+        f = round(min(FACTOR_OCUPACION_MAX, max(FACTOR_OCUPACION_MIN, f_base * ctx.factor_etapa)), 2)
+        nota = t("sup.factor_ocupacion.nota.etapa", plazas=cifra(ctx.plazas_albergue_5km),
+                 por_plaza=cifra(round(por_plaza)), ref=cifra(round(ref)), etapa=_e(ctx.factor_etapa), f=_e(f))
+        return Supuesto("factor_ocupacion", t("sup.factor_ocupacion"), f, "veces", "modelo", "modelo-oportunidad",
+                        nota, minimo=0, maximo=4, referencias=("modelo-flujo", "feaacs-etapas"))
+    return Supuesto("factor_ocupacion", t("sup.factor_ocupacion"), f_base, "veces", "modelo", "modelo-flujo",
                     t("sup.factor_ocupacion.nota.modelo", plazas=cifra(ctx.plazas_albergue_5km),
-                      por_plaza=cifra(round(por_plaza)), ref=cifra(round(ref)), f=_e(f)),
+                      por_plaza=cifra(round(por_plaza)), ref=cifra(round(ref)), f=_e(f_base)),
                     minimo=0, maximo=4)
 
 
@@ -271,16 +288,30 @@ def por_defecto(ctx: Contexto) -> list[Supuesto]:
             _supuesto_factor(ctx, ctx.peregrinos_anuales, d.plazas),
         ]
     else:
-        cap = captura_repartida(d.captura_sector, ctx.competidores)
-        variante = str(ctx.competidores) if ctx.competidores < 2 else "n"
-        out += [
-            Supuesto("captura_pct", t("sup.captura_pct"), round(cap, 4), "proporción de los que pasan", "modelo",
-                     "supuesto", t(f"sup.captura_pct.nota.{variante}", pct=pct(d.captura_sector),
-                                   articulo=t(f"sector.un.{s.value}"), n=ctx.competidores),
-                     minimo=0, maximo=1),
-            Supuesto("clientes_locales_dia", t("sup.clientes_locales_dia"), d.locales_dia, "clientes/día", "supuesto",
-                     "supuesto", t("sup.clientes_locales_dia.nota"), minimo=0, maximo=2000),
-        ]
+        if ctx.cuota_huff is not None:
+            cap = d.captura_sector * ctx.cuota_huff
+            sup_cap = Supuesto("captura_pct", t("sup.captura_pct"), round(cap, 4), "proporción de los que pasan",
+                               "modelo", "modelo-oportunidad",
+                               t("sup.captura_pct.nota.huff", articulo=t(f"sector.un.{s.value}"), n=ctx.competidores),
+                               minimo=0, maximo=1, referencias=("osm", "feaacs-etapas"))
+        else:
+            cap = captura_repartida(d.captura_sector, ctx.competidores)
+            variante = str(ctx.competidores) if ctx.competidores < 2 else "n"
+            sup_cap = Supuesto("captura_pct", t("sup.captura_pct"), round(cap, 4), "proporción de los que pasan",
+                               "modelo", "supuesto",
+                               t(f"sup.captura_pct.nota.{variante}", pct=pct(d.captura_sector),
+                                 articulo=t(f"sector.un.{s.value}"), n=ctx.competidores),
+                               minimo=0, maximo=1)
+        if ctx.demanda_local_est is not None:
+            loc = round(ctx.demanda_local_est, 1)
+            sup_loc = Supuesto("clientes_locales_dia", t("sup.clientes_locales_dia"), loc, "clientes/día", "modelo",
+                               "modelo-oportunidad", t("sup.clientes_locales_dia.nota.modelo"), minimo=0, maximo=2000,
+                               referencias=("ine-censo-rejilla", "ine-vte", "ine-codem-dinamismo"))
+        else:
+            loc = d.locales_dia
+            sup_loc = Supuesto("clientes_locales_dia", t("sup.clientes_locales_dia"), loc, "clientes/día", "supuesto",
+                               "supuesto", t("sup.clientes_locales_dia.nota"), minimo=0, maximo=2000)
+        out += [sup_cap, sup_loc]
     out += [
         Supuesto("ticket_medio", t("sup.ticket_medio.albergue" if s is Sector.ALBERGUE else "sup.ticket_medio"),
                  d.ticket, "€", "supuesto", "supuesto", t(f"sup.ticket_medio.nota.{s.value}"), minimo=0, maximo=500,
@@ -290,7 +321,7 @@ def por_defecto(ctx: Contexto) -> list[Supuesto]:
         coste_variable,
         Supuesto("empleados", t("sup.empleados"), d.empleados, "personas", "supuesto", "supuesto", minimo=0, maximo=50)
         if s is Sector.ALBERGUE else
-        _supuesto_equipo(ctx, ctx.peregrinos_anuales, cap, d.locales_dia, d.clientes_persona, d.meses_abiertos),
+        _supuesto_equipo(ctx, ctx.peregrinos_anuales, cap, loc, d.clientes_persona, d.meses_abiertos),
     ]
     if s is not Sector.ALBERGUE:
         out.append(Supuesto("capacidad_persona_dia", t("sup.capacidad_persona_dia"), d.clientes_persona,

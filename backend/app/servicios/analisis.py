@@ -1,17 +1,20 @@
 """Caso de uso: «¿es viable abrir el negocio X en el punto Y?».
 
-Lee el contexto del punto (repositorio), resuelve los supuestos con su origen (dominio) y ejecuta el motor de
-viabilidad en tres escenarios con su sensibilidad. Las cifras de salida se redondean a dos cifras significativas:
-son estimaciones y no merecen más precisión.
+Combina el contexto espacial/ML del punto (Huff, Empirical Bayes, contrafactual local, efecto etapa, TreeSHAP y
+tramos gemelos), las fuentes oficiales (INE CODEM, VTE, EEE, ETCL, EOA, MIVAU SERPAVI), el motor determinista de
+escenarios, la simulación Monte Carlo correlacionada (2.500 trayectorias) y el optimizador estacional prescriptivo.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import asdict
 from typing import Any
 
 from psycopg import Connection
 
 from app.dominio import supuestos as sup
+from app.dominio.montecarlo import Incertidumbre, semilla_estable, sigma_desde_iqr, simular_montecarlo
+from app.dominio.optimizador import optimizar_operacion
 from app.dominio.viabilidad import (
     ESCENARIOS_POR_DEFECTO,
     AjusteEscenario,
@@ -33,11 +36,13 @@ def _r(x: float | None, cifras: int = 2) -> float | None:
     return None if x is None else redondeo_significativo(x, cifras)
 
 
-def _inmueble(tr: dict[str, Any]) -> sup.Inmueble | None:
+def _inmueble(tr: dict[str, Any]) -> tuple[sup.Inmueble | None, int | None]:
     p = tr.get("precio_inmueble")
     if not p:
-        return None
-    return sup.Inmueble(municipio=tr["municipio"], **{k: (bool(v) if k == "sustituto" else float(v)) for k, v in p.items()})
+        return None, None
+    contratos = p.get("contratos")
+    campos = {k: (bool(v) if k == "sustituto" else float(v)) for k, v in p.items() if k != "contratos"}
+    return sup.Inmueble(municipio=tr["municipio"], **campos), (int(contratos) if contratos is not None else None)
 
 
 def _gastos(series: dict[str, list[dict[str, Any]]], cnae: str) -> dict[str, float]:
@@ -45,18 +50,30 @@ def _gastos(series: dict[str, list[dict[str, Any]]], cnae: str) -> dict[str, flo
     return {k: series[f"{k}_{cnae}"][0]["valor"] for k in claves if series.get(f"{k}_{cnae}")}
 
 
+def _variacion_ruta(series: dict[str, list[dict[str, Any]]], ruta_id: str | None) -> float | None:
+    if not ruta_id:
+        return None
+    s = {f["periodo"]: f["valor"] for f in series.get(f"compostelas_ruta_{ruta_id}", [])}
+    if s.get("2023") and s.get("2025"):
+        return s["2025"] / s["2023"] - 1.0
+    return None
+
+
 def construir_contexto(tr: dict[str, Any], comp: dict[str, dict[str, Any]], series: dict[str, list[dict[str, Any]]],
                        sector: Sector) -> sup.Contexto:
-    """Contexto del simulador a partir de lo ya leído: un punto (`tr`), su competencia por clave y las series."""
+    """Contexto del simulador a partir de lo ya leído: tramo, competencia, salidas del ML y series oficiales."""
     reparto = sup.reparto_desde_conteos([f["valor"] for f in series["compostelas_mes_2025"]])
     ocup = sup.ocupacion_media_por_mes([(f["periodo"], f["valor"]) for f in series["ocupacion_albergues_galicia"]])
-    etcl = series[sup.SERIE_ETCL[sector]][-4:]          # media de los cuatro últimos trimestres publicados
+    etcl = series[sup.SERIE_ETCL[sector]][-4:]
     if not etcl:
         raise LookupError(t("err.serie", serie=sup.SERIE_ETCL[sector]))
     coste_laboral = sum(f["valor"] for f in etcl) / len(etcl)
     clave = "alojamiento:albergue" if sector is Sector.ALBERGUE else sector.value
     c = comp.get(clave, {})
     albergues = comp.get("alojamiento:albergue", {})
+    inm, contratos = _inmueble(tr)
+    mod_all = tr.get("modelo_tramo") or {}
+    mod = mod_all.get(repo.SECTOR_MODELO[sector.value]) or {}
     return sup.Contexto(
         sector=sector,
         peregrinos_anuales=float(tr["peregrinos_anuales"]),
@@ -67,8 +84,53 @@ def construir_contexto(tr: dict[str, Any], comp: dict[str, dict[str, Any]], seri
         plazas_albergue_1km=int(albergues.get("plazas_1km", 0)),
         plazas_albergue_5km=int(albergues.get("plazas_5km", 0)),
         peregrinos_por_plaza_galicia=(series.get("peregrinos_por_plaza_albergue") or [{"valor": None}])[0]["valor"],
-        inmueble=_inmueble(tr),
+        inmueble=inm,
         gastos_sector=_gastos(series, sup.CNAE_GASTOS[sector]),
+        cuota_huff=float(mod["cuota_huff"]) if mod.get("cuota_huff") is not None else None,
+        comp_efectiva_eb=float(mod["comp_efectiva_eb"]) if mod.get("comp_efectiva_eb") is not None else None,
+        demanda_local_est=float(mod["demanda_local_est"]) if mod.get("demanda_local_est") is not None else None,
+        factor_etapa=float(mod["factor_etapa"]) if mod.get("factor_etapa") is not None else None,
+        completitud_osm=float(tr["completitud_osm"]) if tr.get("completitud_osm") is not None else None,
+        es_fin_etapa=bool(tr.get("es_fin_etapa")),
+        dist_fin_etapa_km=float(tr["dist_fin_etapa_km"]) if tr.get("dist_fin_etapa_km") is not None else None,
+        contratos_inmueble=contratos,
+        variacion_ruta_3a=_variacion_ruta(series, tr.get("ruta_principal")),
+    )
+
+
+def construir_incertidumbre(ctx: sup.Contexto, finales: list[sup.Supuesto]) -> Incertidumbre:
+    """Deriva la dispersión real de cada variable a partir de las fuentes del punto y las ediciones del usuario."""
+    fijas = frozenset(x.clave for x in finales if x.origen == "usuario")
+    valores = {x.clave: x.valor for x in finales}
+    inm = ctx.inmueble
+    sig_alq = sigma_desde_iqr(inm.alquiler_p25, inm.alquiler_p75, inm.sustituto, ctx.contratos_inmueble) if inm else 0.24
+    sig_comp = sigma_desde_iqr(inm.compra_p25, inm.compra_p75, inm.sustituto, ctx.contratos_inmueble) if inm else 0.22
+
+    # Tendencia conservadora por ruta (mitad del CAGR 2023–2025, acotada a ±4 % para no extrapolar de más)
+    deriva = 0.0
+    sig_dem = 0.15
+    if ctx.variacion_ruta_3a is not None and ctx.variacion_ruta_3a > -0.9:
+        cagr = math.sqrt(1.0 + ctx.variacion_ruta_3a) - 1.0
+        deriva = max(-0.04, min(0.04, 0.5 * cagr))
+        sig_dem = min(0.24, 0.14 + 0.15 * abs(cagr))
+
+    comp_osm = ctx.completitud_osm if ctx.completitud_osm is not None else 0.75
+    sig_cap = 0.16 if ctx.sector is Sector.ALBERGUE else min(0.32, 0.14 + 0.16 * (1.0 - comp_osm))
+
+    return Incertidumbre(
+        sigma_demanda=sig_dem,
+        deriva_demanda=deriva,
+        sigma_captura=sig_cap,
+        sigma_locales=0.22,
+        sigma_ticket=0.08,
+        sigma_coste_var=0.08,
+        sigma_alquiler=sig_alq,
+        sigma_compra=sig_comp,
+        sigma_personal=0.06,
+        sigma_otros_fijos=0.12,
+        local_en_propiedad=int(valores.get("local_en_propiedad", 0)) == sup.COMPRA,
+        compra_local_eur=float(valores.get("compra_local", 0.0)),
+        claves_usuario=fijas,
     )
 
 
@@ -89,7 +151,11 @@ def contexto(con: Connection, tramo_id: int, sector: Sector) -> tuple[sup.Contex
             "compras_pct": series[f"compras_pct_{cnae}"][0]["valor"],
             "fuente_id": "ine-eee", "periodo": "2024",
         }
-    return ctx, {"tramo": tr, "competencia": comp, "referencia_sector": referencia}
+    surv = []
+    mun_ine = tr.get("municipio_ine")
+    if mun_ine and len(mun_ine) >= 2:
+        surv = repo.supervivencia(con, mun_ine[:2], sup.CNAE_GASTOS[sector])
+    return ctx, {"tramo": tr, "competencia": comp, "referencia_sector": referencia, "supervivencia": surv}
 
 
 def _resultado(r: Resultado) -> dict[str, Any]:
@@ -108,7 +174,6 @@ def _resultado(r: Resultado) -> dict[str, Any]:
 
 
 def _rango_meses(valores: list[int | None]) -> list[int | None]:
-    """Del plazo más corto al más largo; None (no se recupera en 10 años) es el más largo."""
     orden = sorted(valores, key=lambda m: float("inf") if m is None else m)
     return [orden[0], orden[-1]]
 
@@ -129,21 +194,42 @@ def avisos(ctx: sup.Contexto, base: Resultado, finales: list[sup.Supuesto]) -> l
         out.append(t("aviso.por_defecto", lista=", ".join(sin_tocar).lower()))
     if origen.get("coste_empleado_mes") == "oficial":
         out.append(t("aviso.coste_parcial"))
+    if (ctx.sector is not Sector.ALBERGUE and ctx.completitud_osm is not None
+            and ctx.completitud_osm < 0.65 and ctx.competidores == 0):
+        out.append(t("aviso.osm_parcial"))
     if base.meses_limitados_capacidad:
         valor_ = {x.clave: x.valor for x in finales}
         tope = float(valor_.get("empleados", 0)) * float(valor_.get("capacidad_persona_dia", 0))
         out.append(t("aviso.capacidad", meses=base.meses_limitados_capacidad, tope=cifra(round(tope))))
-        # El alquiler estimado sale de la vivienda: si pesa mucho menos sobre las ventas que la media del sector, avisa
     valor = {x.clave: x.valor for x in finales}
     media = ctx.gastos_sector.get("arrendamientos_pct")
     alquiler = float(valor.get("alquiler_mes", 0))
     if media and alquiler > 0 and origen.get("alquiler_mes") == "modelo" and base.ventas > 0:
-        peso = alquiler * 12 / base.ventas        # el alquiler se paga los doce meses
+        peso = alquiler * 12 / base.ventas
         if peso < media / 2:
             out.append(t("aviso.alquiler_bajo", peso=pct(peso, 1), media=pct(media, 1),
                          ambito=t(f"gasto.ambito.{sup.CNAE_GASTOS[ctx.sector]}"),
                          referencia=eur(round(base.ventas * media / 12, -1))))
     return out
+
+
+def _serializar_supervivencia(filas: list[dict[str, Any]]) -> dict[str, Any] | None:
+    if not filas:
+        return None
+    joven = next((f for f in filas if f["antiguedad"] == "jovenes_5_o_menos"), None)
+    todas = next((f for f in filas if f["antiguedad"] == "todas"), None)
+    ref = joven or todas
+    if not ref:
+        return None
+    return {
+        "provincia": ref["provincia"],
+        "cnae": ref["cnae"],
+        "cohorte": ref["cohorte"],
+        "periodo": ref["periodo"],
+        "jovenes_3t": joven["tasa_3t"] if joven else None,
+        "todas_3t": todas["tasa_3t"] if todas else None,
+        "fuente_id": ref["fuente_id"],
+    }
 
 
 def analizar(con: Connection, tramo_id: int, sector: Sector, cambios: dict[str, Any],
@@ -156,23 +242,77 @@ def analizar(con: Connection, tramo_id: int, sector: Sector, cambios: dict[str, 
     resultados = {k: simular(supuestos, a) for k, a in esc.items()}
     base = resultados["base"]
     sens = sensibilidad(supuestos, variacion)
+
+    # Motor probabilístico (Monte Carlo correlacionado) + optimizador estacional prescriptivo
+    inc = construir_incertidumbre(ctx, finales)
+    sem = semilla_estable(tramo_id, sector.value, sorted((k, str(v)) for k, v in cambios.items()))
+    mc = simular_montecarlo(supuestos, inc, n=2500, semilla=sem)
+    rec = optimizar_operacion(supuestos, inc, mc, semilla=sem)
+
     rutas = repo.tramo_rutas(con, tramo_id)
     tr = extra["tramo"]
+    mod_all = tr.get("modelo_tramo") or {}
+    mod = mod_all.get(repo.SECTOR_MODELO[sector.value]) or {}
+
     return {
         "tramo": {"tramo_id": tramo_id, "lugar": tr["lugar"], "municipio": tr["municipio"],
                   "municipio_ine": tr["municipio_ine"], "provincia": tr["provincia"], "lon": tr["lon"], "lat": tr["lat"],
                   "flujo_asignado": tr["flujo_asignado"], "rutas": localizar(rutas),
+                  "es_fin_etapa": bool(tr.get("es_fin_etapa")),
+                  "dist_fin_etapa_km": tr.get("dist_fin_etapa_km"),
+                  "completitud_osm": tr.get("completitud_osm"),
                   "peregrinos_dia_pico": _r(sup.pico_diario(tr["peregrinos_anuales"], ctx.reparto_mensual))},
         "sector": sector.value,
         "supuestos": [asdict(x) for x in finales],
         "escenarios": {k: asdict(a) for k, a in esc.items()},
         "resultados": {k: _resultado(r) for k, r in resultados.items()},
-        # los escenarios son editables: el rango va siempre del peor al mejor, se llame como se llame cada uno
         "rango_resultado": [_r(min(r.resultado for r in resultados.values())), _r(max(r.resultado for r in resultados.values()))],
         "rango_recuperacion_meses": _rango_meses([r.meses_recuperacion for r in resultados.values()]),
         "sensibilidad": {"variacion": variacion, "variables": [
             {"variable": s.variable, "etiqueta": s.etiqueta, "resultado_bajo": _r(s.resultado_bajo),
              "resultado_alto": _r(s.resultado_alto), "amplitud": _r(s.amplitud)} for s in sens]},
+        "probabilistico": {
+            "n_simulaciones": mc.n_simulaciones,
+            "probabilidad_rentable": mc.probabilidad_rentable,
+            "probabilidad_recuperacion_5a": mc.probabilidad_recuperacion_5a,
+            "percentiles_resultado": {k: _r(v) for k, v in mc.percentiles_resultado.items()},
+            "percentiles_ventas": {k: _r(v) for k, v in mc.percentiles_ventas.items()},
+            "cvar_5_resultado": _r(mc.cvar_5_resultado),
+            "colchon_caja_p50": _r(mc.colchon_caja_p50),
+            "colchon_caja_p95": _r(mc.colchon_caja_p95),
+            "meses_recuperacion": {
+                "p10": mc.meses_recuperacion_p10, "p50": mc.meses_recuperacion_p50, "p90": mc.meses_recuperacion_p90,
+            },
+            "resultado_mes_p10": [round(x, -1) for x in mc.percentiles_mes_p10],
+            "resultado_mes_p50": [round(x, -1) for x in mc.percentiles_mes_p50],
+            "resultado_mes_p90": [round(x, -1) for x in mc.percentiles_mes_p90],
+            "sensibilidad_global": [asdict(g) for g in mc.sensibilidad_global],
+            "variables_fijadas": list(mc.variables_fijadas),
+        },
+        "recomendacion": {
+            "hay_mejora": rec.hay_mejora,
+            "calendario_id": rec.calendario_id,
+            "meses_abiertos": list(rec.meses_abiertos),
+            "empleados_base": rec.empleados_base,
+            "empleados_temporada_alta": rec.empleados_temporada_alta,
+            "usa_refuerzo": rec.usa_refuerzo,
+            "mejora_eur": _r(rec.mejora_eur),
+            "probabilidad_actual": rec.probabilidad_actual,
+            "probabilidad_recomendada": rec.probabilidad_recomendada,
+            "ahorro_colchon_eur": _r(rec.ahorro_colchon_eur),
+            "cambios_aplicables": rec.cambios_aplicables,
+        },
+        "modelo_punto": {
+            "indice": mod.get("indice"),
+            "prob_apertura": mod.get("prob_apertura"),
+            "cuota_huff": mod.get("cuota_huff"),
+            "comp_efectiva_eb": mod.get("comp_efectiva_eb"),
+            "demanda_local_est": mod.get("demanda_local_est"),
+            "factor_etapa": mod.get("factor_etapa"),
+            "factores": mod.get("factores") or [],
+            "gemelos": localizar(mod.get("gemelos") or []),
+        },
+        "supervivencia_sector": _serializar_supervivencia(extra["supervivencia"]),
         "competencia": {"a_1km": ctx.competidores, "plazas_albergue_1km": ctx.plazas_albergue_1km},
         "referencia_sector": extra["referencia_sector"],
         "avisos": avisos(ctx, base, finales),
