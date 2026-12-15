@@ -13,8 +13,6 @@ frontend/dist
 .env.*
 data
 output
-legacy
 docs
-camino
 *.dump
 *.sql.gz

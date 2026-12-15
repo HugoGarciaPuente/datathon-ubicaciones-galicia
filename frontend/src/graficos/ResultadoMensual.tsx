@@ -1,7 +1,8 @@
 // Resultado de cada mes del año tipo (escenario base): columnas desde el cero, azul si gana, óxido si pierde.
 // Un solo eje; la polaridad también va en el signo del número y en la tabla, no solo en el color.
 import { scaleBand, scaleLinear } from "d3-scale";
-import { eur, eurCompacto, eurResultado, MESES } from "../util/formato";
+import { useT } from "../i18n";
+import { eur, eurCompacto, eurResultado } from "../util/formato";
 import { useAncho } from "../util/useAncho";
 import { barraV, TablaDatos, useTooltip } from "./comun";
 
@@ -14,6 +15,9 @@ interface Props {
 export function ResultadoMensual({ resultado, ventas, abiertos }: Props) {
   const [ref, ancho] = useAncho<HTMLDivElement>();
   const { mostrar, ocultar, nodo } = useTooltip();
+  const tx = useT();
+  const g = tx.graficoMensual;
+  const MESES = tx.meses;
   const alto = 220;
   const m = { t: 12, r: 8, b: 26, l: 56 };
   const min = Math.min(0, ...resultado);
@@ -26,9 +30,9 @@ export function ResultadoMensual({ resultado, ventas, abiertos }: Props) {
   return (
     <figure className="grafico" ref={ref} aria-labelledby="rm-titulo">
       <figcaption id="rm-titulo" className="grafico-titulo">
-        Resultado de cada mes, escenario base <span className="nota">(total del año: {eurResultado(total, ventas.reduce((x, y) => x + y, 0))})</span>
+        {g.titulo} <span className="nota">{g.total(eurResultado(total, ventas.reduce((x, y) => x + y, 0)))}</span>
       </figcaption>
-      <svg width={ancho} height={alto} role="img" aria-label={`Resultado mensual del escenario base. Total ${eur(total)}.`}>
+      <svg width={ancho} height={alto} role="img" aria-label={g.aria(eur(total))}>
         <g className="ejes">
           {y.ticks(4).map((t) => (
             <g key={t} transform={`translate(0,${y(t)})`}>
@@ -45,9 +49,9 @@ export function ResultadoMensual({ resultado, ventas, abiertos }: Props) {
           return (
             <g key={i}>
               {abiertos[i] ? (
-                <path d={barraV(cx, y(0), y(v), w)} fill={v >= 0 ? "var(--cobalto)" : "var(--oxido)"} />
+                <path d={barraV(cx, y(0), y(v), w)} fill={v >= 0 ? "var(--dato-gana)" : "var(--dato-pierde)"} />
               ) : (
-                <text x={x(i)! + x.bandwidth() / 2} y={y(0) - 6} textAnchor="middle" className="nota-svg">cerrado</text>
+                <text x={x(i)! + x.bandwidth() / 2} y={y(0) - 6} textAnchor="middle" className="nota-svg">{g.cerrado}</text>
               )}
               <rect
                 x={x(i)}
@@ -58,7 +62,7 @@ export function ResultadoMensual({ resultado, ventas, abiertos }: Props) {
                 onMouseMove={() => mostrar({
                   x: x(i)! + x.bandwidth() / 2,
                   y: y(Math.max(v, 0)),
-                  contenido: <>{MESES[i]}: {abiertos[i] ? `${eur(v)} (ventas ${eur(ventas[i])})` : "cerrado (paga fijos)"}</>,
+                  contenido: <>{MESES[i]}: {abiertos[i] ? g.tooltip(eur(v), eur(ventas[i])) : g.cerradoFijos}</>,
                 })}
                 onMouseLeave={ocultar}
               />
@@ -67,15 +71,15 @@ export function ResultadoMensual({ resultado, ventas, abiertos }: Props) {
         })}
       </svg>
       {nodo}
-      <TablaDatos resumen="Ver los datos del año tipo en tabla">
+      <TablaDatos resumen={g.verTabla}>
         <table>
           <thead>
-            <tr><th>Mes</th><th className="n">Ventas</th><th className="n">Resultado</th></tr>
+            <tr><th>{g.mes}</th><th className="n">{g.ventas}</th><th className="n">{g.resultado}</th></tr>
           </thead>
           <tbody>
             {resultado.map((v, i) => (
               <tr key={i}>
-                <td>{MESES[i]}{abiertos[i] ? "" : " (cerrado)"}</td>
+                <td>{MESES[i]}{abiertos[i] ? "" : g.cerradoParen}</td>
                 <td className="n">{eur(ventas[i])}</td>
                 <td className="n">{eur(v)}</td>
               </tr>

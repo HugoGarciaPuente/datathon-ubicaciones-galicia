@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { fijarIdioma } from "../i18n/estado";
 import type { TramosMapa } from "../api/tipos";
 import { definirCapa } from "./capas";
 
@@ -52,5 +53,16 @@ describe("capas del mapa", () => {
     const def = definirCapa("indice", "bar", datos());
     expect(def.clases[def.clasificar(2)]?.etiqueta).toBe("80 a 100");
     expect(def.clases[def.clasificar(0)]?.etiqueta).toBe("sin índice");
+  });
+});
+
+describe("capas del mapa en inglés", () => {
+  afterEach(() => fijarIdioma("es"));
+  it("las etiquetas de clase y el título salen del diccionario y con cifras en-GB", () => {
+    fijarIdioma("en");
+    const def = definirCapa("demanda", "bar", datos());
+    expect(def.titulo).toBe("Pilgrims passing per year");
+    expect(def.clases[def.clasificar(1)]?.etiqueta).toBe("30,000 to 80,000");
+    expect(def.clases[def.clasificar(0)]?.etiqueta).toBe("no flow assigned");
   });
 });

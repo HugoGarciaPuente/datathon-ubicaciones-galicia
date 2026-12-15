@@ -2,52 +2,56 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useFichaTramo, useFinalesEtapa, useRutas, useTramosMapa, useTrazados, useViabilidad } from "../api/cliente";
 import type { FichaTramo, Sector } from "../api/tipos";
-import { definirCapa, type DefCapa } from "../componentes/capas";
+import { definirCapa, PALETAS, type DefCapa } from "../componentes/capas";
 import { Mapa } from "../componentes/Mapa";
 import { Mojon } from "../componentes/Mojon";
 import { Pie } from "../componentes/Pie";
-import { CAPAS, type Capa, useEstadoUrl } from "../estado/url";
-import { eur, km, NOMBRE_SECTOR, num, rangoEur, rangoMeses } from "../util/formato";
-import { SelectorSector } from "./Simulador";
-
-const NOMBRE_CAPA: Record<Capa, string> = {
-  demanda: "Demanda",
-  competencia: "Competencia",
-  saturacion: "Saturación",
-  indice: "Índice",
-};
+import { useTema } from "../estado/tema";
+import { CAPAS, useEstadoUrl } from "../estado/url";
+import { useIdioma, useT } from "../i18n";
+import { eur, km, nombreSector, num, rangoEur, rangoMeses } from "../util/formato";
+import { SelectorSector } from "../componentes/SelectorSector";
 
 export default function Explorador() {
   const { tramo, sector, capa, fijar } = useEstadoUrl();
   const tramos = useTramosMapa();
   const trazados = useTrazados();
   const finales = useFinalesEtapa();
-  const def = useMemo(() => (tramos.data ? definirCapa(capa, sector, tramos.data) : null), [capa, sector, tramos.data]);
+  const [tema] = useTema();
+  const [idioma] = useIdioma();
+  const tx = useT();
+  const t = tx.explorador;
+  // el idioma entra en las dependencias porque las etiquetas de la leyenda salen del diccionario
+  const def = useMemo(
+    () => (tramos.data ? definirCapa(capa, sector, tramos.data, PALETAS[tema]) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- idioma: ver arriba
+    [capa, sector, tramos.data, tema, idioma],
+  );
 
   return (
     <div className="explorador">
-      <h1 className="visualmente-oculto">Mapa del Camino de Santiago en Galicia</h1>
+      <h1 className="visualmente-oculto">{t.h1}</h1>
       <div className="explorador-mapa">
         {tramos.data && def ? (
-          <Mapa tramos={tramos.data} trazados={trazados.data} finales={finales.data} def={def} seleccionado={tramo}
+          <Mapa key={`${tema}-${idioma}`} tema={tema} tramos={tramos.data} trazados={trazados.data} finales={finales.data} def={def} seleccionado={tramo}
             alElegir={(id) => fijar({ tramo: id })} />
         ) : (
-          <div className="mapa mapa-cargando">{tramos.isError ? "No se han podido cargar los datos del mapa." : "Cargando el Camino…"}</div>
+          <div className="mapa mapa-cargando">{tramos.isError ? t.errorDatos : t.cargando}</div>
         )}
         <div className="mapa-controles">
-          <div className="segmentado" role="group" aria-label="Qué pinta el mapa">
+          <div className="segmentado" role="group" aria-label={t.quePinta}>
             {CAPAS.map((c) => (
               <button key={c} type="button" aria-pressed={c === capa} onClick={() => fijar({ capa: c }, { reemplazar: true })}>
-                {NOMBRE_CAPA[c]}
+                {tx.capas.nombres[c]}
               </button>
             ))}
           </div>
           {def && <Leyenda def={def} />}
         </div>
       </div>
-      <aside className="panel" aria-label={tramo == null ? "Rutas" : "Ficha del punto elegido"}>
+      <aside className="panel" aria-label={tramo == null ? t.asideRutas : t.asideFicha}>
         <div className="panel-sector">
-          <span className="nota" id="sector-etq">Tipo de negocio</span>
+          <span className="nota" id="sector-etq">{t.tipoNegocio}</span>
           <SelectorSector sector={sector} alCambiar={(s) => fijar({ sector: s }, { reemplazar: true })} />
         </div>
         {tramo == null ? <SinSeleccion /> : <FichaPunto tramo={tramo} sector={sector} alCerrar={() => fijar({ tramo: null })} />}
@@ -66,7 +70,7 @@ function Leyenda({ def }: { def: DefCapa }) {
       <ul>
         {def.clases.map((c) => (
           <li key={c.etiqueta}>
-            <span className="leyenda-punto" style={c.hueco ? { borderColor: c.color, background: "#fff" } : { background: c.color, borderColor: c.color }} aria-hidden="true" />
+            <span className="leyenda-punto" style={c.hueco ? { borderColor: c.color, background: "var(--superficie)" } : { background: c.color, borderColor: c.color }} aria-hidden="true" />
             {c.etiqueta}
           </li>
         ))}
@@ -78,32 +82,27 @@ function Leyenda({ def }: { def: DefCapa }) {
 
 function SinSeleccion() {
   const rutas = useRutas();
+  const t = useT().explorador.sinSel;
   return (
     <div className="panel-cuerpo">
-      <h2 className="panel-titulo">¿Dónde abrir en el Camino?</h2>
-      <p>
-        Cada punto del mapa es un tramo de unos 300 m del Camino en Galicia. Elige uno para ver cuántos peregrinos pasan, qué
-        competencia hay y un primer rango de resultados para el negocio que elijas.
-      </p>
-      <h2 className="panel-sub">Las rutas en Galicia</h2>
+      <h2 className="panel-titulo">{t.titulo}</h2>
+      <p>{t.texto}</p>
+      <h2 className="panel-sub">{t.rutas}</h2>
       <table className="tabla-rutas">
         <thead>
-          <tr><th>Ruta</th><th className="n">Km</th><th className="n">Compostelas 2025</th></tr>
+          <tr><th>{t.ruta}</th><th className="n">{t.km}</th><th className="n">{t.compostelas}</th></tr>
         </thead>
         <tbody>
           {(rutas.data ?? []).map((r) => (
             <tr key={r.ruta_id}>
-              <td><Link to={`/perfil?ruta=${r.ruta_id}`}>{r.nombre}</Link></td>
+              <td><Link to={`/analizar?vista=ruta&ruta=${r.ruta_id}`}>{r.nombre}</Link></td>
               <td className="n">{km(r.longitud_km)}</td>
               <td className="n">{num(r.compostelas)}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="nota">
-        Compostelas por ruta elegida: dato oficial de la Oficina del Peregrino. Los km son los del trazado en Galicia, de la
-        entrada a la Catedral.
-      </p>
+      <p className="nota">{t.nota}</p>
     </div>
   );
 }
@@ -112,58 +111,62 @@ function FichaPunto({ tramo, sector, alCerrar }: { tramo: number; sector: Sector
   const ficha = useFichaTramo(tramo);
   const peticion = useMemo(() => ({ tramo_id: tramo, sector, supuestos: {} }), [tramo, sector]);
   const v = useViabilidad(peticion);
+  const tx = useT();
+  const fx = tx.explorador.ficha;
   const f = ficha.data;
   if (ficha.isError) return <div className="panel-cuerpo"><p className="aviso error">{ficha.error.message}</p></div>;
-  if (!f) return <div className="panel-cuerpo"><p className="cargando">Cargando el punto…</p></div>;
+  if (!f) return <div className="panel-cuerpo"><p className="cargando">{fx.cargando}</p></div>;
   const r = f.rutas[0];
   const t = f.tramo;
   return (
     <div className="panel-cuerpo" aria-busy={ficha.isFetching}>
       <div className="panel-cabeza">
-        <Mojon kmSantiago={r?.km_santiago ?? null} ruta={r?.nombre} lugar={t.lugar ?? "Punto del Camino"} />
-        <button type="button" className="boton-texto" onClick={alCerrar}>Cerrar</button>
+        <Mojon kmSantiago={r?.km_santiago ?? null} ruta={r?.nombre} lugar={t.lugar ?? tx.comun.puntoDelCamino} />
+        <button type="button" className="boton-texto" onClick={alCerrar}>{tx.comun.cerrar}</button>
       </div>
       <p className="secundario">
         {t.municipio_ine ? <Link to={`/municipio/${t.municipio_ine}`}>{t.municipio}</Link> : t.municipio}
         {t.provincia ? `, ${t.provincia}` : ""}
-        {r?.etapa ? `. Etapa ${r.etapa.orden}: ${r.etapa.inicio} a ${r.etapa.fin}.` : ""}
+        {r?.etapa ? `. ${tx.comun.etapa(r.etapa.orden, r.etapa.inicio, r.etapa.fin)}.` : ""}
       </p>
-      {f.rutas.length > 1 && <p className="nota">También en {f.rutas.slice(1).map((x) => x.nombre).join(", ")}.</p>}
+      {f.rutas.length > 1 && <p className="nota">{fx.tambien(f.rutas.slice(1).map((x) => x.nombre).join(", "))}</p>}
 
       <dl className="cifras cifras-panel">
         <div>
-          <dt>Peregrinos que pasan al año</dt>
-          <dd>{t.flujo_asignado ? num(t.peregrinos_anuales) : "sin flujo asignado"}</dd>
-          <dd className="fuente">Estimación del modelo de flujo</dd>
+          <dt>{fx.peregrinos}</dt>
+          <dd>{t.flujo_asignado ? num(t.peregrinos_anuales) : fx.sinFlujo}</dd>
+          <dd className="fuente">{fx.estFlujo}</dd>
         </div>
         <div>
-          <dt>En un día de agosto</dt>
+          <dt>{fx.agosto}</dt>
           <dd>{num(f.peregrinos_dia_pico)}</dd>
-          <dd className="fuente">Estimación con el reparto mensual oficial</dd>
+          <dd className="fuente">{fx.estReparto}</dd>
         </div>
         <div>
-          <dt>Habitantes a 2 km</dt>
+          <dt>{fx.habitantes}</dt>
           <dd>{num(t.poblacion_2km)}</dd>
-          <dd className="fuente">Dato oficial: INE, censo 2021 por rejilla</dd>
+          <dd className="fuente">{fx.fuenteHabitantes}</dd>
         </div>
       </dl>
 
       <Competencia f={f} sector={sector} />
 
       <section className="panel-viab" aria-labelledby="pv-t">
-        <h2 id="pv-t" className="panel-sub">{NOMBRE_SECTOR[sector]}: primer rango</h2>
+        <h2 id="pv-t" className="panel-sub">{fx.primerRango(nombreSector(sector))}</h2>
         {v.data ? (
           <>
-            <p className="panel-rango" aria-live="polite"><strong>{rangoEur(v.data.rango_resultado[0], v.data.rango_resultado[1])}</strong> al año</p>
+            <p className="panel-rango" aria-live="polite"><strong>{rangoEur(v.data.rango_resultado[0], v.data.rango_resultado[1])}</strong> {fx.alAnio}</p>
             <p className="nota">
-              Con los valores de partida, del escenario pesimista al optimista (base: {eur(v.data.resultados.base.resultado)}).
-              Recuperar la inversión: {v.data.rango_recuperacion_meses.every((x) => x == null) ? "no se recupera" : rangoMeses(...v.data.rango_recuperacion_meses)}.
+              {fx.notaRango(
+                eur(v.data.resultados.base.resultado),
+                v.data.rango_recuperacion_meses.every((x) => x == null) ? tx.comun.noSeRecupera : rangoMeses(...v.data.rango_recuperacion_meses),
+              )}
             </p>
           </>
-        ) : v.isError ? <p className="aviso error">{v.error.message}</p> : <p className="cargando">Calculando…</p>}
+        ) : v.isError ? <p className="aviso error">{v.error.message}</p> : <p className="cargando">{tx.comun.calculando}</p>}
         <div className="acciones">
-          <Link className="boton" to={`/simulador?tramo=${tramo}&sector=${sector}`}>Ajustar los supuestos</Link>
-          <Link className="boton secundario" to={`/comparar?t=${tramo}&sector=${sector}`}>Comparar con otro punto</Link>
+          <Link className="boton" to={`/analizar?tramo=${tramo}&sector=${sector}`}>{fx.ajustar}</Link>
+          <Link className="boton secundario" to={`/analizar?vista=comparar&tramo=${tramo}&sector=${sector}`}>{fx.comparar}</Link>
         </div>
       </section>
     </div>
@@ -175,25 +178,23 @@ const CLAVE_COMP: Record<Sector, string> = { albergue: "alojamiento:albergue", b
 function Competencia({ f, sector }: { f: FichaTramo; sector: Sector }) {
   const c = f.competencia.find((x) => x.clave === CLAVE_COMP[sector]);
   const idx = f.indices.find((x) => x.sector === (sector === "albergue" ? "alojamiento" : sector));
+  const t = useT().explorador.competencia;
   return (
     <section aria-labelledby="comp-t">
-      <h2 id="comp-t" className="panel-sub">Competencia</h2>
+      <h2 id="comp-t" className="panel-sub">{t.titulo}</h2>
       {c ? (
         <table className="tabla-comp">
-          <thead><tr><th>Distancia</th><th className="n">{sector === "albergue" ? "Albergues" : NOMBRE_SECTOR[sector]}</th>{sector === "albergue" && <th className="n">Plazas</th>}</tr></thead>
+          <thead><tr><th>{t.distancia}</th><th className="n">{sector === "albergue" ? t.albergues : nombreSector(sector)}</th>{sector === "albergue" && <th className="n">{t.plazas}</th>}</tr></thead>
           <tbody>
             <tr><td>300 m</td><td className="n">{c.a_300m}</td>{sector === "albergue" && <td className="n">—</td>}</tr>
             <tr><td>1 km</td><td className="n">{c.a_1km}</td>{sector === "albergue" && <td className="n">{num(c.plazas_1km)}</td>}</tr>
             <tr><td>5 km</td><td className="n">{c.a_5km}</td>{sector === "albergue" && <td className="n">{num(c.plazas_5km)}</td>}</tr>
           </tbody>
         </table>
-      ) : <p className="nota">Ninguno a 5 km o menos.</p>}
-      {c && <p className="nota">El más cercano, a {num(c.mas_cercano_m)} m. Altas recientes a 5 km: {c.altas_recientes_5km}. Fuente: {sector === "albergue" ? "REAT (Xunta)" : "OpenStreetMap"}.</p>}
+      ) : <p className="nota">{t.ninguno}</p>}
+      {c && <p className="nota">{t.nota(num(c.mas_cercano_m), c.altas_recientes_5km, sector === "albergue" ? "REAT (Xunta)" : "OpenStreetMap")}</p>}
       {idx && (
-        <p className="nota">
-          Índice de oportunidad del modelo: <strong>{Math.round(idx.indice)}</strong> sobre 100 (percentil). Mide dónde suelen
-          abrirse negocios así, no si son rentables. <Link to="/fuentes#modelo">Cómo se valida</Link>.
-        </p>
+        <p className="nota">{t.indice(Math.round(idx.indice), <Link to="/fuentes#modelo">{t.comoValida}</Link>)}</p>
       )}
     </section>
   );

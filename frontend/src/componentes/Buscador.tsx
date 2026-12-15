@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useBusqueda } from "../api/cliente";
 import type { ResultadoBusqueda } from "../api/tipos";
 import { SUPUESTOS_DEL_PUNTO } from "../estado/url";
+import { useT } from "../i18n";
 
 interface Props {
   /** Si se indica, elegir un lugar llama aquí en vez de navegar. */
@@ -12,7 +13,9 @@ interface Props {
   soloLugares?: boolean;
 }
 
-export function Buscador({ alElegir, etiqueta = "Buscar un lugar o municipio", soloLugares }: Props) {
+export function Buscador({ alElegir, etiqueta: etiquetaProp, soloLugares }: Props) {
+  const tx = useT().buscador;
+  const etiqueta = etiquetaProp ?? tx.etiqueta;
   const [texto, setTexto] = useState("");
   const [diferido, setDiferido] = useState("");
   const [abierto, setAbierto] = useState(false);
@@ -35,10 +38,13 @@ export function Buscador({ alElegir, etiqueta = "Buscar un lugar o municipio", s
     if (alElegir) return alElegir(r);
     if (r.tipo === "municipio" && r.municipio_ine) return navegar(`/municipio/${r.municipio_ine}`);
     if (r.tramo_id != null) {
-      // En el simulador o el comparador se cambia el punto sin salir de la pantalla
-      const destino = pathname === "/simulador" ? "/simulador" : "/";
+      // En «Analizar» se cambia el punto sin salir de la pantalla (y de la pestaña)
+      const destino = pathname === "/analizar" ? "/analizar" : "/mapa";
       const q = new URLSearchParams(pathname === destino ? search : "");
       q.set("tramo", String(r.tramo_id));
+      // la ruta y la etapa vistas eran las del punto anterior
+      q.delete("ruta");
+      q.delete("etapa");
       // los peregrinos y la captura que el usuario fijó eran de otro punto
       for (const k of SUPUESTOS_DEL_PUNTO) q.delete(`s.${k}`);
       navegar(`${destino}?${q}`);
@@ -87,10 +93,10 @@ export function Buscador({ alElegir, etiqueta = "Buscar un lugar o municipio", s
         onFocus={() => setAbierto(true)}
       />
       {mostrar && (
-        <ul id={`${id}-lista`} role="listbox" className="buscador-lista" aria-label="Resultados">
+        <ul id={`${id}-lista`} role="listbox" className="buscador-lista" aria-label={tx.resultados}>
           {resultados.length === 0 && (
             <li className="buscador-vacio" role="presentation">
-              {isFetching ? "Buscando…" : "Nada con ese nombre a lo largo del Camino en Galicia."}
+              {isFetching ? tx.buscando : tx.nada}
             </li>
           )}
           {resultados.map((r, i) => (
@@ -105,7 +111,7 @@ export function Buscador({ alElegir, etiqueta = "Buscar un lugar o municipio", s
               }}
             >
               <span>{r.nombre}</span>
-              <span className="nota">{r.tipo === "municipio" ? `Municipio de ${r.municipio}` : r.municipio}</span>
+              <span className="nota">{r.tipo === "municipio" ? tx.municipioDe(r.municipio ?? "") : r.municipio}</span>
             </li>
           ))}
         </ul>

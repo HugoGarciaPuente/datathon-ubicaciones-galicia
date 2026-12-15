@@ -1,6 +1,6 @@
 # Despliegue
 
-Mojón se despliega como **dos contenedores y un job**: PostGIS, la API (que sirve también el frontend compilado,
+O camiño das oportunidades se despliega como **dos contenedores y un job**: PostGIS, la API (que sirve también el frontend compilado,
 en el mismo origen) y un job de carga que se ejecuta una vez por cada versión de los datos.
 
 ## 1. Requisitos
@@ -44,7 +44,7 @@ La API publica solo en `127.0.0.1`. Delante hace falta un proxy inverso con TLS 
 del proveedor) que reenvíe a `127.0.0.1:8090`. Uvicorn arranca con `--proxy-headers`. Ejemplo con Caddy:
 
 ```
-mojon.example.org {
+camino.example.org {
     encode zstd gzip
     reverse_proxy 127.0.0.1:8090
 }
@@ -61,6 +61,27 @@ La API ya envía estas cabeceras; el proxy no debe sobrescribirlas:
 
 La CSP permite solo el propio origen y `tiles.openfreemap.org`. Si se cambia el proveedor del mapa base, hay que
 actualizarla en `backend/app/main.py`.
+
+### Enlace temporal gratis desde este equipo
+
+Para enseñar la web sin servidor ni dominio, `scripts/enlace-publico.ps1` levanta la pila y abre un túnel HTTPS
+hacia `127.0.0.1:8090`. No hace falta cuenta y la web va tal cual: el túnel no toca las cabeceras ni la CSP.
+
+```powershell
+.\scripts\enlace-publico.ps1
+```
+
+| Túnel | Instalar | Enlace | Límites conocidos |
+|---|---|---|---|
+| Cloudflare Quick Tunnel (por defecto si hay `cloudflared`) | `winget install --id Cloudflare.cloudflared` | `https://<aleatorio>.trycloudflare.com` | Solo para pruebas según Cloudflare; 200 peticiones simultáneas; sin SLA |
+| localhost.run (`-Tunel ssh`, respaldo) | Nada: usa el `ssh` de Windows | `https://<aleatorio>.lhr.life` | La dirección gratuita rota cada pocas horas; cuotas no publicadas. En la prueba (14-12-2026) se atascó: el mapa y el simulador no cargaron en más de 40 s. Úsalo solo si no puedes instalar `cloudflared` |
+
+- Probado el 14-12-2026 con Cloudflare: mapa, simulador e informe PDF por el enlace en menos de 1 s cada uno.
+- El enlace cambia en cada arranque y muere al cerrar la ventana, suspender o apagar el equipo.
+- Cualquiera con el enlace puede usar la web y generar informes con la CPU de este equipo. Ciérralo al terminar.
+- Antes de compartirlo fuera del equipo, ten en cuenta los avisos de la sección 8 (Oficina del Peregrino).
+- Para un enlace estable, la vía es un túnel con nombre de Cloudflare (cuenta gratuita y un dominio propio) o la
+  sección anterior.
 
 ## 5. Actualizar los datos
 
@@ -96,8 +117,10 @@ $env:DATABASE_URL = "postgresql://camino:camino@127.0.0.1:5433/camino"; uv run p
 
 ## 8. Avisos antes de publicar
 
-- **GitHub Pages** publica `docs/` desde `main`. Al fusionar `release/2.0`, los `.md` de `docs/` (auditoría,
-  despliegue, registro de skills) también quedarán publicados en la web del repositorio.
+- **GitHub Pages** publica `docs/` desde `main`, pero ya no hay `docs/index.html` (el mapa de la versión 1 se quitó).
+  Al fusionar en `main`, la web de Pages se queda sin portada y solo mostraría los `.md` de `docs/`. Si no se va a
+  usar, conviene desactivarla en *Settings → Pages* del repositorio. La web actual necesita la API: se publica con
+  Docker o con el enlace temporal de `scripts/enlace-publico.ps1`.
 - **OpenFreeMap** no tiene acuerdo de servicio. Para un uso con tráfico, conviene teselas propias (PMTiles) o un
   proveedor con contrato.
 - **Oficina del Peregrino:** su aviso legal reserva los derechos. Antes de un uso público o comercial, hay que pedir

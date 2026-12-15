@@ -1,14 +1,10 @@
 import type { Origen as TipoOrigen } from "../api/tipos";
+import { useT } from "../i18n";
 
-const TEXTO: Record<TipoOrigen, { corto: string; largo: string }> = {
-  oficial: { corto: "Dato oficial", largo: "Dato oficial publicado por un organismo (INE, Xunta, Oficina del Peregrino). No se puede editar." },
-  modelo: { corto: "Estimación", largo: "Estimación del modelo a partir de datos oficiales. Puedes sustituirla por tu propia cifra." },
-  supuesto: { corto: "Supuesto", largo: "Valor de partida razonable, sin fuente específica para este punto. Cámbialo por el de tu proyecto." },
-  usuario: { corto: "Tuyo", largo: "Valor que has introducido tú." },
-};
+const ORIGENES: TipoOrigen[] = ["oficial", "modelo", "supuesto", "usuario"];
 
 export function Origen({ origen }: { origen: TipoOrigen }) {
-  const t = TEXTO[origen];
+  const t = useT().origen[origen];
   return (
     <span className={`origen ${origen}`} title={t.largo}>
       {t.corto}
@@ -18,11 +14,12 @@ export function Origen({ origen }: { origen: TipoOrigen }) {
 }
 
 export function LeyendaOrigen() {
+  const t = useT().origen;
   return (
-    <ul className="leyenda-origen" aria-label="Qué significa cada etiqueta">
-      {(Object.keys(TEXTO) as TipoOrigen[]).map((o) => (
+    <ul className="leyenda-origen" aria-label={t.leyenda}>
+      {ORIGENES.map((o) => (
         <li key={o}>
-          <Origen origen={o} /> <span className="nota">{TEXTO[o].largo}</span>
+          <Origen origen={o} /> <span className="nota">{t[o].largo}</span>
         </li>
       ))}
     </ul>

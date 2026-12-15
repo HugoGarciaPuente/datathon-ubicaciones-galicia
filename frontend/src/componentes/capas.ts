@@ -1,12 +1,34 @@
 // Cómo se colorea cada capa del mapa. Rampas de un solo tono, de claro a oscuro, validadas con el script de
-// la guía de visualización sobre el mapa base claro. Lo que no tiene dato va en gris hueco, nunca en un tono.
+// la guía de visualización sobre cada mapa base (claro y oscuro). Lo que no tiene dato va en gris hueco, nunca en un tono.
 import type { TramosMapa, Sector } from "../api/tipos";
 import type { Capa } from "../estado/url";
+import type { Tema } from "../estado/tema";
+import { textos } from "../i18n/estado";
+import { num } from "../util/formato";
 
-export const DEMANDA = ["#93addf", "#6189cf", "#3463b6", "#1e4793", "#132e63"];
-export const PRESION = ["#e39a8c", "#cf6d5c", "#b4473a", "#8c3024", "#5e1f17"];
-export const SIN_DATO = "#b9bdb6";
-export const CERO = "#ffffff";
+export interface PaletaMapa {
+  demanda: string[];
+  presion: string[];
+  sinDato: string;
+  cero: string;
+}
+
+export const PALETAS: Record<Tema, PaletaMapa> = {
+  claro: {
+    demanda: ["#93addf", "#6189cf", "#3463b6", "#1e4793", "#132e63"],
+    presion: ["#e39a8c", "#cf6d5c", "#b4473a", "#8c3024", "#5e1f17"],
+    sinDato: "#b9bdb6",
+    cero: "#ffffff",
+  },
+  // En oscuro la rampa se invierte (más cantidad, más luz) sobre el fondo #0c0c0c del mapa base oscuro;
+  // validadas con --ordinal --mode dark --surface "#0c0c0c": tono único, luminosidad monótona, extremo visible
+  oscuro: {
+    demanda: ["#2c4f8f", "#3a68b8", "#5a87d0", "#8aaee3", "#c2d4f2"],
+    presion: ["#7a3327", "#a3473a", "#c9634f", "#e08f7d", "#f2c2b6"],
+    sinDato: "#5d636b",
+    cero: "#0c0c0c",
+  },
+};
 
 export interface Clase {
   etiqueta: string;
@@ -36,20 +58,26 @@ function umbral(v: number, cortes: number[]): number {
   return k;
 }
 
-export function definirCapa(capa: Capa, sector: Sector, d: TramosMapa): DefCapa {
+/** Etiquetas de clase a partir de los cortes: «menos de a», «a a b»…, «d o más». */
+function tramos(cortes: number[]): string[] {
+  const t = textos().capas;
+  const r = textos().comun.rango;
+  return [t.menosDe(num(cortes[0])), ...cortes.slice(1).map((c, k) => r(num(cortes[k]), num(c))), t.oMas(num(cortes.at(-1)))];
+}
+
+export function definirCapa(capa: Capa, sector: Sector, d: TramosMapa, pal: PaletaMapa = PALETAS.claro): DefCapa {
   const c = d.campos;
+  const t = textos().capas;
+  const { demanda: DEMANDA, presion: PRESION, sinDato: SIN_DATO, cero: CERO } = pal;
   if (capa === "demanda") {
     const cortes = [10000, 30000, 80000, 150000];
+    const e = tramos(cortes);
     return {
-      titulo: "Peregrinos que pasan al año",
-      explicacion: "Estimación a partir de las compostelas de 2025 por punto de inicio. Gris: variante sin flujo oficial asignado.",
+      titulo: t.demanda.titulo,
+      explicacion: t.demanda.explicacion,
       clases: [
-        { etiqueta: "menos de 10.000", color: DEMANDA[0]! },
-        { etiqueta: "10.000 a 30.000", color: DEMANDA[1]! },
-        { etiqueta: "30.000 a 80.000", color: DEMANDA[2]! },
-        { etiqueta: "80.000 a 150.000", color: DEMANDA[3]! },
-        { etiqueta: "150.000 o más", color: DEMANDA[4]! },
-        { etiqueta: "sin flujo asignado", color: SIN_DATO, hueco: true },
+        ...e.map((etiqueta, k) => ({ etiqueta, color: DEMANDA[k]! })),
+        { etiqueta: t.demanda.sinFlujo, color: SIN_DATO, hueco: true },
       ],
       clasificar: (i) => (c.flujo_asignado[i] ? umbral(c.peregrinos[i]!, cortes) : 5),
     };
@@ -57,16 +85,15 @@ export function definirCapa(capa: Capa, sector: Sector, d: TramosMapa): DefCapa 
   if (capa === "competencia") {
     const n = c[SECTOR_N[sector]] as number[];
     const cortes = [1, 2, 4, 8];
-    const nombre = sector === "albergue" ? "albergues (REAT)" : sector === "bar" ? "bares" : sector === "restaurante" ? "restaurantes" : "tiendas";
     return {
-      titulo: `Competencia: ${nombre} a 300 m o menos`,
-      explicacion: sector === "albergue" ? "Registro de Empresas y Actividades Turísticas de la Xunta (noviembre de 2026)." : "OpenStreetMap (noviembre de 2026). Lo que nadie ha mapeado no aparece.",
+      titulo: t.competencia.titulo(t.competencia.plural[sector]),
+      explicacion: sector === "albergue" ? t.competencia.explicacionAlbergue : t.competencia.explicacionOsm,
       clases: [
-        { etiqueta: "ninguno", color: CERO, hueco: true },
+        { etiqueta: t.competencia.ninguno, color: CERO, hueco: true },
         { etiqueta: "1", color: PRESION[0]! },
-        { etiqueta: "2 o 3", color: PRESION[1]! },
-        { etiqueta: "4 a 7", color: PRESION[2]! },
-        { etiqueta: "8 o más", color: PRESION[4]! },
+        { etiqueta: t.competencia.dosTres, color: PRESION[1]! },
+        { etiqueta: t.competencia.cuatroSiete, color: PRESION[2]! },
+        { etiqueta: t.oMas(8), color: PRESION[4]! },
       ],
       clasificar: (i) => umbral(n[i]!, cortes),
     };
@@ -78,17 +105,14 @@ export function definirCapa(capa: Capa, sector: Sector, d: TramosMapa): DefCapa 
     const cortes = albergue ? [5, 15, 40, 100] : [1, 3, 8, 20];
     const n = c[albergue ? "plazas_albergue" : SECTOR_N[sector]] as number[];
     const por = albergue ? 100 : 1000;
+    const e = tramos(cortes);
     return {
-      titulo: albergue ? "Saturación: plazas de albergue por cada 100 peregrinos del día punta" : `Saturación: ${sector === "bar" ? "bares" : sector === "restaurante" ? "restaurantes" : "tiendas"} por cada 1.000 peregrinos del día punta`,
-      explicacion: "Oferta a 300 m o menos frente a los peregrinos que pasan en un día de agosto. Más oscuro, más saturado. Hueco blanco: sin oferta. Gris: sin peregrinos.",
+      titulo: albergue ? t.saturacion.tituloAlbergue : t.saturacion.titulo(t.competencia.plural[sector]),
+      explicacion: t.saturacion.explicacion,
       clases: [
-        { etiqueta: "sin oferta", color: CERO, hueco: true },
-        { etiqueta: `menos de ${cortes[0]}`, color: PRESION[0]! },
-        { etiqueta: `${cortes[0]} a ${cortes[1]}`, color: PRESION[1]! },
-        { etiqueta: `${cortes[1]} a ${cortes[2]}`, color: PRESION[2]! },
-        { etiqueta: `${cortes[2]} a ${cortes[3]}`, color: PRESION[3]! },
-        { etiqueta: `${cortes[3]} o más`, color: PRESION[4]! },
-        { etiqueta: "sin peregrinos", color: SIN_DATO, hueco: true },
+        { etiqueta: t.saturacion.sinOferta, color: CERO, hueco: true },
+        ...e.map((etiqueta, k) => ({ etiqueta, color: PRESION[k]! })),
+        { etiqueta: t.saturacion.sinPeregrinos, color: SIN_DATO, hueco: true },
       ],
       clasificar: (i) => {
         const pico = c.peregrinos_dia_pico[i]!;
@@ -99,16 +123,13 @@ export function definirCapa(capa: Capa, sector: Sector, d: TramosMapa): DefCapa 
     };
   }
   const clave = SECTOR_IDX[sector];
+  const r = textos().comun.rango;
   return {
-    titulo: "Índice de oportunidad (percentil 0 a 100)",
-    explicacion: "Dónde suelen abrirse negocios de este tipo según el modelo validado. Mide afinidad, no rentabilidad.",
+    titulo: t.indice.titulo,
+    explicacion: t.indice.explicacion,
     clases: [
-      { etiqueta: "0 a 20", color: DEMANDA[0]! },
-      { etiqueta: "20 a 40", color: DEMANDA[1]! },
-      { etiqueta: "40 a 60", color: DEMANDA[2]! },
-      { etiqueta: "60 a 80", color: DEMANDA[3]! },
-      { etiqueta: "80 a 100", color: DEMANDA[4]! },
-      { etiqueta: "sin índice", color: SIN_DATO, hueco: true },
+      ...[0, 20, 40, 60, 80].map((a, k) => ({ etiqueta: r(a, a + 20), color: DEMANDA[k]! })),
+      { etiqueta: t.indice.sinIndice, color: SIN_DATO, hueco: true },
     ],
     clasificar: (i) => {
       const v = c.indice[i]?.[clave];

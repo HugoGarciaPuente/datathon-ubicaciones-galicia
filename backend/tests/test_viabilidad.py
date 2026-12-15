@@ -145,3 +145,15 @@ def test_albergue_sin_plazas_se_rechaza():
 @pytest.mark.parametrize("x, esperado", [(17_325, 17_000), (-17_325, -17_000), (0.04567, 0.046), (0, 0)])
 def test_redondeo_a_dos_cifras_significativas(x, esperado):
     assert math.isclose(redondeo_significativo(x), esperado)
+
+
+def test_la_capacidad_del_equipo_pone_tope_a_los_clientes():
+    # 100 pasan al día × 10 % + 20 locales = 30 clientes; con 1 persona a 25 al día se atienden 25
+    sin_tope = simular(bar())
+    con_tope = simular(bar(capacidad_persona_dia=25))
+    assert con_tope.ventas == pytest.approx(sin_tope.ventas * 25 / 30)
+    assert con_tope.meses_limitados_capacidad == 12 and sin_tope.meses_limitados_capacidad == 0
+
+
+def test_capacidad_holgada_no_cambia_nada():
+    assert simular(bar(capacidad_persona_dia=100)).ventas == pytest.approx(simular(bar()).ventas)

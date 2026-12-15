@@ -157,8 +157,13 @@ def tramo(con: Connection, tramo_id: int) -> Fila | None:
                t.poblacion_2km, t.poblacion_5km, t.renta_persona_eur, t.edificios_300m, t.dist_pueblo_km,
                m.municipio_ine, m.nombre AS municipio, m.provincia, m.poblacion, m.poblacion_anio, m.empresas,
                m.empresas_comercio_transporte_hosteleria, m.empresas_anio, m.renta_persona_eur AS renta_municipio,
-               m.renta_anio
-        FROM tramo t LEFT JOIN municipio m USING (municipio_ine) WHERE t.tramo_id = %s""", (tramo_id,)).fetchone()
+               m.renta_anio,
+               CASE WHEN pi.municipio_ine IS NOT NULL THEN json_build_object(
+                   'alquiler_m2', pi.alquiler_m2, 'alquiler_p25', pi.alquiler_p25, 'alquiler_p75', pi.alquiler_p75,
+                   'sustituto', pi.sustituto, 'relacion_local', pi.relacion_local, 'compra_m2', pi.compra_m2,
+                   'compra_p25', pi.compra_p25, 'compra_p75', pi.compra_p75) END AS precio_inmueble
+        FROM tramo t LEFT JOIN municipio m USING (municipio_ine) LEFT JOIN precio_inmueble pi USING (municipio_ine)
+        WHERE t.tramo_id = %s""", (tramo_id,)).fetchone()
 
 
 def tramo_rutas(con: Connection, tramo_id: int) -> list[Fila]:
@@ -266,3 +271,43 @@ def series(con: Connection) -> dict[str, list[Fila]]:
     for f in con.execute("SELECT serie_id, periodo, valor, unidad, fuente_id FROM serie ORDER BY serie_id, periodo"):
         out.setdefault(f["serie_id"], []).append(f)
     return out
+
+
+def tramos_con_flujo(con: Connection) -> list[Fila]:
+    """Todos los puntos con peregrinos asignados, con lo mismo que `tramo` más su ruta principal y su km."""
+    return con.execute("""
+        SELECT t.tramo_id, t.lon, t.lat, t.lugar, t.peregrinos_anuales, t.flujo_asignado, t.ruta_principal,
+               m.municipio_ine, m.nombre AS municipio, m.provincia,
+               r.nombre AS ruta_nombre, round(tr.km_santiago::numeric, 1)::float AS km_santiago,
+               CASE WHEN pi.municipio_ine IS NOT NULL THEN json_build_object(
+                   'alquiler_m2', pi.alquiler_m2, 'alquiler_p25', pi.alquiler_p25, 'alquiler_p75', pi.alquiler_p75,
+                   'sustituto', pi.sustituto, 'relacion_local', pi.relacion_local, 'compra_m2', pi.compra_m2,
+                   'compra_p25', pi.compra_p25, 'compra_p75', pi.compra_p75) END AS precio_inmueble,
+               (SELECT jsonb_object_agg(p.sector, p.indice) FROM puntuacion p WHERE p.tramo_id = t.tramo_id) AS indice
+        FROM tramo t LEFT JOIN municipio m USING (municipio_ine) LEFT JOIN precio_inmueble pi USING (municipio_ine)
+             LEFT JOIN ruta r ON r.ruta_id = t.ruta_principal
+             LEFT JOIN tramo_ruta tr ON tr.tramo_id = t.tramo_id AND tr.ruta_id = t.ruta_principal
+        WHERE t.flujo_asignado AND t.peregrinos_anuales > 0
+        ORDER BY t.tramo_id""").fetchall()
+
+
+def competencia_todos(con: Connection) -> list[Fila]:
+    """Oferta de los cuatro sectores alrededor de cada punto con flujo (lo que usa el simulador)."""
+    return con.execute("""
+        WITH n AS (
+            SELECT t.tramo_id,
+                   CASE WHEN n.sector = 'alojamiento' THEN 'alojamiento:albergue' ELSE n.sector END AS clave,
+                   ST_Distance(n.geom, t.geom) AS d, n.plazas
+            FROM tramo t JOIN negocio n ON ST_DWithin(n.geom, t.geom, 5000)
+            WHERE t.flujo_asignado AND t.peregrinos_anuales > 0
+              AND (n.sector IN ('bar', 'restaurante', 'tienda') OR (n.sector = 'alojamiento' AND n.subtipo = 'albergue'))
+        )
+        SELECT tramo_id, clave, count(*) FILTER (WHERE d <= 1000) AS a_1km,
+               coalesce(sum(plazas) FILTER (WHERE d <= 1000), 0)::int AS plazas_1km,
+               coalesce(sum(plazas), 0)::int AS plazas_5km
+        FROM n GROUP BY tramo_id, clave""").fetchall()
+
+
+def fecha_carga(con: Connection) -> str:
+    fila = con.execute("SELECT valor FROM metadatos WHERE clave = 'fecha_carga'").fetchone()
+    return fila["valor"] if fila else ""

@@ -1,4 +1,4 @@
-// Mapa del Camino con MapLibre. Mapa base vectorial de OpenFreeMap (claro) y, encima, nuestras capas:
+// Mapa del Camino con MapLibre. Mapa base vectorial de OpenFreeMap (claro u oscuro, según el tema) y, encima, nuestras capas:
 // los trazados, los puntos de control coloreados por la capa elegida y los finales de etapa.
 // Las capas propias van por debajo de las etiquetas del mapa base (guía de cartografía de MapLibre).
 import { GeolocateControl, Map as MLMap, NavigationControl, Popup, setWorkerUrl, type FilterSpecification, type GeoJSONSource } from "maplibre-gl";
@@ -7,12 +7,24 @@ import urlWorker from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef } from "react";
 import type { TramosMapa } from "../api/tipos";
+import type { Tema } from "../estado/tema";
+import { textos } from "../i18n/estado";
 import { km, num } from "../util/formato";
 import type { DefCapa } from "./capas";
 
 setWorkerUrl(urlWorker);
 
-const ESTILO = "https://tiles.openfreemap.org/styles/positron";
+// Colores propios sobre cada mapa base. El mapa se vuelve a crear al cambiar de tema o de idioma (key en el padre).
+const TEMA_MAPA: Record<Tema, { estilo: string; trazado: string; fondo: string; seleccion: string; texto: string; halo: string; sinDato: string }> = {
+  claro: {
+    estilo: "https://tiles.openfreemap.org/styles/positron",
+    trazado: "#6b7480", fondo: "#ffffff", seleccion: "#1c2430", texto: "#1c2430", halo: "rgba(255,255,255,0.85)", sinDato: "#b9bdb6",
+  },
+  oscuro: {
+    estilo: "https://tiles.openfreemap.org/styles/dark",
+    trazado: "#8e98a5", fondo: "#0c0c0c", seleccion: "#ffffff", texto: "#e6e9ed", halo: "rgba(12,12,12,0.85)", sinDato: "#5d636b",
+  },
+};
 const GALICIA: [number, number, number, number] = [-9.35, 41.95, -6.75, 43.8];
 
 interface Props {
@@ -22,9 +34,10 @@ interface Props {
   def: DefCapa;
   seleccionado: number | null;
   alElegir: (tramoId: number) => void;
+  tema: Tema;
 }
 
-function puntos(d: TramosMapa, def: DefCapa): GeoJSON.FeatureCollection {
+function puntos(d: TramosMapa, def: DefCapa, sinDato: string): GeoJSON.FeatureCollection {
   const c = d.campos;
   const features: GeoJSON.Feature[] = [];
   for (let i = 0; i < d.n; i++) {
@@ -36,7 +49,7 @@ function puntos(d: TramosMapa, def: DefCapa): GeoJSON.FeatureCollection {
       geometry: { type: "Point", coordinates: [c.lon[i]!, c.lat[i]!] },
       properties: {
         id: c.tramo_id[i],
-        color: clase?.color ?? "#b9bdb6",
+        color: clase?.color ?? sinDato,
         hueco: clase?.hueco ? 1 : 0,
         orden: k,
         km: c.km[i],
@@ -47,7 +60,8 @@ function puntos(d: TramosMapa, def: DefCapa): GeoJSON.FeatureCollection {
   return { type: "FeatureCollection", features };
 }
 
-export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir }: Props) {
+export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir, tema }: Props) {
+  const col = TEMA_MAPA[tema];
   const div = useRef<HTMLDivElement>(null);
   const mapa = useRef<MLMap | null>(null);
   const listo = useRef(false);
@@ -61,26 +75,16 @@ export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir }:
   // Crear el mapa una sola vez
   useEffect(() => {
     if (!div.current) return;
+    const t = textos();
     const m = new MLMap({
       container: div.current,
-      style: ESTILO,
+      style: col.estilo,
       bounds: GALICIA,
       // en escritorio la leyenda ocupa la esquina superior izquierda: se deja sitio para que no tape Santiago
       fitBoundsOptions: { padding: window.matchMedia("(min-width: 861px)").matches ? { top: 20, bottom: 20, right: 20, left: 300 } : 16 },
       attributionControl: { compact: true },
       dragRotate: false,
-      locale: {
-        "NavigationControl.ZoomIn": "Acercar",
-        "NavigationControl.ZoomOut": "Alejar",
-        "GeolocateControl.FindMyLocation": "Ir a mi ubicación",
-        "GeolocateControl.LocationNotAvailable": "Ubicación no disponible",
-        "AttributionControl.ToggleAttribution": "Mostrar u ocultar la atribución",
-        "AttributionControl.MoreOptions": "Más opciones",
-        "CooperativeGesturesHandler.WindowsHelpText": "Usa Ctrl + rueda para acercar o alejar el mapa",
-        "CooperativeGesturesHandler.MacHelpText": "Usa ⌘ + rueda para acercar o alejar el mapa",
-        "CooperativeGesturesHandler.MobileHelpText": "Usa dos dedos para mover el mapa",
-        "Map.Title": "Mapa",
-      },
+      locale: t.mapa.locale,
       pitchWithRotate: false,
       cooperativeGestures: window.matchMedia("(pointer: coarse)").matches,
     });
@@ -94,7 +98,7 @@ export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir }:
       m.addSource("finales", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       m.addLayer({
         id: "trazados", type: "line", source: "trazados",
-        paint: { "line-color": "#6b7480", "line-width": ["interpolate", ["linear"], ["zoom"], 7, 1.2, 12, 3], "line-opacity": 0.75 },
+        paint: { "line-color": col.trazado, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 1.2, 12, 3], "line-opacity": 0.75 },
         layout: { "line-cap": "round", "line-join": "round" },
       }, primeraEtiqueta);
       m.addLayer({
@@ -102,8 +106,8 @@ export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir }:
         layout: { "circle-sort-key": ["get", "orden"] },
         paint: {
           "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 2.6, 10, 4.5, 13, 7],
-          "circle-color": ["case", ["==", ["get", "hueco"], 1], "#ffffff", ["get", "color"]],
-          "circle-stroke-color": ["case", ["==", ["get", "hueco"], 1], ["get", "color"], "#ffffff"],
+          "circle-color": ["case", ["==", ["get", "hueco"], 1], col.fondo, ["get", "color"]],
+          "circle-stroke-color": ["case", ["==", ["get", "hueco"], 1], ["get", "color"], col.fondo],
           "circle-stroke-width": ["interpolate", ["linear"], ["zoom"],
             7, ["case", ["==", ["get", "hueco"], 1], 1.2, 0.4],
             12, ["case", ["==", ["get", "hueco"], 1], 1.8, 1.2]],
@@ -114,7 +118,7 @@ export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir }:
         paint: {
           "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 8, 13, 12],
           "circle-color": "rgba(0,0,0,0)",
-          "circle-stroke-color": "#1c2430",
+          "circle-stroke-color": col.seleccion,
           "circle-stroke-width": 5,
         },
       });
@@ -138,7 +142,7 @@ export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir }:
           "text-anchor": "top",
           "text-optional": true,
         },
-        paint: { "text-color": "#1c2430", "text-halo-color": "rgba(255,255,255,0.85)", "text-halo-width": 1.2 },
+        paint: { "text-color": col.texto, "text-halo-color": col.halo, "text-halo-width": 1.2 },
       });
 
       const popup = new Popup({ closeButton: false, closeOnClick: false, offset: 10, className: "popup-mapa" });
@@ -148,7 +152,7 @@ export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir }:
         m.getCanvas().style.cursor = "pointer";
         const p = f.properties as { km: number | null; peregrinos: number };
         popup.setLngLat(e.lngLat)
-          .setText(`${p.km == null ? "Variante" : `km ${km(p.km)}`}: ${num(p.peregrinos)} peregrinos al año`)
+          .setText(t.mapa.popup(p.km == null ? t.mapa.variante : `km ${km(p.km)}`, num(p.peregrinos)))
           .addTo(m);
       });
       m.on("mouseleave", "puntos", () => {
@@ -169,6 +173,7 @@ export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir }:
       m.remove();
       mapa.current = null;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- el mapa se crea una vez; el tema y el idioma lo recrean con key
   }, []);
 
   // Datos y capa elegida
@@ -176,12 +181,12 @@ export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir }:
     const m = mapa.current;
     if (!m) return;
     const aplicar = () => {
-      (m.getSource("puntos") as GeoJSONSource | undefined)?.setData(puntos(tramos, def));
+      (m.getSource("puntos") as GeoJSONSource | undefined)?.setData(puntos(tramos, def, col.sinDato));
       if (trazados) (m.getSource("trazados") as GeoJSONSource | undefined)?.setData(trazados);
       if (finales) (m.getSource("finales") as GeoJSONSource | undefined)?.setData(finales);
     };
     cuandoListo(aplicar);
-  }, [tramos, trazados, finales, def]);
+  }, [tramos, trazados, finales, def, col.sinDato]);
 
   // Selección
   useEffect(() => {
@@ -203,7 +208,6 @@ export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir }:
   }, [seleccionado, tramos]);
 
   return (
-    <div className="mapa" ref={div} role="region"
-      aria-label="Mapa de las rutas del Camino en Galicia. Cada punto es un tramo de unos 300 m; elige uno para ver su ficha. Hay una alternativa en texto en el buscador y en Perfil de ruta." />
+    <div className="mapa" ref={div} role="region" aria-label={textos().mapa.aria} />
   );
 }
