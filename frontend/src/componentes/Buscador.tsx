@@ -14,7 +14,8 @@ interface Props {
 }
 
 export function Buscador({ alElegir, etiqueta: etiquetaProp, soloLugares }: Props) {
-  const tx = useT().buscador;
+  const tAll = useT();
+  const tx = tAll.buscador;
   const etiqueta = etiquetaProp ?? tx.etiqueta;
   const [texto, setTexto] = useState("");
   const [diferido, setDiferido] = useState("");
@@ -110,7 +111,10 @@ export function Buscador({ alElegir, etiqueta: etiquetaProp, soloLugares }: Prop
                 elegir(r);
               }}
             >
-              <span>{r.nombre}</span>
+              <span className="buscador-item-cabeza">
+                <span>{r.nombre}</span>
+                {r.es_fin_etapa && <span className="etiqueta-etapa">{tAll.mapa.finEtapa}</span>}
+              </span>
               <span className="nota">{r.tipo === "municipio" ? tx.municipioDe(r.municipio ?? "") : r.municipio}</span>
             </li>
           ))}

@@ -183,7 +183,8 @@ def generar(a: dict[str, Any], fuentes: list[dict[str, Any]]) -> bytes:
     rm = a["rango_recuperacion_meses"]
     h.append(Paragraph(_t(t("pdf.pregunta", sector=sector, lugar=lugar)), E["h1"]))
     rutas = "; ".join(t("pdf.ruta_km", ruta=r["nombre"], km=num(r["km_santiago"])) for r in tr["rutas"]) or t("pdf.sin_ruta")
-    h.append(Paragraph(_t(f"{tr['municipio']} ({tr['provincia']}). {rutas}."), E["p"]))
+    etapa_txt = f" · {t('pdf.fin_etapa')}" if tr.get("es_fin_etapa") else ""
+    h.append(Paragraph(_t(f"{tr['municipio']} ({tr['provincia']}){etapa_txt}. {rutas}."), E["p"]))
     h.append(Spacer(1, 6))
     equilibrio = (_equilibrio_albergue(base["equilibrio_ocupacion"]) if albergue
                   else t("pdf.clientes_dia", n=num(base["equilibrio_unidades_dia"])))

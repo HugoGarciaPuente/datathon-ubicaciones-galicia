@@ -243,16 +243,19 @@ def analizar(con: Connection, tramo_id: int, sector: Sector, cambios: dict[str, 
     base = resultados["base"]
     sens = sensibilidad(supuestos, variacion)
 
-    # Motor probabilístico (Monte Carlo correlacionado) + optimizador estacional prescriptivo
+    # Motor probabilístico (Monte Carlo correlacionado) + optimizador favorable a la inversión personalizado
     inc = construir_incertidumbre(ctx, finales)
     sem = semilla_estable(tramo_id, sector.value, sorted((k, str(v)) for k, v in cambios.items()))
     mc = simular_montecarlo(supuestos, inc, n=2500, semilla=sem)
-    rec = optimizar_operacion(supuestos, inc, mc, semilla=sem)
+    rec = optimizar_operacion(supuestos, inc, mc, semilla=sem, ctx=ctx, finales=finales, cambios_usuario=cambios)
 
     rutas = repo.tramo_rutas(con, tramo_id)
     tr = extra["tramo"]
     mod_all = tr.get("modelo_tramo") or {}
     mod = mod_all.get(repo.SECTOR_MODELO[sector.value]) or {}
+    gemelos_raw = localizar(mod.get("gemelos") or [])
+    fin_ids = repo.tramos_fin_etapa(con, [int(g["tramo_id"]) for g in gemelos_raw if "tramo_id" in g])
+    gemelos = [{**g, "es_fin_etapa": int(g["tramo_id"]) in fin_ids} for g in gemelos_raw]
 
     return {
         "tramo": {"tramo_id": tramo_id, "lugar": tr["lugar"], "municipio": tr["municipio"],
@@ -296,9 +299,18 @@ def analizar(con: Connection, tramo_id: int, sector: Sector, cambios: dict[str, 
             "empleados_base": rec.empleados_base,
             "empleados_temporada_alta": rec.empleados_temporada_alta,
             "usa_refuerzo": rec.usa_refuerzo,
+            "palancas": list(rec.palancas),
+            "resultado_p50_actual": _r(rec.resultado_p50_actual),
+            "resultado_p50_recomendado": _r(rec.resultado_p50_recomendado),
             "mejora_eur": _r(rec.mejora_eur),
             "probabilidad_actual": rec.probabilidad_actual,
             "probabilidad_recomendada": rec.probabilidad_recomendada,
+            "meses_recuperacion_actual": rec.meses_recuperacion_actual,
+            "meses_recuperacion_recomendado": rec.meses_recuperacion_recomendado,
+            "inversion_actual": _r(rec.inversion_actual),
+            "inversion_recomendada": _r(rec.inversion_recomendada),
+            "colchon_actual": _r(rec.colchon_actual),
+            "colchon_recomendado": _r(rec.colchon_recomendado),
             "ahorro_colchon_eur": _r(rec.ahorro_colchon_eur),
             "cambios_aplicables": rec.cambios_aplicables,
         },
@@ -310,7 +322,7 @@ def analizar(con: Connection, tramo_id: int, sector: Sector, cambios: dict[str, 
             "demanda_local_est": mod.get("demanda_local_est"),
             "factor_etapa": mod.get("factor_etapa"),
             "factores": mod.get("factores") or [],
-            "gemelos": localizar(mod.get("gemelos") or []),
+            "gemelos": gemelos,
         },
         "supervivencia_sector": _serializar_supervivencia(extra["supervivencia"]),
         "competencia": {"a_1km": ctx.competidores, "plazas_albergue_1km": ctx.plazas_albergue_1km},

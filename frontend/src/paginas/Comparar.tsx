@@ -70,7 +70,8 @@ export function VistaComparar({ tramoBase, base }: { tramoBase: number | null; b
             const a = puntos.find((x) => x.tramo.tramo_id === id) ?? (id === tramoBase ? base : undefined);
             return (
               <li key={id}>
-                {a ? nombre(a) : tx.comun.punto(id)}
+                <span>{a ? nombre(a) : tx.comun.punto(id)}</span>
+                {a?.tramo.es_fin_etapa && <span className="etiqueta-etapa">{tx.simulador.punto.finEtapa}</span>}
                 {id === tramoBase ? <span className="chip-fijo">{t.tuPunto}</span> : (
                   <button type="button" aria-label={a ? t.quitar(nombre(a)) : t.quitarPunto(id)} onClick={() => poner(tramos.filter((x) => x !== id))}>×</button>
                 )}
@@ -98,12 +99,20 @@ export function VistaComparar({ tramoBase, base }: { tramoBase: number | null; b
                 <thead>
                   <tr>
                     <th scope="col"><span className="visualmente-oculto">{t.concepto}</span></th>
-                    {puntos.map((a) => <th key={a.tramo.tramo_id} scope="col" className="n">{nombre(a)}</th>)}
+                    {puntos.map((a) => (
+                      <th key={a.tramo.tramo_id} scope="col" className="n">
+                        <span className="tabla-comparar-th">
+                          <span>{nombre(a)}</span>
+                          {a.tramo.es_fin_etapa && <span className="etiqueta-etapa">{tx.simulador.punto.finEtapa}</span>}
+                        </span>
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
                   <Fila t={fl.municipio} f={(a) => a.tramo.municipio ?? "—"} puntos={puntos} />
                   <Fila t={fl.ruta} f={(a) => a.tramo.rutas.map((r) => r.nombre).join(", ") || "—"} puntos={puntos} />
+                  <Fila t={fl.finEtapa} f={(a) => (a.tramo.es_fin_etapa ? t.siFinEtapa : a.tramo.dist_fin_etapa_km != null ? t.aKmEtapa(km(a.tramo.dist_fin_etapa_km)) : "—")} puntos={puntos} />
                   <Fila t={fl.peregrinos} f={(a) => num(a.supuestos.find((s) => s.clave === "peregrinos_anuales")?.valor as number)} puntos={puntos} />
                   <Fila t={fl.agosto} f={(a) => num(a.tramo.peregrinos_dia_pico)} puntos={puntos} />
                   <Fila t={fl.competidores} f={(a) => num(a.competencia.a_1km)} puntos={puntos} />

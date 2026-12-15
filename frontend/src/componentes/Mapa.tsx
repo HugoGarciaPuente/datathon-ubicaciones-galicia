@@ -54,6 +54,7 @@ function puntos(d: TramosMapa, def: DefCapa, sinDato: string): GeoJSON.FeatureCo
         orden: k,
         km: c.km[i],
         peregrinos: c.peregrinos[i],
+        es_fin_etapa: c.es_fin_etapa?.[i] ? 1 : 0,
       },
     });
   }
@@ -114,6 +115,15 @@ export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir, t
         },
       });
       m.addLayer({
+        id: "finales-marca", type: "circle", source: "finales",
+        paint: {
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 4.5, 10, 6.5, 13, 9],
+          "circle-color": "#f2c230",
+          "circle-stroke-color": col.texto,
+          "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 7, 1.4, 12, 2],
+        },
+      });
+      m.addLayer({
         id: "seleccion", type: "circle", source: "puntos", filter: ["==", ["get", "id"], -1],
         paint: {
           "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 8, 13, 12],
@@ -132,17 +142,17 @@ export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir, t
         },
       });
       m.addLayer({
-        id: "finales", type: "symbol", source: "finales", minzoom: 9,
+        id: "finales", type: "symbol", source: "finales", minzoom: 8,
         layout: {
           "text-field": ["concat", ["get", "lugar"], "\n", ["to-string", ["get", "km"]], " km"],
           "text-font": ["Noto Sans Regular"],
           "text-size": 11,
           "text-line-height": 0.95,
-          "text-offset": [0, 1.1],
+          "text-offset": [0, 1.2],
           "text-anchor": "top",
           "text-optional": true,
         },
-        paint: { "text-color": col.texto, "text-halo-color": col.halo, "text-halo-width": 1.2 },
+        paint: { "text-color": col.texto, "text-halo-color": col.halo, "text-halo-width": 1.4 },
       });
 
       const popup = new Popup({ closeButton: false, closeOnClick: false, offset: 10, className: "popup-mapa" });
@@ -150,9 +160,10 @@ export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir, t
         const f = e.features?.[0];
         if (!f) return;
         m.getCanvas().style.cursor = "pointer";
-        const p = f.properties as { km: number | null; peregrinos: number };
+        const p = f.properties as { km: number | null; peregrinos: number; es_fin_etapa?: number };
+        const base = t.mapa.popup(p.km == null ? t.mapa.variante : `km ${km(p.km)}`, num(p.peregrinos));
         popup.setLngLat(e.lngLat)
-          .setText(t.mapa.popup(p.km == null ? t.mapa.variante : `km ${km(p.km)}`, num(p.peregrinos)))
+          .setText(p.es_fin_etapa ? `${base} · ${t.mapa.finEtapa}` : base)
           .addTo(m);
       });
       m.on("mouseleave", "puntos", () => {
@@ -161,6 +172,23 @@ export function Mapa({ tramos, trazados, finales, def, seleccionado, alElegir, t
       });
       m.on("click", "puntos", (e) => {
         const id = e.features?.[0]?.properties?.id;
+        if (typeof id === "number") elegir.current(id);
+      });
+      m.on("mousemove", "finales-marca", (e) => {
+        const f = e.features?.[0];
+        if (!f) return;
+        m.getCanvas().style.cursor = "pointer";
+        const p = f.properties as { lugar: string; km: number };
+        popup.setLngLat(e.lngLat)
+          .setText(`${p.lugar} (km ${km(p.km)}) · ${t.mapa.finEtapa}`)
+          .addTo(m);
+      });
+      m.on("mouseleave", "finales-marca", () => {
+        m.getCanvas().style.cursor = "";
+        popup.remove();
+      });
+      m.on("click", "finales-marca", (e) => {
+        const id = e.features?.[0]?.properties?.tramo_id;
         if (typeof id === "number") elegir.current(id);
       });
       listo.current = true;

@@ -20,7 +20,10 @@ export function Municipio() {
     <div className="pagina">
       <header>
         <p className="nota"><Link to="/mapa">{tx.app.nav.mapa}</Link> / {t.migas}</p>
-        <h1>{m.nombre}</h1>
+        <div className="municipio-titulo-linea">
+          <h1>{m.nombre}</h1>
+          {m.es_fin_etapa && <span className="etiqueta-etapa">{tx.simulador.punto.finEtapa}</span>}
+        </div>
         <p>{m.provincia}. {d.camino.length ? t.cruza(d.camino.map((c) => c.nombre).join(", ")) : t.noCruza}</p>
       </header>
 
@@ -77,7 +80,10 @@ export function Municipio() {
               <tbody>
                 {d.camino.map((c) => (
                   <tr key={c.ruta_id}>
-                    <td><Link to={`/analizar?vista=ruta&ruta=${c.ruta_id}`}>{c.nombre}</Link></td>
+                    <td>
+                      <Link to={`/analizar?vista=ruta&ruta=${c.ruta_id}`}>{c.nombre}</Link>
+                      {c.es_fin_etapa && <> <span className="etiqueta-etapa">{tx.simulador.punto.finEtapa}</span></>}
+                    </td>
                     <td className="n">{tx.comun.rango(km(c.km_hasta), km(c.km_desde))}</td>
                     <td className="n">{num(c.peregrinos)}</td>
                     <td className="n">{num(c.peregrinos_max)}</td>

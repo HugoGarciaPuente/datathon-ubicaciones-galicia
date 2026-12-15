@@ -6,10 +6,11 @@ import { definirCapa, PALETAS, type DefCapa } from "../componentes/capas";
 import { Mapa } from "../componentes/Mapa";
 import { Mojon } from "../componentes/Mojon";
 import { Pie } from "../componentes/Pie";
+import { SupuestoAsignado } from "../componentes/SupuestoAsignado";
 import { useTema } from "../estado/tema";
 import { CAPAS, useEstadoUrl } from "../estado/url";
 import { useIdioma, useT } from "../i18n";
-import { eur, km, nombreSector, num, rangoEur, rangoMeses } from "../util/formato";
+import { eur, km, nombreSector, num, pct, rangoEur, rangoMeses } from "../util/formato";
 import { SelectorSector } from "../componentes/SelectorSector";
 
 export default function Explorador() {
@@ -64,6 +65,7 @@ export default function Explorador() {
 function Leyenda({ def }: { def: DefCapa }) {
   // abierta en pantallas anchas; en el móvil se pliega para no tapar el mapa
   const [abierta] = useState(() => window.matchMedia("(min-width: 861px)").matches);
+  const finEtapa = useT().mapa.finEtapa;
   return (
     <details className="leyenda" open={abierta}>
       <summary className="leyenda-titulo">{def.titulo}</summary>
@@ -74,6 +76,10 @@ function Leyenda({ def }: { def: DefCapa }) {
             {c.etiqueta}
           </li>
         ))}
+        <li className="leyenda-fin-etapa">
+          <span className="leyenda-punto" style={{ background: "var(--flecha)", borderColor: "var(--tinta)" }} aria-hidden="true" />
+          {finEtapa}
+        </li>
       </ul>
       <p className="nota">{def.explicacion}</p>
     </details>
@@ -124,10 +130,13 @@ function FichaPunto({ tramo, sector, alCerrar }: { tramo: number; sector: Sector
         <Mojon kmSantiago={r?.km_santiago ?? null} ruta={r?.nombre} lugar={t.lugar ?? tx.comun.puntoDelCamino} />
         <button type="button" className="boton-texto" onClick={alCerrar}>{tx.comun.cerrar}</button>
       </div>
-      <p className="secundario">
-        {t.municipio_ine ? <Link to={`/municipio/${t.municipio_ine}`}>{t.municipio}</Link> : t.municipio}
-        {t.provincia ? `, ${t.provincia}` : ""}
-        {r?.etapa ? `. ${tx.comun.etapa(r.etapa.orden, r.etapa.inicio, r.etapa.fin)}.` : ""}
+      <p className="secundario punto-cabeza-meta">
+        <span>
+          {t.municipio_ine ? <Link to={`/municipio/${t.municipio_ine}`}>{t.municipio}</Link> : t.municipio}
+          {t.provincia ? `, ${t.provincia}` : ""}
+          {r?.etapa ? `. ${tx.comun.etapa(r.etapa.orden, r.etapa.inicio, r.etapa.fin)}.` : ""}
+        </span>
+        {t.es_fin_etapa && <span className="etiqueta-etapa">{tx.simulador.punto.finEtapa}</span>}
       </p>
       {f.rutas.length > 1 && <p className="nota">{fx.tambien(f.rutas.slice(1).map((x) => x.nombre).join(", "))}</p>}
 
@@ -162,6 +171,14 @@ function FichaPunto({ tramo, sector, alCerrar }: { tramo: number; sector: Sector
                 v.data.rango_recuperacion_meses.every((x) => x == null) ? tx.comun.noSeRecupera : rangoMeses(...v.data.rango_recuperacion_meses),
               )}
             </p>
+            <SupuestoAsignado a={v.data} compacto />
+            {v.data.recomendacion?.hay_mejora && (
+              <p className="panel-idea-resumen">
+                <strong>{tx.simulador.recomendacion.h2}:</strong>{" "}
+                {v.data.recomendacion.mejora_eur > 0 && <>+{eur(v.data.recomendacion.mejora_eur)} {fx.alAnio} · </>}
+                {tx.simulador.recomendacion.metProb}: {pct(v.data.recomendacion.probabilidad_actual)} → {pct(v.data.recomendacion.probabilidad_recomendada)}
+              </p>
+            )}
           </>
         ) : v.isError ? <p className="aviso error">{v.error.message}</p> : <p className="cargando">{tx.comun.calculando}</p>}
         <div className="acciones">

@@ -511,6 +511,7 @@ TEXTOS: dict[str, T] = {
     "pdf.ruta_km": {"es": "{ruta}, km {km} a Santiago", "gl": "{ruta}, km {km} a Santiago",
                     "en": "{ruta}, km {km} to Santiago"},
     "pdf.sin_ruta": {"es": "sin ruta asignada", "gl": "sen ruta asignada", "en": "no route assigned"},
+    "pdf.fin_etapa": {"es": "Final de etapa", "gl": "Final de etapa", "en": "Stage end"},
     "pdf.res_anual": {"es": "Resultado anual antes de impuestos", "gl": "Resultado anual antes de impostos",
                       "en": "Annual result before tax"},
     "pdf.meses_recuperar": {"es": "Meses para recuperar la inversión", "gl": "Meses para recuperar o investimento",

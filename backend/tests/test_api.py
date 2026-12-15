@@ -224,3 +224,32 @@ def test_viabilidad_incluye_probabilistico_xai_gemelos_y_supervivencia(cliente, 
     assert "benchmark_etapa1" in f["modelo"]["bar"]
     assert "ablacion" in f["modelo"]["bar"]
     assert "val_slices" in f["modelo"]["bar"]
+
+
+def test_finales_de_etapa_y_recomendacion_inversion_en_toda_la_api(cliente, tramo_sarria):
+    # Mapa: tramos y GeoJSON de finales de etapa
+    tm = cliente.get("/api/v1/mapa/tramos").json()
+    assert "es_fin_etapa" in tm["campos"]
+    assert any(tm["campos"]["es_fin_etapa"])
+    et = cliente.get("/api/v1/mapa/etapas.geojson").json()
+    assert et["features"] and all("tramo_id" in feat["properties"] for feat in et["features"])
+    # Buscador
+    busq = cliente.get("/api/v1/buscar", params={"q": "Sarria"}).json()
+    assert busq and all("es_fin_etapa" in item for item in busq)
+    assert any(item["es_fin_etapa"] for item in busq)
+    # Municipio (Sarria = 27057)
+    mun = cliente.get("/api/v1/municipios/27057").json()
+    assert mun["municipio"]["es_fin_etapa"] is True
+    assert any(c["es_fin_etapa"] for c in mun["camino"])
+    # Viabilidad: gemelos con es_fin_etapa + recomendacion personalizada con métricas de inversión
+    v = cliente.post("/api/v1/viabilidad", json={"tramo_id": tramo_sarria, "sector": "bar"}).json()
+    assert all("es_fin_etapa" in g for g in v["modelo_punto"]["gemelos"])
+    rec = v["recomendacion"]
+    assert rec is not None
+    assert "palancas" in rec and "inversion_recomendada" in rec and "meses_recuperacion_recomendado" in rec
+    if rec["hay_mejora"]:
+        # Aplicar la recomendación en una segunda llamada debe ser válido
+        v2 = cliente.post("/api/v1/viabilidad", json={
+            "tramo_id": tramo_sarria, "sector": "bar", "supuestos": rec["cambios_aplicables"],
+        }).json()
+        assert v2["probabilistico"]["percentiles_resultado"]["p50"] >= v["probabilistico"]["percentiles_resultado"]["p50"] - 1500

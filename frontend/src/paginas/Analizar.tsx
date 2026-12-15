@@ -5,6 +5,7 @@ import type { Analisis, Escenario, NombreEscenario, ResultadoEscenario, Sector }
 import { Buscador } from "../componentes/Buscador";
 import { Mojon } from "../componentes/Mojon";
 import { LeyendaOrigen } from "../componentes/Origen";
+import { SupuestoAsignado } from "../componentes/SupuestoAsignado";
 import { TablaSupuestos } from "../componentes/Supuestos";
 import { useEstadoUrl } from "../estado/url";
 import { SelectorSector } from "../componentes/SelectorSector";
@@ -13,8 +14,9 @@ import { VistaComparar } from "./Comparar";
 import { VistaRuta } from "./Perfil";
 import { Tornado } from "../graficos/Tornado";
 import { useT } from "../i18n";
+import { idioma } from "../i18n/estado";
 import type { Textos } from "../i18n/es";
-import { articuloSector, eur, eurResultado, km, mayuscula, num, pct, rangoMeses } from "../util/formato";
+import { articuloSector, dec, eur, eurResultado, km, mayuscula, meses, num, pct, rangoMeses } from "../util/formato";
 
 const ESCENARIOS: NombreEscenario[] = ["pesimista", "base", "optimista"];
 
@@ -228,10 +230,16 @@ function Punto({ a }: { a: Analisis }) {
     <div className="punto">
       <Mojon kmSantiago={r?.km_santiago ?? null} ruta={r?.nombre} lugar={a.tramo.lugar ?? tx.comun.puntoDelCamino} />
       <div className="punto-datos">
-        <p>
-          {a.tramo.municipio_ine ? <Link to={`/municipio/${a.tramo.municipio_ine}`}>{a.tramo.municipio}</Link> : a.tramo.municipio}
-          {a.tramo.provincia && `, ${a.tramo.provincia}`}
+        <p className="punto-cabeza-meta">
+          <span>
+            {a.tramo.municipio_ine ? <Link to={`/municipio/${a.tramo.municipio_ine}`}>{a.tramo.municipio}</Link> : a.tramo.municipio}
+            {a.tramo.provincia && `, ${a.tramo.provincia}`}
+          </span>
+          {a.tramo.es_fin_etapa && <span className="etiqueta-etapa">{tx.simulador.punto.finEtapa}</span>}
         </p>
+        {!a.tramo.es_fin_etapa && a.tramo.dist_fin_etapa_km != null && (
+          <p className="nota">{tx.simulador.punto.aKmFinEtapa(km(a.tramo.dist_fin_etapa_km))}</p>
+        )}
         {a.tramo.rutas.length > 1 && (
           <p className="nota">{tx.simulador.punto.tambien(a.tramo.rutas.slice(1).map((x) => `${x.nombre} (km ${km(x.km_santiago)})`).join(", "))}</p>
         )}
@@ -275,6 +283,7 @@ function Veredicto({ a }: { a: Analisis }) {
       <p className="veredicto-sub">
         {v.sub(textoBase(base, v), eur(base.ventas))}
       </p>
+      <SupuestoAsignado a={a} />
       {prob && pr && de10 != null && (
         <div className="veredicto-confianza">
           <div className="confianza-bloque">
@@ -322,33 +331,100 @@ function Veredicto({ a }: { a: Analisis }) {
   );
 }
 
-/** Tarjeta prescriptiva: propone ajustes realistas de calendario o refuerzo de verano con 1 clic. */
+function eurTicket(x: number): string {
+  if (Math.abs(x - Math.round(x)) < 0.01) return eur(x);
+  const d = dec(x, 2);
+  return idioma() === "en" ? `€${d}` : `${d} €`;
+}
+
+/** Tarjeta prescriptiva: propone un supuesto personalizado más favorable a la inversión en este punto con 1 clic. */
 function Recomendacion({ a, alAplicar }: { a: Analisis; alAplicar: (c: Record<string, number | boolean[]>) => void }) {
   const rec = a.recomendacion;
   const t = useT().simulador.recomendacion;
   if (!rec || !rec.hay_mejora) return null;
   const cal = t.calendarios[rec.calendario_id] ?? rec.calendario_id;
-  const tieneCambios = Object.keys(rec.cambios_aplicables).length > 0;
+  const cambios = rec.cambios_aplicables;
+  const tieneCambios = Object.keys(cambios).length > 0;
+
+  const etiquetasPalancas: string[] = [];
+  for (const p of rec.palancas ?? []) {
+    if (p === "calendario") {
+      etiquetasPalancas.push(t.palancas.calendario(cal));
+    } else if (p === "refuerzo" && rec.empleados_temporada_alta != null) {
+      etiquetasPalancas.push(t.palancas.refuerzo(num(rec.empleados_base), num(rec.empleados_temporada_alta)));
+    } else if (p === "equipo") {
+      const emp = typeof cambios.empleados === "number" ? cambios.empleados : rec.empleados_base;
+      etiquetasPalancas.push(t.palancas.equipo(Math.abs(emp - Math.round(emp)) < 0.05 ? num(emp) : dec(emp, 1)));
+    } else if (p === "mas_plazas" && typeof cambios.plazas === "number") {
+      etiquetasPalancas.push(t.palancas.mas_plazas(num(cambios.plazas)));
+    } else if (p === "local_compacto") {
+      if (typeof cambios.plazas === "number") etiquetasPalancas.push(t.palancas.local_compacto_plazas(num(cambios.plazas)));
+      else if (typeof cambios.superficie_m2 === "number") etiquetasPalancas.push(t.palancas.local_compacto_m2(num(cambios.superficie_m2)));
+    } else if (p === "inversion_ajustada") {
+      etiquetasPalancas.push(t.palancas.inversion_ajustada(eur(rec.inversion_recomendada)));
+    } else if (p === "ticket_servicios") {
+      const tk = typeof cambios.ticket_medio === "number" ? cambios.ticket_medio : null;
+      if (tk != null) etiquetasPalancas.push(t.palancas.ticket_servicios(eurTicket(tk)));
+    } else if (p === "alquiler_vs_compra") {
+      etiquetasPalancas.push(t.palancas.alquiler_vs_compra);
+    }
+  }
+  const invAct = rec.inversion_actual ?? null;
+  const invRec = rec.inversion_recomendada ?? null;
+  const cambiaInversion = invAct != null && invRec != null && Math.abs(invRec - invAct) >= 1000;
+
   return (
     <section className="tarjeta-idea" aria-labelledby="idea-t">
-      <div className="tarjeta-idea-texto">
-        <h2 id="idea-t">{t.h2}</h2>
-        <p>
-          {rec.usa_refuerzo && rec.empleados_temporada_alta != null
-            ? t.textoRefuerzo(cal, num(rec.empleados_base), num(rec.empleados_temporada_alta), eur(rec.mejora_eur))
-            : t.textoSimple(cal, eur(rec.mejora_eur))}
-        </p>
-        <p className="nota">
-          {rec.ahorro_colchon_eur > 0 && <>{t.ahorroColchon(eur(rec.ahorro_colchon_eur))} </>}
-          {rec.probabilidad_recomendada > rec.probabilidad_actual + 0.01 &&
-            t.subeProb(pct(rec.probabilidad_actual), pct(rec.probabilidad_recomendada))}
-        </p>
+      <div className="tarjeta-idea-cabeza">
+        <div className="tarjeta-idea-texto">
+          <h2 id="idea-t">{t.h2}</h2>
+          <p className="nota">{t.sub}</p>
+        </div>
+        {tieneCambios && (
+          <button type="button" className="boton" onClick={() => alAplicar(cambios)}>
+            {t.probar}
+          </button>
+        )}
       </div>
-      {tieneCambios && (
-        <button type="button" className="boton" onClick={() => alAplicar(rec.cambios_aplicables)}>
-          {t.probar}
-        </button>
+
+      {etiquetasPalancas.length > 0 && (
+        <ul className="idea-palancas">
+          {etiquetasPalancas.map((txt) => <li key={txt}>{txt}</li>)}
+        </ul>
       )}
+
+      <dl className="idea-metricas">
+        <div>
+          <dt>{t.metResultado}</dt>
+          <dd>
+            {eur(rec.resultado_p50_actual)} → <strong>{eur(rec.resultado_p50_recomendado)}</strong>
+            {rec.mejora_eur > 0 && <span className="idea-delta"> (+{eur(rec.mejora_eur)})</span>}
+          </dd>
+        </div>
+        <div>
+          <dt>{t.metProb}</dt>
+          <dd>{pct(rec.probabilidad_actual)} → <strong>{pct(rec.probabilidad_recomendada)}</strong></dd>
+        </div>
+        <div>
+          <dt>{t.metPayback}</dt>
+          <dd>{meses(rec.meses_recuperacion_actual)} → <strong>{meses(rec.meses_recuperacion_recomendado)}</strong></dd>
+        </div>
+        {invAct != null && (
+          <div>
+            <dt>{t.metInversion}</dt>
+            <dd>
+              {cambiaInversion
+                ? <>{eur(invAct)} → <strong>{eur(invRec)}</strong></>
+                : eur(invAct)}
+            </dd>
+          </div>
+        )}
+      </dl>
+
+      <div className="idea-pie">
+        {rec.ahorro_colchon_eur > 0 && <p className="nota">{t.ahorroColchon(eur(rec.ahorro_colchon_eur))}</p>}
+        <p className="nota">{t.nota}</p>
+      </div>
     </section>
   );
 }
@@ -399,7 +475,8 @@ function FactoresLocales({ a }: { a: Analisis }) {
 /** Tramos gemelos en otros municipios con perfil parecido para contrastar con la realidad. */
 function LugaresParecidos({ a, search }: { a: Analisis; search: URLSearchParams }) {
   const gemelos = a.modelo_punto?.gemelos ?? [];
-  const t = useT().simulador.gemelos;
+  const tx = useT();
+  const t = tx.simulador.gemelos;
   if (gemelos.length === 0) return null;
   const enlaceComparar = (id: number) => {
     const q = new URLSearchParams(search);
@@ -419,7 +496,10 @@ function LugaresParecidos({ a, search }: { a: Analisis; search: URLSearchParams 
               <strong>{g.lugar || g.municipio}</strong>
               <span className="nota">{t.parecido(`${Math.round(g.similitud_pct)} %`)}</span>
             </div>
-            <p className="nota">{g.municipio}</p>
+            <p className="nota punto-cabeza-meta">
+              <span>{g.municipio}</span>
+              {g.es_fin_etapa && <span className="etiqueta-etapa">{tx.simulador.punto.finEtapa}</span>}
+            </p>
             <p className="nota">
               {t.negociosHoy(num(g.negocios_hoy))}
               {g.hubo_apertura ? ` · ${t.aperturaReciente}` : ""}

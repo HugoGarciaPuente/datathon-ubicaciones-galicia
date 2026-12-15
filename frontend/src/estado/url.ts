@@ -27,7 +27,7 @@ export function leerSupuestos(p: URLSearchParams): Record<string, number | boole
   for (const [k, v] of p) {
     if (!k.startsWith("s.")) continue;
     const clave = k.slice(2);
-    if (!/^[a-z][a-z_]{1,39}$/.test(clave)) continue; // también descarta __proto__ y similares
+    if (!/^[a-z][a-z0-9_]{1,39}$/.test(clave)) continue; // también descarta __proto__ y similares
     if (clave === "meses_abiertos") {
       if (/^[01]{12}$/.test(v)) out[clave] = [...v].map((c) => c === "1");
     } else {

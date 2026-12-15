@@ -130,7 +130,10 @@ function ListaRanking({ lugares, sector }: { lugares: LugarRanking[]; sector: Se
         <li key={`${l.municipio}-${l.ruta_id}`}>
           <span className="rk-pos" aria-hidden="true">{i + 1}</span>
           <div className="rk-lugar">
-            <strong>{l.municipio ?? l.lugar}</strong>
+            <span className="rk-lugar-cabeza">
+              <strong>{l.municipio ?? l.lugar}</strong>
+              {l.es_fin_etapa && <span className="etiqueta-etapa">{t.finalEtapa}</span>}
+            </span>
             <span className="nota">{t.donde(l.lugar, l.ruta, km(l.km_santiago))}</span>
           </div>
           <div className="rk-res">
@@ -144,7 +147,6 @@ function ListaRanking({ lugares, sector }: { lugares: LugarRanking[]; sector: Se
             <span className="nota">{t.mesesCubren(l.meses_cubren, l.meses_abiertos.filter(Boolean).length)}</span>
           </div>
           <div className="rk-extra nota">
-            {l.es_fin_etapa && <><strong>{t.finalEtapa}</strong>{" · "}</>}
             {sector === "albergue" ? t.plazas5km(num(l.plazas_albergue_5km)) : t.competidores(num(l.competidores_1km))}
             {", "}{t.peregrinos(num(l.peregrinos))}
             {l.limitado_capacidad && <>{", "}{t.tope}</>}

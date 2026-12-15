@@ -50,11 +50,14 @@ def trazados_geojson(con: Connection) -> dict[str, Any]:
 
 def etapas_geojson(con: Connection) -> dict[str, Any]:
     filas = con.execute("""
-        SELECT ruta_id, orden, fin, round(km_fin::numeric, 1)::float AS km,
-               ST_AsGeoJSON(ST_Transform(geom_fin, 4326), 5)::json AS geom FROM etapa ORDER BY ruta_id, orden""").fetchall()
+        SELECT e.ruta_id, e.orden, e.fin, round(e.km_fin::numeric, 1)::float AS km,
+               (SELECT tr.tramo_id FROM tramo_ruta tr WHERE tr.ruta_id = e.ruta_id AND tr.en_eje
+                ORDER BY abs(tr.km_santiago - e.km_fin) LIMIT 1) AS tramo_id,
+               ST_AsGeoJSON(ST_Transform(e.geom_fin, 4326), 5)::json AS geom FROM etapa e ORDER BY e.ruta_id, e.orden""").fetchall()
     return {"type": "FeatureCollection", "features": [
         {"type": "Feature", "geometry": f["geom"],
-         "properties": {"ruta_id": f["ruta_id"], "orden": f["orden"], "lugar": f["fin"], "km": f["km"]}} for f in filas]}
+         "properties": {"ruta_id": f["ruta_id"], "orden": f["orden"], "lugar": f["fin"],
+                        "km": f["km"], "tramo_id": f["tramo_id"]}} for f in filas]}
 
 
 def tramos_mapa(con: Connection) -> list[Fila]:
@@ -74,7 +77,7 @@ def tramos_mapa(con: Connection) -> list[Fila]:
             SELECT tramo_id, array_agg(ruta_id ORDER BY ruta_id) AS rutas, min(km_santiago) AS km FROM tramo_ruta GROUP BY tramo_id
         )
         SELECT t.tramo_id, round(t.lon::numeric, 5)::float AS lon, round(t.lat::numeric, 5)::float AS lat,
-               round(t.peregrinos_anuales)::int AS peregrinos, t.flujo_asignado, t.ruta_principal,
+               round(t.peregrinos_anuales)::int AS peregrinos, t.flujo_asignado, t.ruta_principal, t.es_fin_etapa,
                coalesce(r.rutas, ARRAY[]::text[]) AS rutas, round(r.km::numeric, 1)::float AS km,
                coalesce(n.bar, 0) AS bar, coalesce(n.restaurante, 0) AS restaurante, coalesce(n.tienda, 0) AS tienda,
                coalesce(n.albergue, 0) AS albergue, coalesce(n.plazas_albergue, 0) AS plazas_albergue,
@@ -232,6 +235,7 @@ def municipio(con: Connection, ine: str) -> Fila | None:
                empresas_comercio_transporte_hosteleria, empresas_anio, renta_persona_eur, renta_anio,
                viviendas_turisticas, plazas_turisticas, tasa_altas_emp, tasa_bajas_emp,
                crecimiento_neto_emp, crecimiento_neto_aut, saldo_migratorio, saldo_migratorio_rel,
+               EXISTS (SELECT 1 FROM tramo t WHERE t.municipio_ine = municipio.municipio_ine AND t.es_fin_etapa) AS es_fin_etapa,
                ST_AsGeoJSON(geom, 5)::json AS geometria
         FROM municipio WHERE municipio_ine = %s""", (ine,)).fetchone()
 
@@ -242,6 +246,7 @@ def municipio_camino(con: Connection, ine: str) -> list[Fila]:
         SELECT tr.ruta_id, r.nombre, r.color, count(*) AS tramos,
                round(max(tr.km_santiago)::numeric, 1)::float AS km_desde, round(min(tr.km_santiago)::numeric, 1)::float AS km_hasta,
                round(avg(t.peregrinos_anuales))::int AS peregrinos, round(max(t.peregrinos_anuales))::int AS peregrinos_max,
+               bool_or(t.es_fin_etapa) AS es_fin_etapa,
                (array_agg(t.tramo_id ORDER BY t.peregrinos_anuales DESC, t.edificios_300m DESC))[1] AS tramo_referencia
         FROM tramo t JOIN tramo_ruta tr USING (tramo_id) JOIN ruta r USING (ruta_id)
         WHERE t.municipio_ine = %s GROUP BY tr.ruta_id, r.nombre, r.color, r.orden ORDER BY r.orden""", (ine,)).fetchall()
@@ -254,16 +259,25 @@ def municipio_oferta(con: Connection, ine: str) -> list[Fila]:
         FROM negocio n JOIN tramo t USING (tramo_id) WHERE t.municipio_ine = %s GROUP BY 1 ORDER BY 1""", (ine,)).fetchall()
 
 
+def tramos_fin_etapa(con: Connection, ids: list[int]) -> set[int]:
+    if not ids:
+        return set()
+    filas = con.execute("SELECT tramo_id FROM tramo WHERE tramo_id = ANY(%s) AND es_fin_etapa", (ids,)).fetchall()
+    return {int(f["tramo_id"]) for f in filas}
+
+
 def buscar(con: Connection, texto: str, limite: int = 8) -> list[Fila]:
     """Lugares del Camino (tramos con nombre de lugar) y municipios, por prefijo sin distinguir mayúsculas."""
     patron = texto.strip().replace("%", "").replace("_", "") + "%"
     return con.execute("""
         (SELECT DISTINCT ON (t.lugar) 'lugar' AS tipo, t.lugar AS nombre, m.nombre AS municipio, t.tramo_id, NULL AS municipio_ine,
-                t.peregrinos_anuales AS orden
+                t.es_fin_etapa, t.peregrinos_anuales AS orden
          FROM tramo t LEFT JOIN municipio m USING (municipio_ine)
-         WHERE t.lugar ILIKE %(p)s ORDER BY t.lugar, t.peregrinos_anuales DESC, t.edificios_300m DESC)
+         WHERE t.lugar ILIKE %(p)s ORDER BY t.lugar, t.es_fin_etapa DESC, t.peregrinos_anuales DESC, t.edificios_300m DESC)
         UNION ALL
-        (SELECT 'municipio', m.nombre, m.provincia, NULL, m.municipio_ine, m.poblacion
+        (SELECT 'municipio', m.nombre, m.provincia, NULL, m.municipio_ine,
+                EXISTS (SELECT 1 FROM tramo t WHERE t.municipio_ine = m.municipio_ine AND t.es_fin_etapa) AS es_fin_etapa,
+                m.poblacion
          FROM municipio m WHERE m.nombre ILIKE %(p)s AND EXISTS (SELECT 1 FROM tramo t WHERE t.municipio_ine = m.municipio_ine))
         ORDER BY orden DESC NULLS LAST LIMIT %(l)s""", {"p": patron, "l": limite}).fetchall()
 

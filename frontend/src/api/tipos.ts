@@ -25,6 +25,7 @@ export interface TramosMapa {
     peregrinos_dia_pico: number[];
     flujo_asignado: boolean[];
     ruta_principal: string[];
+    es_fin_etapa?: boolean[];
     rutas: string[][];
     km: (number | null)[];
     bar: number[];
@@ -118,6 +119,8 @@ export interface FichaTramo {
     peregrinos_anuales: number;
     flujo_asignado: boolean;
     ruta_principal: string;
+    es_fin_etapa?: boolean;
+    dist_fin_etapa_km?: number | null;
     poblacion_2km: number | null;
     poblacion_5km: number | null;
     renta_persona_eur: number | null;
@@ -213,9 +216,18 @@ export interface RecomendacionOperativa {
   empleados_base: number;
   empleados_temporada_alta: number | null;
   usa_refuerzo: boolean;
+  palancas?: string[];
+  resultado_p50_actual?: number;
+  resultado_p50_recomendado?: number;
   mejora_eur: number;
   probabilidad_actual: number;
   probabilidad_recomendada: number;
+  meses_recuperacion_actual?: number | null;
+  meses_recuperacion_recomendado?: number | null;
+  inversion_actual?: number;
+  inversion_recomendada?: number;
+  colchon_actual?: number;
+  colchon_recomendado?: number;
   ahorro_colchon_eur: number;
   cambios_aplicables: Record<string, number | boolean[]>;
 }
@@ -235,6 +247,7 @@ export interface TramoGemelo {
   negocios_antes: number;
   hubo_apertura: boolean;
   permanencia_pct: number | null;
+  es_fin_etapa?: boolean;
 }
 
 export interface ModeloPunto {
@@ -360,8 +373,9 @@ export interface FichaMunicipio {
     crecimiento_neto_aut?: number | null;
     saldo_migratorio?: number | null;
     saldo_migratorio_rel?: number | null;
+    es_fin_etapa?: boolean;
   };
-  camino: { ruta_id: string; nombre: string; color: string; tramos: number; km_desde: number; km_hasta: number; peregrinos: number; peregrinos_max: number; tramo_referencia: number }[];
+  camino: { ruta_id: string; nombre: string; color: string; tramos: number; km_desde: number; km_hasta: number; peregrinos: number; peregrinos_max: number; tramo_referencia: number; es_fin_etapa?: boolean }[];
   oferta: { clave: string; negocios: number; plazas: number }[];
 }
 
@@ -371,6 +385,7 @@ export interface ResultadoBusqueda {
   municipio: string | null;
   tramo_id: number | null;
   municipio_ine: string | null;
+  es_fin_etapa?: boolean;
 }
 
 /** Un concello del ranking de la portada: su mejor punto con los supuestos de partida (escenario base). */

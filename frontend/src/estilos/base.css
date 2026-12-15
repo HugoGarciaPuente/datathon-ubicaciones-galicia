@@ -209,7 +209,7 @@ main { min-height: calc(100vh - var(--cabecera)); }
 .segmentado button:hover { background: var(--cobalto-claro); color: var(--tinta); }
 .segmentado button[aria-pressed="true"] { background: var(--invertido); color: var(--sobre-invertido); }
 
-label.campo { display: grid; gap: 0.25rem; font-size: var(--t-0); color: var(--tinta-2); font-weight: 500; }
+.campo { display: grid; gap: 0.25rem; font-size: var(--t-0); color: var(--tinta-2); font-weight: 500; }
 select, input[type="number"], input[type="search"], input[type="text"] {
   min-height: 40px; padding: 0.4rem 0.6rem; border: 1px solid var(--linea-fuerte); border-radius: var(--r-1);
   background: var(--superficie); color: var(--tinta);

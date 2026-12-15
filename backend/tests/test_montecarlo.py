@@ -125,3 +125,33 @@ def test_contexto_con_huff_y_demanda_local_ml_sustituye_constantes():
     assert v["captura_pct"].origen == "modelo" and v["captura_pct"].fuente_id == "modelo-oportunidad"
     assert v["clientes_locales_dia"].valor == 12.5
     assert v["clientes_locales_dia"].origen == "modelo"
+
+
+def test_optimizador_personalizado_devuelve_palancas_y_mejora_inversion():
+    reparto = ESTACIONAL
+    ctx = sup.Contexto(
+        sector=Sector.ALBERGUE,
+        peregrinos_anuales=120_000.0,
+        reparto_mensual=reparto,
+        ocupacion_albergues=(0.05, 0.06, 0.14, 0.34, 0.50, 0.56, 0.62, 0.66, 0.60, 0.40, 0.09, 0.04),
+        coste_laboral_mes=1950.0,
+        competidores=2,
+        plazas_albergue_5km=120,
+        peregrinos_por_plaza_galicia=500.0,
+        es_fin_etapa=True,
+        factor_etapa=1.18,
+    )
+    s, finales = sup.resolver(ctx, {})
+    inc = Incertidumbre()
+    actual = simular_montecarlo(s, inc, n=1000, semilla=77)
+    rec = optimizar_operacion(s, inc, actual, semilla=77, ctx=ctx, finales=finales, cambios_usuario={})
+    assert rec.hay_mejora
+    assert len(rec.palancas) >= 1
+    assert rec.resultado_p50_recomendado >= rec.resultado_p50_actual
+    assert rec.cambios_aplicables
+    # Aplicar los cambios recomendados en sup.resolver no debe lanzar error y debe ser idempotente
+    s_rec, fin_rec = sup.resolver(ctx, rec.cambios_aplicables)
+    assert s_rec.inversion_inicial == pytest.approx(rec.inversion_recomendada, abs=1.0)
+    actual_rec = simular_montecarlo(s_rec, inc, n=1000, semilla=77)
+    rec2 = optimizar_operacion(s_rec, inc, actual_rec, semilla=77, ctx=ctx, finales=fin_rec, cambios_usuario=rec.cambios_aplicables)
+    assert not rec2.hay_mejora

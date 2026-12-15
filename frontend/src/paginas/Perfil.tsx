@@ -80,7 +80,8 @@ export function VistaRuta({ rutaPunto, etapaPunto, kmPunto }: { rutaPunto?: stri
                       <td>
                         <button type="button" className="boton-texto" onClick={() => fijar({ etapa: e.orden }, { reemplazar: true })}>
                           {t.filaEtapa(e.orden, e.inicio, e.fin)}
-                        </button>
+                        </button>{" "}
+                        <span className="etiqueta-etapa">{e.fin}</span>
                       </td>
                       <td className="n">{km(e.longitud_km)}</td>
                       <td className="n">{num(e.peregrinos)}</td>
@@ -159,7 +160,10 @@ function FichaEtapa({ etapa, ruta }: { etapa: Etapa; ruta: string }) {
     <section className="ficha-etapa" aria-labelledby="ficha-etapa-t">
       <Mojon kmSantiago={etapa.km_fin} ruta={ruta} lugar={etapa.fin} />
       <div>
-        <h3 id="ficha-etapa-t">{tx.comun.etapa(etapa.orden, etapa.inicio, etapa.fin)}</h3>
+        <div className="punto-cabeza-meta">
+          <h3 id="ficha-etapa-t">{tx.comun.etapa(etapa.orden, etapa.inicio, etapa.fin)}</h3>
+          <span className="etiqueta-etapa">{tx.simulador.punto.finEtapa}: {etapa.fin}</span>
+        </div>
         <p className="secundario">
           {t.texto({
             km: km(etapa.longitud_km), municipios: etapa.municipios?.join(", ") ?? "—", peregrinos: num(etapa.peregrinos),

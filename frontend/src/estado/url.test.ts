@@ -5,10 +5,12 @@ describe("supuestos en la URL", () => {
   it("ida y vuelta de números y meses abiertos", () => {
     let p = new URLSearchParams("tramo=12&sector=bar");
     p = escribirSupuesto(p, "ticket_medio", 7.5);
+    p = escribirSupuesto(p, "superficie_m2", 60);
     p = escribirSupuesto(p, "meses_abiertos", [false, false, true, true, true, true, true, true, true, true, false, false]);
     expect(p.toString()).toContain("s.meses_abiertos=001111111100");
     expect(leerSupuestos(p)).toEqual({
       ticket_medio: 7.5,
+      superficie_m2: 60,
       meses_abiertos: [false, false, true, true, true, true, true, true, true, true, false, false],
     });
   });
