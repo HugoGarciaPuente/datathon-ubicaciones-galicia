@@ -1,5 +1,7 @@
 # Registro de skills
 
+Resumen de las que más han ayudado: [`resumen-skills.md`](resumen-skills.md).
+
 Criterio de instalación: ≥ 1.000 instalaciones **o** fuente reconocida (organización oficial del
 proyecto, anthropics, vercel-labs, microsoft…) con repositorio de reputación contrastada. Todo lo que
 se instala se revisa antes de usarlo (contenido del `SKILL.md`; ninguna trae scripts ejecutables
